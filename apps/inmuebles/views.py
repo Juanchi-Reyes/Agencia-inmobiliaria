@@ -81,7 +81,7 @@ from .atributos_services import (
 from .visitas_services import (
     crear_visita,
     actualizar_visita,
-    eliminar_visita,
+    desactivar_visita,
 )
 
 
@@ -2053,15 +2053,24 @@ def listar_visitas(request):
 
     verificar_personal_interno(request.user)
 
-    busqueda = request.GET.get("q", "").strip()
-    filtro = request.GET.get("estado", "todas")
+    busqueda = request.GET.get(
+        "q", ""
+    ).strip()
+
+    filtro = request.GET.get(
+        "estado", "todas"
+    )
 
     visitas = (
-        Visita.objects
-        .select_related("id_cliente", "id_inmueble")
+        Visita.objects.activos()
+        .select_related(
+            "id_cliente",
+            "id_inmueble"
+        )
     )
 
     if busqueda:
+
         visitas = visitas.filter(
             Q(id_cliente__nombre__icontains=busqueda)
             | Q(id_inmueble__referencia__icontains=busqueda)
@@ -2070,15 +2079,37 @@ def listar_visitas(request):
 
     ahora = timezone.now()
 
+    # Próximas visitas disponibles.
+
     if filtro == "proximas":
+
         visitas = visitas.filter(
-            fecha_hora__gte=ahora
+            fecha_hora__gte=ahora,
+            id_cliente__activo=True,
+            id_inmueble__activo=True
         )
+
+    # Visitas históricas.
+
     elif filtro == "pasadas":
+
         visitas = visitas.filter(
             fecha_hora__lt=ahora
         )
+
+    # Próximas visitas con dependencias desactivadas.
+
+    elif filtro == "no_disponibles":
+
+        visitas = visitas.filter(
+            fecha_hora__gte=ahora
+        ).filter(
+            Q(id_cliente__activo=False)
+            | Q(id_inmueble__activo=False)
+        )
+
     else:
+
         filtro = "todas"
 
     visitas = visitas.order_by(
@@ -2086,9 +2117,9 @@ def listar_visitas(request):
         "-id_visita"
     )
 
-    from django.core.paginator import Paginator
-
-    pagina = Paginator(visitas, 10).get_page(
+    pagina = Paginator(
+        visitas, 10
+    ).get_page(
         request.GET.get("page")
     )
 
@@ -2106,6 +2137,8 @@ def listar_visitas(request):
             "visitas": pagina,
             "busqueda": busqueda,
             "filtro": filtro,
+            "ahora": ahora,
+
             "puede_eliminar": (
                 administrador
                 and request.user.has_perm(
@@ -2188,7 +2221,7 @@ def detalle_visita(request, visita_id):
     verificar_personal_interno(request.user)
 
     visita = get_object_or_404(
-        Visita.objects.select_related(
+        Visita.objects.activos().select_related(
             "id_cliente",
             "id_inmueble"
         ),
@@ -2207,6 +2240,7 @@ def detalle_visita(request, visita_id):
         "inmuebles/visitas/detalle.html",
         {
             "visita": visita,
+            "ahora": timezone.now(),
             "puede_editar": request.user.has_perm(
                 "inmuebles.change_inmueble"
             ),
@@ -2230,7 +2264,7 @@ def editar_visita(request, visita_id):
     verificar_personal_interno(request.user)
 
     visita = get_object_or_404(
-        Visita,
+        Visita.objects.activos(),
         pk=visita_id
     )
 
@@ -2255,7 +2289,12 @@ def editar_visita(request, visita_id):
                 " ".join(error.messages)
             )
 
-        except (IntegrityError, DatabaseError):
+        except (
+            IntegrityError,
+            DatabaseError,
+            Visita.DoesNotExist
+        ):
+
             formulario.add_error(
                 None,
                 "No fue posible actualizar la visita."
@@ -2289,32 +2328,58 @@ def editar_visita(request, visita_id):
     raise_exception=True
 )
 @require_POST
-def borrar_visita(request, visita_id):
+def desactivar_visita_view(request, visita_id):
+    """
+    Desactiva una visita sin eliminar
+    físicamente sus registros.
+    """
 
-    verificar_administrador_visitas(request.user)
+    verificar_administrador_visitas(
+        request.user
+    )
 
     try:
-        eliminar_visita(visita_id)
 
-    except Visita.DoesNotExist:
-        messages.error(
-            request,
-            "La visita ya no existe."
+        visita = desactivar_visita(
+            visita_id
         )
 
-    except (IntegrityError, DatabaseError):
+    except Visita.DoesNotExist:
+
         messages.error(
             request,
-            "No fue posible eliminar la visita."
+            "La visita solicitada no existe."
+        )
+
+    except ValidationError as error:
+
+        messages.error(
+            request,
+            " ".join(error.messages)
+        )
+
+    except (
+        IntegrityError,
+        DatabaseError
+    ):
+
+        messages.error(
+            request,
+            "No fue posible desactivar la visita."
         )
 
     else:
+
         messages.success(
             request,
-            "La visita fue eliminada correctamente."
+            f"La visita #{visita.pk} fue "
+            "desactivada correctamente. "
+            "Su información permanece almacenada."
         )
 
-    return redirect("inmuebles:visitas")
+    return redirect(
+        "inmuebles:visitas"
+    )
 
 
 # ============================================================
@@ -2345,7 +2410,14 @@ def listar_clientes(request):
         Cliente.objects.activos()
         .select_related("usuario")
         .annotate(
-            total_visitas=Count("visita")
+
+            total_visitas=Count(
+                "visita",
+                filter=Q(
+                    visita__activo=True
+                )
+            )
+
         )
     )
 
@@ -2505,7 +2577,7 @@ def detalle_cliente(request, cliente_id):
     )
 
     visitas = (
-        Visita.objects
+        Visita.objects.activos()
         .filter(id_cliente_id=cliente.pk)
         .select_related("id_inmueble")
         .order_by("-fecha_hora")

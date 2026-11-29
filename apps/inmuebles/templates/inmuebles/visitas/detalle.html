@@ -79,19 +79,82 @@ Visita #{{ visita.pk }}
                 </strong>
             </div>
 
+            <div class="detalle-dato">
+                <span>Estado de la visita</span>
+                <strong>
+                    {% if visita.fecha_hora < ahora %}
+                        <span class="estado-visita estado-visita-pasada">
+                            Pasada
+                        </span>
+                    {% elif not visita.id_cliente.activo or not visita.id_inmueble.activo %}
+                        <span class="estado-visita estado-visita-no-disponible">
+                            No disponible
+                        </span>
+                    {% else %}
+                        <span class="estado-visita estado-visita-proxima">
+                            Próxima
+                        </span>
+                    {% endif %}
+                </strong>
+            </div>
+
         </div>
+
+        {% if visita.fecha_hora >= ahora %}
+            {% if not visita.id_cliente.activo or not visita.id_inmueble.activo %}
+                <div class="visita-advertencia"
+                     role="status">
+                    <span
+                        class="material-symbols-outlined"
+                        aria-hidden="true">
+                        warning
+                    </span>
+                    <div>
+                        <strong>
+                            Esta visita no está disponible.
+                        </strong>
+
+                        {% if not visita.id_cliente.activo %}
+                            <p>
+                                El cliente asociado se encuentra
+                                desactivado.
+                            </p>
+                        {% endif %}
+
+                        {% if not visita.id_inmueble.activo %}
+                            <p>
+                                El inmueble asociado se encuentra
+                                desactivado.
+                            </p>
+                        {% endif %}
+
+                        <p>
+                            Debes resolver las relaciones antes
+                            de realizar esta visita.
+                        </p>
+                    </div>
+                </div>
+            {% endif %}
+        {% endif %}
 
         <div class="visita-comentarios">
             <h3>Comentarios</h3>
             <p>{{ visita.comentario|default:"Sin comentarios"|linebreaksbr }}</p>
         </div>
 
-        <a href="{% url 'inmuebles:detalle' visita.id_inmueble_id %}"
-           class="boton boton-secundario">
-            <span class="material-symbols-outlined"
-                  aria-hidden="true">home</span>
-            Ver inmueble asociado
-        </a>
+        {% if visita.id_inmueble.activo %}
+            <a href="{% url 'inmuebles:detalle' visita.id_inmueble_id %}"
+               class="boton boton-secundario">
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">home</span>
+                Ver inmueble asociado
+            </a>
+        {% else %}
+            <p class="detalle-sin-datos">
+                El inmueble asociado se encuentra
+                desactivado.
+            </p>
+        {% endif %}
 
     </section>
 
@@ -114,17 +177,22 @@ Visita #{{ visita.pk }}
             {% endif %}
 
             {% if puede_eliminar %}
-            <form method="POST"
-                  action="{% url 'inmuebles:eliminar_visita' visita.pk %}"
-                  class="form-eliminar-visita"
-                  data-descripcion="Visita #{{ visita.pk }} de {{ visita.id_cliente.nombre }}">
+            <form
+                method="POST"
+                action="{% url 'inmuebles:desactivar_visita' visita.pk %}"
+                class="form-eliminar-visita"
+                data-descripcion="Visita #{{ visita.pk }} de {{ visita.id_cliente.nombre }}">
                 {% csrf_token %}
 
-                <button type="submit"
-                        class="boton boton-peligro">
-                    <span class="material-symbols-outlined"
-                          aria-hidden="true">delete</span>
-                    Eliminar visita
+                <button
+                    type="submit"
+                    class="boton boton-peligro">
+                    <span
+                        class="material-symbols-outlined"
+                        aria-hidden="true">
+                        block
+                    </span>
+                    Desactivar visita
                 </button>
             </form>
             {% endif %}
@@ -145,32 +213,69 @@ Visita #{{ visita.pk }}
          aria-labelledby="titulo-eliminar-visita">
 
         <div class="modal-eliminar-icono">
+
             <span class="material-symbols-outlined"
-                  aria-hidden="true">delete_forever</span>
+                  aria-hidden="true">
+
+                block
+
+            </span>
+
         </div>
 
-        <h2 id="titulo-eliminar-visita">¿Eliminar visita?</h2>
+        <h2 id="titulo-eliminar-visita">
+
+            ¿Desactivar visita?
+
+        </h2>
 
         <p id="descripcion-eliminar-visita"></p>
 
         <p class="modal-eliminar-advertencia">
-            Esta acción no se puede deshacer.
+
+            La visita dejará de aparecer en los
+            listados y en el historial activo
+            del cliente.
+
+            Su información permanecerá almacenada
+            y podrá recuperarse posteriormente.
+
+            El cliente y el inmueble asociados
+            no serán desactivados.
+
         </p>
 
         <div class="modal-eliminar-acciones">
-            <button type="button"
-                    id="cancelar-eliminar-visita"
-                    class="boton boton-secundario">
+
+            <button
+                type="button"
+                id="cancelar-eliminar-visita"
+                class="boton boton-secundario">
+
                 Cancelar
+
             </button>
 
-            <button type="button"
-                    id="confirmar-eliminar-visita"
-                    class="boton boton-peligro">
-                Sí, eliminar
+            <button
+                type="button"
+                id="confirmar-eliminar-visita"
+                class="boton boton-peligro">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">
+
+                    block
+
+                </span>
+
+                Sí, desactivar visita
+
             </button>
+
         </div>
+
     </div>
+
 </div>
 {% endif %}
 

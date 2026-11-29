@@ -192,14 +192,32 @@ class InmuebleCaracteristica(models.Model):
         db_table = 'inmueble_caracteristica'
 
 
-class Visita(models.Model):
-    id_visita = models.AutoField(primary_key=True)
-    id_inmueble = models.ForeignKey(Inmueble, models.DO_NOTHING, db_column='id_inmueble')
-    id_cliente = models.ForeignKey(Cliente, models.DO_NOTHING, db_column='id_cliente')
+class Visita(EliminacionLogicaModel):
+
+    id_visita = models.AutoField(
+        primary_key=True
+    )
+
+    id_inmueble = models.ForeignKey(
+        Inmueble,
+        models.DO_NOTHING,
+        db_column="id_inmueble"
+    )
+
+    id_cliente = models.ForeignKey(
+        Cliente,
+        models.DO_NOTHING,
+        db_column="id_cliente"
+    )
+
     fecha_hora = models.DateTimeField()
-    comentario = models.TextField(blank=True, null=True)
+
+    comentario = models.TextField(
+        blank=True,
+        null=True
+    )
 
     class Meta:
         managed = False
-        db_table = 'visita'
+        db_table = "visita"
 

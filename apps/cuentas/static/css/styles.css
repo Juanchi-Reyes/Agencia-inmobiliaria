@@ -2940,3 +2940,100 @@ input[name="codigo"]:focus-visible {
         letter-spacing: 5px;
     }
 }
+
+/* ============================================================
+   ESTADOS Y DISPONIBILIDAD DE VISITAS
+   ============================================================ */
+
+.estado-visita {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    padding: 5px 10px;
+
+    border-radius: 6px;
+
+    font-size: 0.8rem;
+
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+
+/* Visitas futuras disponibles */
+
+.estado-visita-proxima {
+
+    background-color: #dcfce7;
+
+    color: #166534;
+}
+
+
+/* Visitas históricas */
+
+.estado-visita-pasada {
+
+    background-color: #e5e7eb;
+
+    color: #374151;
+}
+
+
+/* Visitas con dependencias desactivadas */
+
+.estado-visita-no-disponible {
+
+    background-color: #fef3c7;
+
+    color: #92400e;
+}
+
+
+/* Advertencia del detalle de visitas */
+
+.visita-advertencia {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 12px;
+
+    padding: 16px;
+
+    margin: 20px 0;
+
+    background-color: #fffbeb;
+
+    border: 1px solid #fcd34d;
+
+    border-radius: 8px;
+
+    color: #92400e;
+}
+
+.visita-advertencia > .material-symbols-outlined {
+
+    font-size: 26px;
+
+    flex-shrink: 0;
+}
+
+.visita-advertencia strong {
+
+    display: block;
+
+    margin-bottom: 6px;
+}
+
+.visita-advertencia p {
+
+    margin: 4px 0;
+
+    line-height: 1.5;
+}
+

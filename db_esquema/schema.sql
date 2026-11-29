@@ -463,6 +463,8 @@ CREATE TABLE inmueble_caracteristica (
 CREATE TABLE visita (
     id_visita INT AUTO_INCREMENT PRIMARY KEY,
 
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+
     id_inmueble INT NOT NULL,
 
     id_cliente INT NOT NULL,

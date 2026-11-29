@@ -197,9 +197,9 @@ urlpatterns = [
     ),
 
     path(
-        "gestion/visitas/<int:visita_id>/eliminar/",
-        views.borrar_visita,
-        name="eliminar_visita"
+        "gestion/visitas/<int:visita_id>/desactivar/",
+        views.desactivar_visita_view,
+        name="desactivar_visita"
     ),
 
     # ============================================================

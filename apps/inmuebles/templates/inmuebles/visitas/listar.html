@@ -39,18 +39,35 @@
         <div class="form-group">
             <label for="estado-visita">Mostrar</label>
             <select id="estado-visita" name="estado">
+
                 <option value="todas"
-                    {% if filtro == "todas" %}selected{% endif %}>
-                    Todas las visitas
+                    {% if filtro == "todas" %}
+                        selected
+                    {% endif %}>
+                    Todas las visitas activas
                 </option>
+
                 <option value="proximas"
-                    {% if filtro == "proximas" %}selected{% endif %}>
-                    Próximas
+                    {% if filtro == "proximas" %}
+                        selected
+                    {% endif %}>
+                    Próximas disponibles
                 </option>
+
                 <option value="pasadas"
-                    {% if filtro == "pasadas" %}selected{% endif %}>
+                    {% if filtro == "pasadas" %}
+                        selected
+                    {% endif %}>
                     Pasadas
                 </option>
+
+                <option value="no_disponibles"
+                    {% if filtro == "no_disponibles" %}
+                        selected
+                    {% endif %}>
+                    Próximas no disponibles
+                </option>
+
             </select>
         </div>
 
@@ -76,6 +93,7 @@
                     <th>Cliente</th>
                     <th>Inmueble</th>
                     <th>Fecha y hora</th>
+                    <th>Estado</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
@@ -119,6 +137,36 @@
                     </td>
 
                     <td>
+
+                        {% if visita.fecha_hora < ahora %}
+
+                            <span class="estado-visita estado-visita-pasada">
+
+                                Pasada
+
+                            </span>
+
+                        {% elif not visita.id_cliente.activo or not visita.id_inmueble.activo %}
+
+                            <span class="estado-visita estado-visita-no-disponible">
+
+                                No disponible
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="estado-visita estado-visita-proxima">
+
+                                Próxima
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
                         <div class="acciones-tabla">
 
                             <a href="{% url 'inmuebles:detalle_visita' visita.pk %}"
@@ -140,20 +188,33 @@
                             {% endif %}
 
                             {% if puede_eliminar %}
-                            <form method="POST"
-                                  action="{% url 'inmuebles:eliminar_visita' visita.pk %}"
-                                  class="form-eliminar-visita"
-                                  data-descripcion="Visita #{{ visita.pk }} de {{ visita.id_cliente.nombre }}">
-                                {% csrf_token %}
 
-                                <button type="submit"
+                                <form
+                                    method="POST"
+                                    action="{% url 'inmuebles:desactivar_visita' visita.pk %}"
+                                    class="form-eliminar-visita"
+                                    data-descripcion="Visita #{{ visita.pk }} de {{ visita.id_cliente.nombre }}">
+
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
                                         class="accion-eliminar"
-                                        title="Eliminar visita"
-                                        aria-label="Eliminar visita">
-                                    <span class="material-symbols-outlined"
-                                          aria-hidden="true">delete</span>
-                                </button>
-                            </form>
+                                        title="Desactivar visita"
+                                        aria-label="Desactivar visita">
+
+                                        <span
+                                            class="material-symbols-outlined"
+                                            aria-hidden="true">
+
+                                            block
+
+                                        </span>
+
+                                    </button>
+
+                                </form>
+
                             {% endif %}
 
                         </div>
@@ -163,8 +224,9 @@
                 {% empty %}
 
                 <tr>
-                    <td colspan="5" class="visitas-sin-datos">
-                        No se encontraron visitas.
+                    <td colspan="6" class="visitas-sin-datos">
+                        No se encontraron visitas activas
+                        para los filtros seleccionados.
                     </td>
                 </tr>
 
@@ -213,34 +275,69 @@
          aria-labelledby="titulo-eliminar-visita">
 
         <div class="modal-eliminar-icono">
+
             <span class="material-symbols-outlined"
-                  aria-hidden="true">delete_forever</span>
+                  aria-hidden="true">
+
+                block
+
+            </span>
+
         </div>
 
         <h2 id="titulo-eliminar-visita">
-            ¿Eliminar visita?
+
+            ¿Desactivar visita?
+
         </h2>
 
         <p id="descripcion-eliminar-visita"></p>
 
         <p class="modal-eliminar-advertencia">
-            Esta acción no se puede deshacer.
+
+            La visita dejará de aparecer en los
+            listados y en el historial activo
+            del cliente.
+
+            Su información permanecerá almacenada
+            y podrá recuperarse posteriormente.
+
+            El cliente y el inmueble asociados
+            no serán desactivados.
+
         </p>
 
         <div class="modal-eliminar-acciones">
-            <button type="button"
-                    id="cancelar-eliminar-visita"
-                    class="boton boton-secundario">
+
+            <button
+                type="button"
+                id="cancelar-eliminar-visita"
+                class="boton boton-secundario">
+
                 Cancelar
+
             </button>
 
-            <button type="button"
-                    id="confirmar-eliminar-visita"
-                    class="boton boton-peligro">
-                Sí, eliminar
+            <button
+                type="button"
+                id="confirmar-eliminar-visita"
+                class="boton boton-peligro">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">
+
+                    block
+
+                </span>
+
+                Sí, desactivar visita
+
             </button>
+
         </div>
+
     </div>
+
 </div>
 {% endif %}
 
