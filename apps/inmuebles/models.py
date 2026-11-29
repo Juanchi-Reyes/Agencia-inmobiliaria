@@ -44,14 +44,14 @@ class Zona(models.Model):
         db_table = 'zona'
 
 
-class Propietario(models.Model):
+class Propietario(EliminacionLogicaModel):
     id_propietario = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=150)
     telefono = models.CharField(max_length=25)
 
     class Meta:
         managed = False
-        db_table = 'propietario'
+        db_table = "propietario"
 
 
 class Cliente(models.Model):

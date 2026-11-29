@@ -97,9 +97,9 @@ urlpatterns = [
     ),
 
     path(
-        "gestion/propietarios/<int:propietario_id>/eliminar/",
-        views.borrar_propietario,
-        name="eliminar_propietario"
+        "gestion/propietarios/<int:propietario_id>/desactivar/",
+        views.desactivar_propietario_view,
+        name="desactivar_propietario"
     ),
 
     # ============================================================

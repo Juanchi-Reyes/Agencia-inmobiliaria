@@ -131,7 +131,9 @@ def panel(request):
 @rol_requerido("Administrador")
 def panel_administrador(request):
 
-    total_propietarios = Propietario.objects.count()
+    total_propietarios = (
+        Propietario.objects.activos().count()
+    )
     total_clientes = Cliente.objects.count()
     contexto = {
         "total_usuarios": (
@@ -155,7 +157,9 @@ def panel_vendedor(request):
     total_clientes = Cliente.objects.count()
     contexto = {
         "total_inmuebles": Inmueble.objects.activos().count(),
-        "total_propietarios": Propietario.objects.count(),
+        "total_propietarios": (
+            Propietario.objects.activos().count()
+        ),
         "total_clientes": total_clientes,
         "es_vendedor": True,
     }

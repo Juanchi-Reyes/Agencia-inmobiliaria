@@ -114,7 +114,7 @@
         {% else %}
 
         <p class="detalle-sin-datos">
-            Este propietario no tiene inmuebles asociados.
+            Este propietario no tiene inmuebles activos asociados.
         </p>
 
         {% endif %}
@@ -146,23 +146,31 @@
 
             {% if puede_eliminar %}
 
-            <form method="POST"
-                  action="{% url 'inmuebles:eliminar_propietario' propietario.pk %}"
-                  class="form-eliminar-propietario"
-                  data-nombre="{{ propietario.nombre }}">
+                <form
+                    method="POST"
+                    action="{% url 'inmuebles:desactivar_propietario' propietario.pk %}"
+                    class="form-eliminar-propietario"
+                    data-nombre="{{ propietario.nombre }}">
 
-                {% csrf_token %}
+                    {% csrf_token %}
 
-                <button type="submit"
+                    <button
+                        type="submit"
                         class="boton boton-peligro">
 
-                    <span class="material-symbols-outlined"
-                          aria-hidden="true">delete</span>
+                        <span
+                            class="material-symbols-outlined"
+                            aria-hidden="true">
 
-                    Eliminar propietario
-                </button>
+                            block
 
-            </form>
+                        </span>
+
+                        Desactivar propietario
+
+                    </button>
+
+                </form>
 
             {% endif %}
 
@@ -170,8 +178,13 @@
 
         {% if not puede_eliminar and inmuebles %}
         <p class="detalle-sin-datos">
-            Un propietario con inmuebles asociados
-            no puede ser eliminado.
+
+            No se puede desactivar este propietario
+            porque tiene inmuebles activos asociados.
+
+            Primero debes desactivar o reasignar
+            dichos inmuebles.
+
         </p>
         {% endif %}
 
@@ -179,9 +192,9 @@
 
 </section>
 
-<!-- MODAL DE CONFIRMACIÓN -->
-
 {% if puede_eliminar %}
+
+    <!-- Modal de confirmación -->
 
 <div class="modal-eliminar-overlay"
      id="modal-eliminar-propietario"
@@ -190,38 +203,71 @@
     <div class="modal-eliminar-contenido"
          role="dialog"
          aria-modal="true"
-         aria-labelledby="titulo-eliminar-propietario">
+         aria-labelledby="titulo-eliminar-propietario"
+         aria-describedby="descripcion-eliminar-propietario">
 
         <div class="modal-eliminar-icono">
+
             <span class="material-symbols-outlined"
-                  aria-hidden="true">delete_forever</span>
+                  aria-hidden="true">
+
+                block
+
+            </span>
+
         </div>
 
         <h2 id="titulo-eliminar-propietario">
-            ¿Eliminar propietario?
+
+            ¿Desactivar propietario?
+
         </h2>
 
-        <p>
-            Vas a eliminar a
+        <p id="descripcion-eliminar-propietario">
+
+            Vas a desactivar al propietario
+
             <strong id="nombre-propietario-eliminar"></strong>.
+
         </p>
 
         <p class="modal-eliminar-advertencia">
-            Esta acción no se puede deshacer.
+
+            El propietario dejará de aparecer
+            en los listados y formularios de selección.
+
+            Su información y sus relaciones históricas
+            permanecerán almacenadas.
+
+            Podrá ser recuperado posteriormente.
+
         </p>
 
         <div class="modal-eliminar-acciones">
 
-            <button type="button"
-                    id="cancelar-eliminar-propietario"
-                    class="boton boton-secundario">
+            <button
+                type="button"
+                id="cancelar-eliminar-propietario"
+                class="boton boton-secundario">
+
                 Cancelar
+
             </button>
 
-            <button type="button"
-                    id="confirmar-eliminar-propietario"
-                    class="boton boton-peligro">
-                Sí, eliminar
+            <button
+                type="button"
+                id="confirmar-eliminar-propietario"
+                class="boton boton-peligro">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">
+
+                    block
+
+                </span>
+
+                Sí, desactivar propietario
+
             </button>
 
         </div>

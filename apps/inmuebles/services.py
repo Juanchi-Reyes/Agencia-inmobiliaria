@@ -8,7 +8,26 @@ from .models import (
     Casa,
     Villa,
     Local,
+    Propietario,
 )
+
+
+def obtener_propietario_activo(propietario_id):
+    """
+    Recupera y bloquea un propietario activo.
+    Debe ejecutarse dentro de una transacción.
+    """
+    try:
+        return (
+            Propietario.objects.activos()
+            .select_for_update()
+            .get(pk=propietario_id)
+        )
+    except Propietario.DoesNotExist:
+        raise ValidationError(
+            "El propietario seleccionado no existe "
+            "o se encuentra desactivado."
+        )
 
 
 @transaction.atomic
@@ -21,6 +40,9 @@ def crear_inmueble(datos_generales, datos_especificos):
     """
 
     inmueble = datos_generales.save(commit=False)
+    inmueble.id_propietario = obtener_propietario_activo(
+        inmueble.id_propietario_id
+    )
     tipo = inmueble.tipo
 
     if tipo not in ("PISO", "CASA", "VILLA", "LOCAL"):
@@ -95,6 +117,12 @@ def actualizar_inmueble(
     dentro de una única transacción.
     """
 
+    propietario = obtener_propietario_activo(
+        formulario_general.cleaned_data[
+            "id_propietario"
+        ].pk
+    )
+
     # Bloquear el registro mientras se actualiza.
     inmueble = Inmueble.objects.select_for_update().get(
         pk=inmueble_id
@@ -136,6 +164,8 @@ def actualizar_inmueble(
             campo,
             formulario_general.cleaned_data[campo]
         )
+
+    inmueble.id_propietario = propietario
 
     if tipo == "VILLA" and inmueble.id_zona_id is not None:
         raise ValidationError(
@@ -229,4 +259,42 @@ def desactivar_inmueble(inmueble_id):
     referencia = inmueble.referencia
     inmueble.desactivar()
     return referencia
+
+
+# ============================================================
+# REACTIVAR INMUEBLE
+# ============================================================
+
+@transaction.atomic
+def reactivar_inmueble(inmueble_id):
+    """
+    Reactiva un inmueble únicamente cuando
+    su propietario se encuentra activo.
+    """
+    propietario_id = (
+        Inmueble.objects
+        .values_list(
+            "id_propietario_id",
+            flat=True
+        )
+        .get(pk=inmueble_id)
+    )
+    propietario = obtener_propietario_activo(
+        propietario_id
+    )
+    inmueble = (
+        Inmueble.objects
+        .select_for_update()
+        .get(pk=inmueble_id)
+    )
+
+    if inmueble.activo:
+        raise ValidationError(
+            "El inmueble ya se encuentra activo."
+        )
+
+    inmueble.id_propietario = propietario
+    inmueble.reactivar()
+
+    return inmueble
 

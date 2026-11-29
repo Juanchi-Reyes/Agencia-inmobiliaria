@@ -68,7 +68,7 @@ from .ofertas_services import (
 from .propietarios_services import (
     crear_propietario,
     actualizar_propietario,
-    eliminar_propietario,
+    desactivar_propietario,
 )
 from .atributos_services import (
     asignar_caracteristica,
@@ -358,7 +358,14 @@ def registrar_inmueble(request):
                     formulario_especifico.cleaned_data
                 )
 
-            except IntegrityError:
+            except ValidationError as error:
+
+                formulario.add_error(
+                    None,
+                    " ".join(error.messages)
+                )
+
+            except (IntegrityError, DatabaseError):
 
                 messages.error(
                     request,
@@ -573,7 +580,18 @@ def editar_inmueble(request, inmueble_id):
                     formulario_especifico.cleaned_data
                 )
 
-            except (IntegrityError, DatabaseError, ValidationError):
+            except ValidationError as error:
+
+                formulario.add_error(
+                    None,
+                    " ".join(error.messages)
+                )
+
+            except (
+                IntegrityError,
+                DatabaseError,
+                Inmueble.DoesNotExist
+            ):
 
                 messages.error(
                     request,
@@ -1234,7 +1252,7 @@ def listar_propietarios(request):
 
     busqueda = request.GET.get("q", "").strip()
 
-    propietarios = Propietario.objects.all()
+    propietarios = Propietario.objects.activos()
 
     if busqueda:
         propietarios = propietarios.filter(
@@ -1291,7 +1309,7 @@ def detalle_propietario(request, propietario_id):
     verificar_personal_interno(request.user)
 
     propietario = get_object_or_404(
-        Propietario,
+        Propietario.objects.activos(),
         pk=propietario_id
     )
 
@@ -1396,7 +1414,7 @@ def editar_propietario(request, propietario_id):
     verificar_personal_interno(request.user)
 
     propietario = get_object_or_404(
-        Propietario,
+        Propietario.objects.activos(),
         pk=propietario_id
     )
 
@@ -1417,7 +1435,17 @@ def editar_propietario(request, propietario_id):
                     )
                 )
 
-            except (IntegrityError, DatabaseError):
+            except ValidationError as error:
+                formulario.add_error(
+                    None,
+                    " ".join(error.messages)
+                )
+
+            except (
+                IntegrityError,
+                DatabaseError,
+                Propietario.DoesNotExist
+            ):
                 formulario.add_error(
                     None,
                     "No fue posible actualizar el propietario."
@@ -1461,8 +1489,11 @@ def editar_propietario(request, propietario_id):
     raise_exception=True
 )
 @require_POST
-def borrar_propietario(request, propietario_id):
-
+def desactivar_propietario_view(request, propietario_id):
+    """
+    Desactiva un propietario mediante
+    una solicitud HTTP POST.
+    """
     administrador = (
         request.user.is_superuser
         or request.user.groups.filter(
@@ -1474,14 +1505,14 @@ def borrar_propietario(request, propietario_id):
         raise PermissionDenied
 
     try:
-        nombre = eliminar_propietario(
+        nombre = desactivar_propietario(
             propietario_id
         )
 
     except Propietario.DoesNotExist:
         messages.error(
             request,
-            "El propietario ya no existe."
+            "El propietario solicitado no existe."
         )
 
     except ValidationError as error:
@@ -1493,14 +1524,15 @@ def borrar_propietario(request, propietario_id):
     except (IntegrityError, DatabaseError):
         messages.error(
             request,
-            "No fue posible eliminar el propietario. "
-            "Verifica que no tenga registros asociados."
+            "No fue posible desactivar el propietario."
         )
 
     else:
         messages.success(
             request,
-            f"El propietario {nombre} fue eliminado."
+            f"El propietario {nombre} se desactivó "
+            "correctamente. Su información permanece "
+            "almacenada."
         )
 
     return redirect(

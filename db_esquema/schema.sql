@@ -46,7 +46,8 @@ CREATE TABLE zona (
 CREATE TABLE propietario (
     id_propietario INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(150) NOT NULL,
-    telefono VARCHAR(25) NOT NULL
+    telefono VARCHAR(25) NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT TRUE
 ) ENGINE=InnoDB;
 
 

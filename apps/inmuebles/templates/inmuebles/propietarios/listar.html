@@ -125,7 +125,7 @@ Gestión de propietarios
 
                                     <form
                                         method="POST"
-                                        action="{% url 'inmuebles:eliminar_propietario' propietario.pk %}"
+                                        action="{% url 'inmuebles:desactivar_propietario' propietario.pk %}"
                                         class="form-eliminar-propietario"
                                         data-nombre="{{ propietario.nombre }}">
 
@@ -134,12 +134,12 @@ Gestión de propietarios
                                         <button
                                             type="submit"
                                             class="accion-eliminar"
-                                            title="Eliminar propietario"
-                                            aria-label="Eliminar propietario {{ propietario.nombre }}">
+                                            title="Desactivar propietario"
+                                            aria-label="Desactivar propietario {{ propietario.nombre }}">
 
                                             <span class="material-symbols-outlined"
                                                   aria-hidden="true">
-                                                delete
+                                                block
                                             </span>
 
                                         </button>
@@ -152,12 +152,12 @@ Gestión de propietarios
                                         type="button"
                                         class="accion-eliminar accion-eliminar-deshabilitada"
                                         disabled
-                                        title="No se puede eliminar un propietario con inmuebles asociados"
-                                        aria-label="No se puede eliminar {{ propietario.nombre }} porque tiene inmuebles asociados">
+                                        title="No se puede desactivar un propietario con inmuebles activos"
+                                        aria-label="No se puede desactivar {{ propietario.nombre }} porque tiene inmuebles activos">
 
                                         <span class="material-symbols-outlined"
                                               aria-hidden="true">
-                                            delete
+                                            block
                                         </span>
 
                                     </button>
@@ -225,24 +225,40 @@ Gestión de propietarios
          aria-describedby="descripcion-eliminar-propietario">
 
         <div class="modal-eliminar-icono">
+
             <span class="material-symbols-outlined"
                   aria-hidden="true">
-                delete_forever
+
+                block
+
             </span>
+
         </div>
 
         <h2 id="titulo-eliminar-propietario">
-            ¿Eliminar propietario?
+
+            ¿Desactivar propietario?
+
         </h2>
 
         <p id="descripcion-eliminar-propietario">
-            Vas a eliminar permanentemente al propietario
+
+            Vas a desactivar al propietario
+
             <strong id="nombre-propietario-eliminar"></strong>.
+
         </p>
 
         <p class="modal-eliminar-advertencia">
-            Esta acción no se puede deshacer.
-            El propietario será eliminado de la base de datos.
+
+            El propietario dejará de aparecer
+            en los listados y formularios de selección.
+
+            Su información y sus relaciones históricas
+            permanecerán almacenadas.
+
+            Podrá ser recuperado posteriormente.
+
         </p>
 
         <div class="modal-eliminar-acciones">
@@ -251,7 +267,9 @@ Gestión de propietarios
                 type="button"
                 id="cancelar-eliminar-propietario"
                 class="boton boton-secundario">
+
                 Cancelar
+
             </button>
 
             <button
@@ -261,10 +279,12 @@ Gestión de propietarios
 
                 <span class="material-symbols-outlined"
                       aria-hidden="true">
-                    delete
+
+                    block
+
                 </span>
 
-                Sí, eliminar propietario
+                Sí, desactivar propietario
 
             </button>
 

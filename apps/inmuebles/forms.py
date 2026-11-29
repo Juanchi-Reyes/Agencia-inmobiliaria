@@ -75,10 +75,19 @@ class CrearInmuebleForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
 
         relaciones = {
-            "id_propietario": Propietario.objects.order_by("nombre"),
-            "id_oficina_gestion": Oficina.objects.order_by("nombre"),
-            "id_oficina_llaves": Oficina.objects.order_by("nombre"),
-            "id_zona": Zona.objects.order_by("nombre"),
+            "id_propietario": (
+                Propietario.objects.activos()
+                .order_by("nombre")
+            ),
+            "id_oficina_gestion": (
+                Oficina.objects.order_by("nombre")
+            ),
+            "id_oficina_llaves": (
+                Oficina.objects.order_by("nombre")
+            ),
+            "id_zona": (
+                Zona.objects.order_by("nombre")
+            ),
         }
 
         for nombre, queryset in relaciones.items():
@@ -264,10 +273,19 @@ class EditarInmuebleForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
 
         relaciones = {
-            "id_propietario": Propietario.objects.order_by("nombre"),
-            "id_oficina_gestion": Oficina.objects.order_by("nombre"),
-            "id_oficina_llaves": Oficina.objects.order_by("nombre"),
-            "id_zona": Zona.objects.order_by("nombre"),
+            "id_propietario": (
+                Propietario.objects.activos()
+                .order_by("nombre")
+            ),
+            "id_oficina_gestion": (
+                Oficina.objects.order_by("nombre")
+            ),
+            "id_oficina_llaves": (
+                Oficina.objects.order_by("nombre")
+            ),
+            "id_zona": (
+                Zona.objects.order_by("nombre")
+            ),
         }
 
         for nombre, queryset in relaciones.items():
