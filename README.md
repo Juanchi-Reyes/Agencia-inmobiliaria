@@ -798,31 +798,405 @@ Se contempla:
 
 Los filtros deberán realizarse mediante consultas al backend y no depender exclusivamente de JavaScript.
 
-### 9.4. Reportes y estadísticas
+### 9.4. Módulo de generación de reportes y estadísticas
 
 **Estado: Pendiente**
 
-**Prioridad: Media**
+**Prioridad: Alta**
 
-Se desarrollará un módulo de reportes administrativos con fichas informativas.
+Se desarrollará un módulo administrativo de generación de reportes y estadísticas parametrizables que permita consultar, analizar y consolidar la información almacenada en la base de datos del sistema inmobiliario.
 
-#### Fichas de reporte propuestas
+El módulo estará disponible exclusivamente para el rol Administrador.
+
+A diferencia de un panel de estadísticas estáticas, este módulo permitirá seleccionar diferentes indicadores, parámetros, filtros y periodos de tiempo para generar informes personalizados de acuerdo con las necesidades del administrador.
+
+#### Objetivos del módulo
+
+- Facilitar el análisis de la información inmobiliaria.
+- Generar reportes personalizados.
+- Consultar indicadores administrativos y comerciales.
+- Presentar estadísticas mediante tarjetas, tablas y gráficos.
+- Generar documentos PDF.
+- Conservar un historial de reportes.
+- Excluir los registros desactivados de los nuevos reportes.
+- Facilitar la toma de decisiones administrativas.
+
+#### Indicadores y estadísticas disponibles
+
+El administrador podrá seleccionar uno o varios indicadores para incluirlos dentro de un mismo reporte.
+
+**Estadísticas de inmuebles:**
+
+- Total de inmuebles registrados y activos.
+- Total de inmuebles por tipo.
+- Total de pisos.
+- Total de casas.
+- Total de villas.
+- Total de locales comerciales.
+- Total de inmuebles en venta.
+- Total de inmuebles en alquiler.
+- Distribución de inmuebles por zona.
+- Distribución de inmuebles por oficina.
+- Inmuebles con mayor número de visitas.
+
+**Estadísticas de propietarios y clientes:**
+
+- Total de propietarios activos.
+- Total de clientes activos.
+- Total de inmuebles por propietario.
+- Total de visitas por cliente.
+- Clientes con mayor número de visitas.
+- Propietarios con mayor número de inmuebles.
+
+**Estadísticas de usuarios:**
+
+- Total de usuarios activos.
+- Distribución de usuarios por rol.
+- Total de administradores.
+- Total de vendedores.
+- Total de usuarios con rol Cliente.
+
+**Estadísticas de visitas:**
+
+- Total de visitas.
+- Visitas por periodo.
+- Visitas por inmueble.
+- Visitas por cliente.
+- Visitas por zona.
+- Visitas por estado, cuando se implemente dicha funcionalidad.
+- Inmuebles más visitados.
+
+**Estadísticas comerciales:**
+
+- Total de ofertas de venta.
+- Total de ofertas de alquiler.
+- Promedio de precios de venta.
+- Promedio de precios de alquiler.
+- Precio máximo y mínimo por modalidad.
+- Promedio de precios por tipo de inmueble.
+- Promedio de precios por zona.
+- Inmuebles con mayores precios de oferta.
+- Inmuebles con menores precios de oferta.
+
+#### Parámetros y filtros de generación
+
+El administrador podrá configurar diferentes parámetros para personalizar la información que desea consultar.
+
+| Parámetro | Descripción |
+|---|---|
+| Nombre del reporte | Título personalizado del informe |
+| Tipo de inmueble | Piso, Casa, Villa o Local |
+| Modalidad comercial | Venta o Alquiler |
+| Zona | Filtrar por ubicación geográfica |
+| Oficina | Filtrar por oficina inmobiliaria |
+| Propietario | Consultar información de un propietario |
+| Cliente | Consultar información de un cliente |
+| Usuario | Filtrar por un usuario asociado, cuando corresponda |
+| Nombre | Buscar registros por nombre |
+| Referencia | Buscar inmuebles por referencia |
+| Fecha inicial | Inicio del periodo consultado |
+| Fecha final | Final del periodo consultado |
+| Periodicidad | Semanal, quincenal, mensual o personalizada |
+| Precio mínimo | Valor mínimo de las ofertas |
+| Precio máximo | Valor máximo de las ofertas |
+| Ordenamiento | Ascendente o descendente |
+| Límite de resultados | Cantidad máxima de registros |
+| Top 5 | Cinco primeros resultados según el indicador |
+| Top 10 | Diez primeros resultados según el indicador |
+| Top 20 | Veinte primeros resultados según el indicador |
+
+Los filtros podrán combinarse dentro de un mismo reporte.
+
+Los parámetros temporales se aplicarán únicamente a las entidades que dispongan de campos de fecha relacionados con la información consultada.
+
+#### Vista de configuración del reporte
+
+Se desarrollará una interfaz denominada **Generar reporte**.
+
+Desde esta vista, el administrador podrá:
+
+1. Asignar un nombre al reporte.
+2. Seleccionar los indicadores que desea consultar.
+3. Seleccionar uno o varios filtros.
+4. Definir el periodo de consulta.
+5. Configurar el ordenamiento de los resultados.
+6. Establecer un límite de resultados, cuando corresponda.
+7. Seleccionar la opción Generar reporte.
+
+No será obligatorio seleccionar todos los indicadores ni todos los filtros disponibles.
+
+El administrador podrá generar reportes generales o específicos según sus necesidades.
+
+#### Vista de resultados del reporte
+
+Después de seleccionar los parámetros, el sistema redirigirá al administrador a una vista que presentará el reporte generado.
+
+Esta vista deberá mostrar:
+
+- Nombre del reporte.
+- Identificador del reporte.
+- Fecha y hora de generación.
+- Administrador responsable.
+- Periodo consultado.
+- Parámetros seleccionados.
+- Filtros aplicados.
+- Indicadores solicitados.
+- Resultados de las consultas.
+- Totales y promedios.
+- Tablas de información.
+- Tarjetas estadísticas.
+- Gráficos estadísticos cuando corresponda.
+
+Únicamente se mostrarán los indicadores seleccionados durante la configuración del reporte.
+
+#### Representación gráfica
+
+Se contempla utilizar diferentes recursos visuales dependiendo del tipo de información:
+
+- Tarjetas con indicadores numéricos.
+- Tablas estadísticas.
+- Gráficos de barras.
+- Gráficos circulares.
+- Gráficos de líneas.
+- Rankings de resultados.
+- Comparaciones entre categorías.
+
+Los gráficos deberán generarse dinámicamente a partir de la información obtenida de MariaDB.
+
+#### Ejemplo de reporte personalizado
+
+**Nombre:** Informe mensual de actividad inmobiliaria.
+
+**Periodo:** Mensual.
+
+**Indicadores seleccionados:**
 
 - Total de inmuebles.
 - Inmuebles por tipo.
 - Inmuebles en venta.
 - Inmuebles en alquiler.
-- Total de propietarios.
-- Total de clientes.
-- Total de visitas.
-- Visitas por periodo.
+- Total de visitas durante el periodo.
+- Top 10 de inmuebles más visitados.
+- Promedio de precios de venta.
 - Distribución de inmuebles por zona.
-- Distribución de inmuebles por oficina.
-- Promedios de precios de oferta.
 
-Se contempla utilizar tarjetas estadísticas, tablas y gráficos.
+El sistema deberá presentar un informe que contenga exclusivamente la información seleccionada.
 
-Los reportes deberán obtener la información directamente de la base de datos y respetar los permisos de acceso.
+#### Generación de archivos PDF
+
+En la parte inferior de la vista de resultados se incorporará un botón denominado **Guardar PDF**.
+
+Esta funcionalidad permitirá:
+
+- Generar un documento PDF.
+- Incluir el nombre del reporte.
+- Incluir la fecha de generación.
+- Incluir el administrador responsable.
+- Incorporar los parámetros y filtros utilizados.
+- Incorporar las estadísticas seleccionadas.
+- Incorporar tablas y gráficos cuando corresponda.
+- Guardar el archivo en el sistema.
+- Asociar el archivo con su reporte.
+- Visualizar el documento generado.
+- Descargar el documento PDF.
+
+El reporte podrá existir independientemente de que tenga o no un archivo PDF asociado.
+
+#### Almacenamiento de archivos PDF
+
+Se propone almacenar los documentos generados en el sistema de archivos del servidor.
+
+Estructura propuesta:
+
+    media/
+    ├── inmuebles/
+    └── reportes/
+        ├── reporte_001.pdf
+        ├── reporte_002.pdf
+        └── reporte_003.pdf
+
+MariaDB almacenará la referencia o ruta correspondiente al archivo PDF, evitando almacenar directamente el contenido binario del documento.
+
+#### Historial y listado de reportes
+
+Se desarrollará una vista administrativa denominada **Listado de reportes**.
+
+En esta sección se podrán consultar todos los reportes generados, independientemente de si disponen de un archivo PDF.
+
+El listado deberá mostrar:
+
+| Campo | Descripción |
+|---|---|
+| ID | Identificador del reporte |
+| Nombre | Nombre asignado al informe |
+| Usuario | Administrador que generó el reporte |
+| Fecha | Fecha y hora de generación |
+| Periodo | Periodo de información consultado |
+| Estado PDF | Generado o pendiente de generación |
+| Acciones | Consultar, generar, visualizar o descargar PDF |
+
+#### Reportes con PDF generado
+
+Cuando un reporte tenga un archivo PDF asociado, el administrador podrá:
+
+- Consultar el reporte original.
+- Visualizar el archivo PDF.
+- Descargar el archivo PDF.
+
+#### Reportes sin PDF generado
+
+Cuando un reporte todavía no tenga un archivo PDF asociado, el administrador podrá:
+
+- Consultar el reporte original.
+- Seleccionar la opción Generar PDF.
+- Guardar el documento.
+- Visualizar y descargar el archivo posteriormente.
+
+#### Búsqueda de reportes
+
+El listado permitirá buscar y filtrar reportes mediante:
+
+- Nombre del reporte.
+- Administrador responsable.
+- Fecha de generación.
+- Rango de fechas.
+- Periodo consultado.
+- Estado de generación del PDF.
+
+#### Flujo general del módulo
+
+    Panel del Administrador
+            |
+            v
+    Módulo de Reportes
+            |
+            v
+    Configuración de parámetros
+            |
+            v
+    Selección de indicadores y filtros
+            |
+            v
+    Generar reporte
+            |
+            v
+    Consultas a MariaDB
+            |
+            v
+    Vista de resultados
+            |
+            +----> Guardar PDF
+            |           |
+            |           v
+            |      Archivo PDF
+            |           |
+            v           v
+    Historial de reportes
+            |
+            v
+    Consultar, generar o descargar PDF
+
+#### Estructura técnica propuesta
+
+Se evaluará la creación de una aplicación Django independiente denominada reportes.
+
+    apps/
+    └── reportes/
+        ├── migrations/
+        ├── templates/
+        │   └── reportes/
+        │       ├── generar.html
+        │       ├── resultado.html
+        │       ├── listado.html
+        │       └── pdf.html
+        ├── models.py
+        ├── views.py
+        ├── urls.py
+        ├── forms.py
+        ├── services.py
+        ├── pdf_services.py
+        ├── tests.py
+        └── apps.py
+
+Responsabilidades propuestas:
+
+| Archivo | Responsabilidad |
+|---|---|
+| models.py | Definición de las entidades de reportes |
+| views.py | Procesamiento de solicitudes HTTP |
+| urls.py | Definición de endpoints |
+| forms.py | Configuración y validación de parámetros |
+| services.py | Consultas, filtros y cálculos estadísticos |
+| pdf_services.py | Generación y almacenamiento de documentos PDF |
+| templates/ | Interfaces de configuración, resultados y listado |
+| tests.py | Pruebas funcionales del módulo |
+
+La implementación deberá respetar el patrón MVT y la separación de responsabilidades existente en el proyecto.
+
+#### Persistencia de reportes
+
+Se propone incorporar una entidad denominada Reporte que permita almacenar:
+
+- Identificador del reporte.
+- Nombre.
+- Usuario responsable.
+- Fecha y hora de generación.
+- Indicadores seleccionados.
+- Parámetros utilizados.
+- Filtros aplicados.
+- Resultados obtenidos.
+- Ruta del archivo PDF, cuando exista.
+- Fecha de generación del PDF.
+- Estado de activación del reporte.
+
+Se evaluará el almacenamiento de parámetros y resultados mediante campos JSON.
+
+Se propone conservar una instantánea de los resultados obtenidos al generar el reporte, de manera que un PDF generado posteriormente reproduzca la información original.
+
+#### Reglas de negocio
+
+- Solo el administrador podrá acceder al módulo.
+- Los nuevos reportes únicamente incluirán registros activos.
+- Los registros desactivados mediante eliminación lógica no deberán aparecer en los resultados.
+- Las estadísticas deberán respetar el estado de las entidades relacionadas.
+- Los registros desactivados no deberán contabilizarse en totales, promedios ni rankings.
+- Los resultados deberán corresponder a los parámetros seleccionados.
+- No se deberán generar conteos duplicados.
+- Los precios de venta y alquiler deberán analizarse por separado.
+- Se deberán validar los rangos de fechas.
+- Se deberán validar los filtros recibidos desde el frontend.
+- Un reporte podrá existir sin un PDF asociado.
+- Los reportes históricos conservarán los resultados obtenidos al momento de su generación.
+- La generación posterior del PDF no deberá modificar los resultados originales.
+- Los documentos PDF deberán tener acceso restringido.
+
+#### Pruebas y validaciones
+
+- [ ] Generar un reporte con un único indicador.
+- [ ] Generar un reporte con múltiples indicadores.
+- [ ] Aplicar filtros combinados.
+- [ ] Generar reportes semanales.
+- [ ] Generar reportes quincenales.
+- [ ] Generar reportes mensuales.
+- [ ] Generar reportes por rango de fechas.
+- [ ] Generar rankings Top 10.
+- [ ] Verificar los cálculos estadísticos.
+- [ ] Excluir registros desactivados.
+- [ ] Validar consultas sin resultados.
+- [ ] Guardar reportes sin PDF.
+- [ ] Generar archivos PDF.
+- [ ] Consultar el historial de reportes.
+- [ ] Generar posteriormente un PDF pendiente.
+- [ ] Descargar documentos PDF.
+- [ ] Verificar los permisos del administrador.
+- [ ] Restringir el acceso de vendedores y clientes.
+
+#### Resultado esperado
+
+El administrador podrá generar reportes personalizados mediante la selección de indicadores, filtros y parámetros, consultar sus resultados mediante una interfaz estadística, almacenar los reportes generados y exportarlos a documentos PDF.
+
+El sistema conservará un historial de reportes y excluirá los registros desactivados de las nuevas consultas estadísticas.
+
 
 ### 9.5. Estandarización de botones e interfaz
 
@@ -1142,6 +1516,443 @@ Formulario para actualizar la contraseña mediante validación de la contraseña
 Al finalizar este módulo, cualquier usuario autenticado podrá acceder a su perfil desde el icono de cuenta ubicado en el `header`, consultar sus datos personales, actualizar su información y cambiar su contraseña de forma segura, sin alterar sus permisos o rol dentro del sistema.
 
 ---
+
+### 9.12. Eliminación lógica y gestión de estados en los CRUD
+
+**Estado: Pendiente**
+
+**Prioridad: Alta**
+
+Se modificará el funcionamiento de las operaciones de eliminación de todos los módulos CRUD del sistema.
+
+Actualmente, determinadas operaciones pueden eliminar físicamente registros de la base de datos.
+
+Se implementará un mecanismo de eliminación lógica, conocido como Soft Delete, mediante el cual los registros permanecerán almacenados en MariaDB, pero cambiarán su estado de activación.
+
+#### Objetivos
+
+- Evitar la pérdida permanente de información.
+- Conservar el historial de registros.
+- Mantener la integridad referencial.
+- Evitar eliminaciones accidentales.
+- Facilitar la recuperación de información.
+- Centralizar la administración de registros desactivados.
+
+#### Estados de los registros
+
+| Estado | Descripción |
+|---|---|
+| Activo | Registro disponible para las operaciones habituales |
+| Desactivado | Registro almacenado, pero excluido de las operaciones habituales |
+
+El estado de activación será independiente de los estados comerciales o funcionales propios de cada entidad.
+
+Por ejemplo, una visita podrá estar cancelada sin encontrarse necesariamente desactivada.
+
+#### Entidades involucradas
+
+La modificación deberá aplicarse a los CRUD correspondientes a:
+
+- Usuarios.
+- Clientes.
+- Propietarios.
+- Inmuebles.
+- Ofertas comerciales.
+- Visitas.
+- Oficinas.
+- Zonas.
+- Características.
+- Estancias.
+- Imágenes de inmuebles.
+- Reportes.
+- Demás entidades administrables del sistema.
+
+Se evaluarán las tablas dependientes e intermedias para evitar incorporar campos de estado redundantes.
+
+#### Funcionamiento de la eliminación lógica
+
+Cuando un usuario autorizado seleccione la opción de eliminar o desactivar un registro:
+
+1. El sistema mostrará una ventana de confirmación.
+2. Se verificará la existencia del registro.
+3. Se comprobarán los permisos del usuario.
+4. Se validarán las relaciones y dependencias.
+5. Se actualizará el estado del registro a Desactivado.
+6. El registro permanecerá almacenado en MariaDB.
+7. El registro desaparecerá del listado correspondiente.
+8. Se mostrará un mensaje de confirmación.
+9. El registro podrá consultarse desde el módulo de elementos desactivados.
+
+#### Modificaciones en la base de datos
+
+Se evaluará incorporar un campo de activación en las entidades que todavía no dispongan de uno.
+
+Ejemplo de definición SQL:
+
+    activo BOOLEAN NOT NULL DEFAULT TRUE
+
+Ejemplo de eliminación lógica:
+
+    UPDATE inmueble
+    SET activo = FALSE
+    WHERE id_inmueble = 1;
+
+Ejemplo de consulta de registros activos:
+
+    SELECT *
+    FROM inmueble
+    WHERE activo = TRUE;
+
+Ejemplo de consulta de registros desactivados:
+
+    SELECT *
+    FROM inmueble
+    WHERE activo = FALSE;
+
+Para los usuarios se reutilizará el campo is_active proporcionado por el sistema de autenticación de Django.
+
+Los registros existentes deberán conservarse como activos durante la actualización del esquema.
+
+#### Modificaciones en Django
+
+Se deberán revisar y actualizar:
+
+- models.py.
+- views.py.
+- services.py.
+- forms.py.
+- urls.py.
+- Templates HTML.
+- Decoradores de autorización.
+- Permisos de usuarios.
+- Consultas realizadas mediante Django ORM.
+- Scripts de inicialización de MariaDB.
+
+Se sustituirán las operaciones de eliminación física de entidades de negocio por actualizaciones de estado.
+
+Ejemplo conceptual mediante Django ORM:
+
+    inmueble.activo = False
+    inmueble.save(update_fields=["activo"])
+
+Las consultas operativas deberán incorporar el filtro correspondiente al estado activo.
+
+Ejemplo:
+
+    Inmueble.objects.filter(activo=True)
+
+Se evaluará centralizar este comportamiento mediante servicios o gestores de modelos reutilizables para evitar duplicación de código.
+
+#### Modificaciones en los listados
+
+Los registros desactivados no deberán aparecer en:
+
+- Catálogo público de inmuebles.
+- Listados administrativos habituales.
+- Listados del vendedor.
+- Búsquedas avanzadas.
+- Formularios de selección.
+- Nuevas ofertas comerciales.
+- Nuevas solicitudes de visitas.
+- Indicadores estadísticos.
+- Nuevos reportes.
+- Rankings de resultados.
+
+Únicamente podrán consultarse desde las interfaces administrativas autorizadas o cuando sea necesario preservar información histórica.
+
+#### Integridad referencial
+
+Se deberán revisar las relaciones entre:
+
+- Usuario y Cliente.
+- Cliente y Visita.
+- Inmueble y Visita.
+- Inmueble y Propietario.
+- Inmueble y Oferta.
+- Inmueble y Oficina.
+- Inmueble y Zona.
+- Inmueble e Imágenes.
+- Inmueble y sus tablas especializadas.
+
+La desactivación de una entidad no deberá eliminar físicamente sus registros relacionados.
+
+Se deberán definir reglas de negocio para determinar cuándo una desactivación debe bloquearse o afectar la disponibilidad de otros registros relacionados.
+
+No se realizarán desactivaciones en cascada sin una regla de negocio previamente definida.
+
+Cuando corresponda, se utilizarán transacciones para garantizar la consistencia de las operaciones.
+
+#### Gestión de usuarios desactivados
+
+Cuando se desactive un usuario:
+
+- No podrá iniciar sesión.
+- No podrá continuar utilizando funcionalidades protegidas.
+- No podrá realizar operaciones dentro del sistema.
+- Su información permanecerá almacenada.
+- Sus relaciones históricas deberán conservarse.
+- Podrá ser reactivado por un administrador autorizado.
+
+Se deberá mantener la consistencia entre el usuario y su perfil de Cliente, cuando exista dicha asociación.
+
+#### Permisos
+
+Se conservarán las restricciones establecidas para cada rol.
+
+| Operación | Administrador | Vendedor | Cliente |
+|---|---|---|---|
+| Desactivar usuarios | Sí | No | No |
+| Desactivar inmuebles | Sí | No | No |
+| Desactivar propietarios | Sí | No | No |
+| Desactivar clientes | Sí | No | No |
+| Desactivar visitas | Sí | Sí | No |
+| Desactivar oficinas | Sí | No | No |
+| Desactivar zonas | Sí | No | No |
+| Consultar elementos desactivados | Sí | No | No |
+| Reactivar registros | Sí | No | No |
+
+Los permisos de las demás entidades deberán definirse según las responsabilidades de cada rol.
+
+#### Interfaz de usuario
+
+Se deberán actualizar los botones de eliminación existentes.
+
+Se propone reemplazar la denominación Eliminar por Desactivar para representar correctamente la operación realizada.
+
+La interfaz deberá incorporar:
+
+- Botones de desactivación.
+- Ventanas de confirmación.
+- Mensajes de éxito.
+- Mensajes de error.
+- Indicadores de estado.
+- Iconos de Google Material Symbols.
+- Estilos centralizados en el archivo CSS principal.
+
+#### Validaciones y pruebas
+
+- [ ] Desactivar un inmueble.
+- [ ] Desactivar un propietario.
+- [ ] Desactivar un cliente.
+- [ ] Desactivar un usuario.
+- [ ] Desactivar una visita.
+- [ ] Desactivar una oferta.
+- [ ] Verificar la conservación del registro en MariaDB.
+- [ ] Verificar que los registros desactivados no aparezcan en los listados.
+- [ ] Verificar que no aparezcan en las búsquedas.
+- [ ] Verificar que no aparezcan en los formularios de selección.
+- [ ] Verificar que no aparezcan en nuevos reportes.
+- [ ] Verificar la integridad referencial.
+- [ ] Comprobar restricciones por rol.
+- [ ] Impedir el acceso operativo no autorizado mediante URL.
+- [ ] Validar la desactivación de usuarios autenticados.
+- [ ] Verificar las relaciones entre entidades.
+
+#### Consideraciones técnicas
+
+Debido a que varias tablas inmobiliarias utilizan managed = False, será necesario actualizar tanto los modelos de Django como los scripts SQL correspondientes.
+
+Se deberá realizar un respaldo de la base de datos antes de aplicar modificaciones estructurales.
+
+#### Resultado esperado
+
+Las operaciones de eliminación de los CRUD de negocio dejarán de eliminar físicamente los registros de MariaDB.
+
+El sistema utilizará estados de activación para controlar la disponibilidad de la información, conservar los datos históricos y permitir su posterior recuperación.
+
+### 9.13. Módulo de elementos desactivados
+
+**Estado: Pendiente**
+
+**Prioridad: Alta**
+
+Se desarrollará un módulo administrativo centralizado que permita consultar y gestionar los registros que hayan sido desactivados mediante el mecanismo de eliminación lógica.
+
+Este módulo estará disponible exclusivamente para el rol Administrador.
+
+#### Objetivos
+
+- Centralizar los registros desactivados.
+- Facilitar la consulta de información histórica.
+- Permitir la recuperación de registros.
+- Evitar la pérdida permanente de información.
+- Facilitar el control administrativo.
+- Mantener la integridad de la base de datos.
+
+#### Acceso al módulo
+
+Se incorporará una nueva opción dentro del panel del Administrador denominada Elementos desactivados.
+
+Desde esta opción, el administrador podrá consultar los registros desactivados de los diferentes módulos del sistema.
+
+Los roles Vendedor y Cliente no tendrán acceso a esta funcionalidad.
+
+#### Categorías de elementos desactivados
+
+La interfaz permitirá consultar:
+
+- Usuarios desactivados.
+- Clientes desactivados.
+- Propietarios desactivados.
+- Inmuebles desactivados.
+- Ofertas desactivadas.
+- Visitas desactivadas.
+- Oficinas desactivadas.
+- Zonas desactivadas.
+- Características desactivadas.
+- Estancias desactivadas.
+- Imágenes desactivadas.
+- Reportes desactivados.
+- Demás entidades que implementen eliminación lógica.
+
+#### Vista general
+
+La pantalla principal podrá mostrar tarjetas con la cantidad de registros desactivados por cada categoría.
+
+Cada categoría permitirá acceder a su listado correspondiente.
+
+Los listados podrán presentar la siguiente información, según la entidad:
+
+| Campo | Descripción |
+|---|---|
+| Identificador | ID original del registro |
+| Nombre o referencia | Identificación del elemento |
+| Tipo de entidad | Módulo al que pertenece |
+| Estado | Desactivado |
+| Fecha de desactivación | Fecha de la operación, si se almacena |
+| Usuario responsable | Usuario que realizó la operación, si se almacena |
+| Acciones | Consultar detalles o reactivar |
+
+#### Búsqueda y filtros
+
+Se incorporarán opciones para filtrar los registros mediante:
+
+- Tipo de entidad.
+- Nombre.
+- Referencia.
+- Identificador.
+- Fecha de desactivación, cuando esté disponible.
+- Rango de fechas.
+- Usuario responsable, cuando esté disponible.
+
+#### Consulta de detalles
+
+El administrador podrá visualizar la información original del registro desactivado.
+
+La consulta deberá conservar las relaciones y los datos históricos correspondientes.
+
+#### Reactivación de registros
+
+Se incorporará una opción denominada Reactivar.
+
+Esta funcionalidad permitirá recuperar un registro previamente desactivado sin necesidad de crearlo nuevamente.
+
+El procedimiento deberá:
+
+1. Ingresar al módulo de elementos desactivados.
+2. Seleccionar una categoría.
+3. Identificar el registro.
+4. Seleccionar la opción Reactivar.
+5. Mostrar una ventana de confirmación.
+6. Validar los permisos del administrador.
+7. Verificar las relaciones y dependencias.
+8. Actualizar el estado del registro a Activo.
+9. Mostrar un mensaje de confirmación.
+10. Incorporar nuevamente el registro a los listados correspondientes.
+
+Ejemplo conceptual mediante SQL:
+
+    UPDATE inmueble
+    SET activo = TRUE
+    WHERE id_inmueble = 1;
+
+Ejemplo conceptual mediante Django ORM:
+
+    inmueble.activo = True
+    inmueble.save(update_fields=["activo"])
+
+#### Reglas de negocio
+
+- Solo el administrador podrá acceder al módulo.
+- Solo el administrador podrá reactivar registros.
+- Los registros conservarán sus identificadores originales.
+- La reactivación no deberá generar registros duplicados.
+- Se deberán validar las restricciones de unicidad.
+- Se deberán validar las relaciones con otras entidades.
+- No se reactivarán automáticamente entidades relacionadas sin una regla definida.
+- Los registros reactivados volverán a aparecer en los listados habituales, cuando cumplan las condiciones de disponibilidad.
+- Los registros desactivados no se incluirán en nuevos reportes.
+- No se incorporará una opción de eliminación física definitiva.
+
+#### Auditoría de desactivaciones
+
+Como mejora complementaria, se evaluará almacenar información relacionada con las operaciones de desactivación.
+
+Campos propuestos:
+
+- Fecha y hora de desactivación.
+- Usuario responsable de la desactivación.
+- Motivo de desactivación.
+- Fecha de reactivación.
+- Usuario responsable de la reactivación.
+
+Esta información permitirá mejorar la trazabilidad de las operaciones administrativas.
+
+#### Interfaz propuesta
+
+Se desarrollarán las siguientes vistas:
+
+**1. Panel de elementos desactivados**
+
+Mostrará las categorías disponibles y sus respectivas cantidades de registros desactivados.
+
+**2. Listado de elementos desactivados**
+
+Presentará los registros pertenecientes a la categoría seleccionada.
+
+**3. Detalle del elemento desactivado**
+
+Permitirá consultar la información original del registro.
+
+**4. Confirmación de reactivación**
+
+Permitirá confirmar la recuperación del elemento seleccionado.
+
+La interfaz deberá mantener el diseño general del sistema, utilizando el archivo CSS principal y los iconos de Google Material Symbols.
+
+#### Seguridad y validaciones
+
+- Requerir una sesión activa.
+- Verificar el rol Administrador.
+- Proteger los endpoints correspondientes.
+- Impedir el acceso mediante modificaciones directas de URL.
+- Validar la existencia de los registros.
+- Utilizar protección CSRF.
+- Ejecutar las reactivaciones mediante solicitudes POST.
+- Mostrar mensajes de validación.
+- Mantener la consistencia de los datos.
+
+#### Pruebas funcionales
+
+- [ ] Consultar usuarios desactivados.
+- [ ] Consultar clientes desactivados.
+- [ ] Consultar propietarios desactivados.
+- [ ] Consultar inmuebles desactivados.
+- [ ] Consultar visitas desactivadas.
+- [ ] Aplicar filtros de búsqueda.
+- [ ] Consultar detalles de registros.
+- [ ] Reactivar un registro.
+- [ ] Verificar su aparición en los listados habituales.
+- [ ] Verificar la conservación de sus relaciones.
+- [ ] Evitar la creación de registros duplicados.
+- [ ] Restringir el acceso de vendedores.
+- [ ] Restringir el acceso de clientes.
+- [ ] Validar las restricciones de integridad.
+
+#### Resultado esperado
+
+El administrador dispondrá de una sección centralizada para consultar y recuperar los registros desactivados del sistema, garantizando la conservación de la información y evitando la eliminación permanente de los datos almacenados en MariaDB.
+
 
 ## 10. Instalación y configuración
 
