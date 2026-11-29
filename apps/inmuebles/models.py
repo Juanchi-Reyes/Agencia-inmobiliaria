@@ -148,48 +148,96 @@ class Local(models.Model):
         db_table = 'local'
 
 
-class Estancia(models.Model):
-    id_estancia = models.AutoField(primary_key=True)
-    nombre = models.CharField(unique=True, max_length=50)
+class Estancia(EliminacionLogicaModel):
+
+    id_estancia = models.AutoField(
+        primary_key=True
+    )
+
+    nombre = models.CharField(
+        unique=True,
+        max_length=50
+    )
 
     class Meta:
         managed = False
-        db_table = 'estancia'
-    
+        db_table = "estancia"
+
     def __str__(self):
         return self.nombre
 
-class ViviendaEstancia(models.Model):
-    pk = models.CompositePrimaryKey('id_inmueble', 'id_estancia')
-    id_inmueble = models.ForeignKey(Vivienda, models.DB_CASCADE, db_column='id_inmueble')
-    id_estancia = models.ForeignKey(Estancia, models.DO_NOTHING, db_column='id_estancia')
+class ViviendaEstancia(EliminacionLogicaModel):
+
+    pk = models.CompositePrimaryKey(
+        "id_inmueble",
+        "id_estancia"
+    )
+
+    id_inmueble = models.ForeignKey(
+        Vivienda,
+        models.DB_CASCADE,
+        db_column="id_inmueble"
+    )
+
+    id_estancia = models.ForeignKey(
+        Estancia,
+        models.DO_NOTHING,
+        db_column="id_estancia"
+    )
+
     cantidad = models.IntegerField()
 
     class Meta:
         managed = False
-        db_table = 'vivienda_estancia'
+        db_table = "vivienda_estancia"
 
 
-class Caracteristica(models.Model):
-    id_caracteristica = models.AutoField(primary_key=True)
-    nombre = models.CharField(unique=True, max_length=100)
+class Caracteristica(EliminacionLogicaModel):
+
+    id_caracteristica = models.AutoField(
+        primary_key=True
+    )
+
+    nombre = models.CharField(
+        unique=True,
+        max_length=100
+    )
 
     class Meta:
         managed = False
-        db_table = 'caracteristica'
-    
+        db_table = "caracteristica"
+
     def __str__(self):
         return self.nombre
 
-class InmuebleCaracteristica(models.Model):
-    pk = models.CompositePrimaryKey('id_inmueble', 'id_caracteristica')
-    id_inmueble = models.ForeignKey(Inmueble, models.DB_CASCADE, db_column='id_inmueble')
-    id_caracteristica = models.ForeignKey(Caracteristica, models.DO_NOTHING, db_column='id_caracteristica')
-    detalle = models.CharField(max_length=255, blank=True, null=True)
+class InmuebleCaracteristica(EliminacionLogicaModel):
+
+    pk = models.CompositePrimaryKey(
+        "id_inmueble",
+        "id_caracteristica"
+    )
+
+    id_inmueble = models.ForeignKey(
+        Inmueble,
+        models.DB_CASCADE,
+        db_column="id_inmueble"
+    )
+
+    id_caracteristica = models.ForeignKey(
+        Caracteristica,
+        models.DO_NOTHING,
+        db_column="id_caracteristica"
+    )
+
+    detalle = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
 
     class Meta:
         managed = False
-        db_table = 'inmueble_caracteristica'
+        db_table = "inmueble_caracteristica"
 
 
 class Visita(EliminacionLogicaModel):

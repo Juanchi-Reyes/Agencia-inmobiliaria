@@ -77,6 +77,8 @@ from .atributos_services import (
     asignar_estancia,
     actualizar_estancia_asignada,
     quitar_estancia,
+    desactivar_caracteristica_catalogo,
+    desactivar_estancia_catalogo,
 )
 from .visitas_services import (
     crear_visita,
@@ -1178,8 +1180,11 @@ def detalle_inmueble(request, inmueble_id):
     # --------------------------------------------------------
 
     caracteristicas = (
-        InmuebleCaracteristica.objects
-        .filter(id_inmueble_id=inmueble.pk)
+        InmuebleCaracteristica.objects.activos()
+        .filter(
+            id_inmueble_id=inmueble.pk,
+            id_caracteristica__activo=True
+        )
         .select_related("id_caracteristica")
         .order_by("id_caracteristica__nombre")
     )
@@ -1193,8 +1198,11 @@ def detalle_inmueble(request, inmueble_id):
     if inmueble.tipo in ("PISO", "CASA", "VILLA"):
 
         estancias = (
-            ViviendaEstancia.objects
-            .filter(id_inmueble_id=inmueble.pk)
+            ViviendaEstancia.objects.activos()
+            .filter(
+                id_inmueble_id=inmueble.pk,
+                id_estancia__activo=True
+            )
             .select_related("id_estancia")
             .order_by("id_estancia__nombre")
         )
@@ -1559,8 +1567,11 @@ def gestionar_atributos(request, inmueble_id):
     )
 
     caracteristicas = (
-        InmuebleCaracteristica.objects
-        .filter(id_inmueble_id=inmueble.pk)
+        InmuebleCaracteristica.objects.activos()
+        .filter(
+            id_inmueble_id=inmueble.pk,
+            id_caracteristica__activo=True
+        )
         .select_related("id_caracteristica")
         .order_by("id_caracteristica__nombre")
     )
@@ -1573,8 +1584,11 @@ def gestionar_atributos(request, inmueble_id):
 
     if es_vivienda:
         estancias = (
-            ViviendaEstancia.objects
-            .filter(id_inmueble_id=inmueble.pk)
+            ViviendaEstancia.objects.activos()
+            .filter(
+                id_inmueble_id=inmueble.pk,
+                id_estancia__activo=True
+            )
             .select_related("id_estancia")
             .order_by("id_estancia__nombre")
         )
@@ -1638,11 +1652,15 @@ def agregar_caracteristica(request, inmueble_id):
                 formulario.cleaned_data["detalle"],
             )
 
-        except (ValidationError, IntegrityError, DatabaseError):
+        except ValidationError as error:
             messages.error(
                 request,
-                "No fue posible asignar la característica. "
-                "Comprueba que no esté repetida."
+                " ".join(error.messages)
+            )
+        except (IntegrityError, DatabaseError):
+            messages.error(
+                request,
+                "No fue posible asignar la característica."
             )
 
         else:
@@ -1693,9 +1711,13 @@ def modificar_caracteristica(
                 caracteristica_id,
                 formulario.cleaned_data["detalle"],
             )
+        except ValidationError as error:
+            messages.error(
+                request,
+                " ".join(error.messages)
+            )
         except (
             InmuebleCaracteristica.DoesNotExist,
-            ValidationError,
             IntegrityError,
             DatabaseError,
         ):
@@ -1726,7 +1748,7 @@ def modificar_caracteristica(
     raise_exception=True
 )
 @require_POST
-def eliminar_caracteristica_asignada(
+def desactivar_caracteristica_asignada(
     request,
     inmueble_id,
     caracteristica_id,
@@ -1743,15 +1765,20 @@ def eliminar_caracteristica_asignada(
             inmueble.pk,
             caracteristica_id
         )
-    except (ValidationError, IntegrityError, DatabaseError):
+    except ValidationError as error:
         messages.error(
             request,
-            "No fue posible quitar la característica."
+            " ".join(error.messages)
+        )
+    except (IntegrityError, DatabaseError):
+        messages.error(
+            request,
+            "No fue posible desactivar la característica."
         )
     else:
         messages.success(
             request,
-            "Característica retirada del inmueble."
+            "Característica desactivada."
         )
 
     return redirect(
@@ -1792,9 +1819,13 @@ def agregar_estancia(request, inmueble_id):
                 formulario.cleaned_data["estancia"].pk,
                 formulario.cleaned_data["cantidad"],
             )
+        except ValidationError as error:
+            messages.error(
+                request,
+                " ".join(error.messages)
+            )
         except (
             Vivienda.DoesNotExist,
-            ValidationError,
             IntegrityError,
             DatabaseError,
         ):
@@ -1849,9 +1880,13 @@ def modificar_estancia(
                 estancia_id,
                 formulario.cleaned_data["cantidad"],
             )
+        except ValidationError as error:
+            messages.error(
+                request,
+                " ".join(error.messages)
+            )
         except (
             ViviendaEstancia.DoesNotExist,
-            ValidationError,
             IntegrityError,
             DatabaseError,
         ):
@@ -1882,7 +1917,7 @@ def modificar_estancia(
     raise_exception=True
 )
 @require_POST
-def eliminar_estancia_asignada(
+def desactivar_estancia_asignada(
     request,
     inmueble_id,
     estancia_id,
@@ -1899,7 +1934,12 @@ def eliminar_estancia_asignada(
             inmueble.pk,
             estancia_id
         )
-    except (ValidationError, IntegrityError, DatabaseError):
+    except ValidationError as error:
+        messages.error(
+            request,
+            " ".join(error.messages)
+        )
+    except (IntegrityError, DatabaseError):
         messages.error(
             request,
             "No fue posible quitar la estancia."
@@ -1944,11 +1984,18 @@ def catalogos_atributos(request):
         request,
         "inmuebles/atributos/catalogos.html",
         {
-            "caracteristicas": Caracteristica.objects.order_by(
-                "nombre"
+            "caracteristicas": (
+                Caracteristica.objects.activos()
+                .order_by("nombre")
             ),
-            "estancias": Estancia.objects.order_by(
-                "nombre"
+            "estancias": (
+                Estancia.objects.activos()
+                .order_by("nombre")
+            ),
+            "puede_desactivar_catalogos": (
+                request.user.has_perm(
+                    "inmuebles.delete_inmueble"
+                )
             ),
             "formulario_caracteristica": (
                 CaracteristicaCatalogoForm()
@@ -1986,11 +2033,12 @@ def crear_caracteristica_catalogo(request):
                 "Característica creada correctamente."
             )
     else:
-        messages.error(
-            request,
-            "No se pudo registrar la característica. "
-            "Comprueba que el nombre sea válido y no exista."
-        )
+        for errores in formulario.errors.values():
+            for error in errores:
+                messages.error(
+                    request,
+                    error
+                )
 
     return redirect("inmuebles:catalogos_atributos")
 
@@ -2021,10 +2069,87 @@ def crear_estancia_catalogo(request):
                 "Estancia creada correctamente."
             )
     else:
+        for errores in formulario.errors.values():
+            for error in errores:
+                messages.error(
+                    request,
+                    error
+                )
+
+    return redirect("inmuebles:catalogos_atributos")
+
+
+@login_required
+@permission_required(
+    "inmuebles.delete_inmueble",
+    raise_exception=True
+)
+@require_POST
+def desactivar_caracteristica_catalogo_view(
+    request,
+    caracteristica_id
+):
+
+    verificar_administrador_atributos(
+        request.user
+    )
+
+    try:
+        desactivar_caracteristica_catalogo(
+            caracteristica_id
+        )
+    except ValidationError as error:
         messages.error(
             request,
-            "No se pudo registrar la estancia. "
-            "Comprueba que el nombre sea válido y no exista."
+            " ".join(error.messages)
+        )
+    except (IntegrityError, DatabaseError):
+        messages.error(
+            request,
+            "No fue posible desactivar la característica."
+        )
+    else:
+        messages.success(
+            request,
+            "Característica desactivada."
+        )
+
+    return redirect("inmuebles:catalogos_atributos")
+
+
+@login_required
+@permission_required(
+    "inmuebles.delete_inmueble",
+    raise_exception=True
+)
+@require_POST
+def desactivar_estancia_catalogo_view(
+    request,
+    estancia_id
+):
+
+    verificar_administrador_atributos(
+        request.user
+    )
+
+    try:
+        desactivar_estancia_catalogo(
+            estancia_id
+        )
+    except ValidationError as error:
+        messages.error(
+            request,
+            " ".join(error.messages)
+        )
+    except (IntegrityError, DatabaseError):
+        messages.error(
+            request,
+            "No fue posible desactivar la estancia."
+        )
+    else:
+        messages.success(
+            request,
+            "Estancia desactivada."
         )
 
     return redirect("inmuebles:catalogos_atributos")

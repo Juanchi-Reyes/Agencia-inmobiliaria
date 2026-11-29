@@ -3037,3 +3037,30 @@ input[name="codigo"]:focus-visible {
     line-height: 1.5;
 }
 
+/* ============================================================
+   ACCIONES DE LOS CATÁLOGOS DE ATRIBUTOS
+   ============================================================ */
+
+.atributos-catalogo-nombre {
+
+    flex: 1;
+
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+}
+
+.atributos-catalogo-item form {
+
+    margin: 0;
+
+    flex-shrink: 0;
+}
+
+.atributos-catalogo-item
+.accion-eliminar
+.material-symbols-outlined {
+
+    color: #dc2626;
+}
+

@@ -59,7 +59,15 @@ document.addEventListener("DOMContentLoaded", () => {
             const tipo = formulario.dataset.tipo || "atributo";
             const nombreAtributo = formulario.dataset.nombre || "";
 
-            titulo.textContent = `¿Quitar ${tipo}?`;
+            const accion = formulario.dataset.accion || "quitar";
+
+            const verbo = (
+                accion === "desactivar"
+                    ? "Desactivar"
+                    : "Quitar"
+            );
+
+            titulo.textContent = `¿${verbo} ${tipo}?`;
             nombre.textContent = nombreAtributo;
 
             confirmar.disabled = false;

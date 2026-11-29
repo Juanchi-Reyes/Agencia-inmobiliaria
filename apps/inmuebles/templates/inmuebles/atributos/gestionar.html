@@ -115,7 +115,7 @@ Características y estancias | {{ inmueble.referencia }}
                 </form>
 
                 <form method="POST"
-                      action="{% url 'inmuebles:eliminar_caracteristica_asignada' inmueble.pk registro.id_caracteristica_id %}"
+                      action="{% url 'inmuebles:desactivar_caracteristica_asignada' inmueble.pk registro.id_caracteristica_id %}"
                       class="form-quitar-atributo"
                       data-nombre="{{ registro.id_caracteristica.nombre }}"
                       data-tipo="característica">
@@ -125,7 +125,7 @@ Características y estancias | {{ inmueble.referencia }}
                     <button type="submit"
                             class="boton boton-peligro">
                         <span class="material-symbols-outlined"
-                              aria-hidden="true">delete</span>
+                              aria-hidden="true">block</span>
                         Quitar
                     </button>
 
@@ -223,7 +223,7 @@ Características y estancias | {{ inmueble.referencia }}
                 </form>
 
                 <form method="POST"
-                      action="{% url 'inmuebles:eliminar_estancia_asignada' inmueble.pk registro.id_estancia_id %}"
+                      action="{% url 'inmuebles:desactivar_estancia_asignada' inmueble.pk registro.id_estancia_id %}"
                       class="form-quitar-atributo"
                       data-nombre="{{ registro.id_estancia.nombre }}"
                       data-tipo="estancia">
@@ -233,7 +233,7 @@ Características y estancias | {{ inmueble.referencia }}
                     <button type="submit"
                             class="boton boton-peligro">
                         <span class="material-symbols-outlined"
-                              aria-hidden="true">delete</span>
+                              aria-hidden="true">block</span>
                         Quitar
                     </button>
 
@@ -270,7 +270,9 @@ Características y estancias | {{ inmueble.referencia }}
 
         <div class="modal-eliminar-icono">
             <span class="material-symbols-outlined"
-                  aria-hidden="true">delete_forever</span>
+                  aria-hidden="true">
+                block
+            </span>
         </div>
 
         <h2 id="titulo-quitar-atributo">
@@ -284,8 +286,14 @@ Características y estancias | {{ inmueble.referencia }}
         </p>
 
         <p class="modal-eliminar-advertencia">
-            Se eliminará únicamente la asociación con
-            este inmueble. El catálogo general no cambiará.
+            La asignación dejará de aparecer en el
+            inmueble, pero permanecerá almacenada.
+
+            Podrás asignar nuevamente este atributo
+            posteriormente.
+
+            El catálogo general y los demás inmuebles
+            no serán modificados.
         </p>
 
         <div class="modal-eliminar-acciones">
@@ -298,7 +306,7 @@ Características y estancias | {{ inmueble.referencia }}
             <button type="button"
                     id="confirmar-quitar-atributo"
                     class="boton boton-peligro">
-                Sí, quitar
+                Sí, confirmar
             </button>
         </div>
 

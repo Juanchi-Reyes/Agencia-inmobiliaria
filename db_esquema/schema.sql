@@ -369,7 +369,9 @@ CREATE TABLE `local` (
 CREATE TABLE estancia (
     id_estancia INT AUTO_INCREMENT PRIMARY KEY,
 
-    nombre VARCHAR(50) NOT NULL UNIQUE
+    nombre VARCHAR(50) NOT NULL UNIQUE,
+
+    activo BOOLEAN NOT NULL DEFAULT TRUE
 
 ) ENGINE=InnoDB;
 
@@ -385,6 +387,8 @@ CREATE TABLE vivienda_estancia (
     id_estancia INT NOT NULL,
 
     cantidad INT NOT NULL,
+
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
 
     PRIMARY KEY (
         id_inmueble,
@@ -417,7 +421,9 @@ CREATE TABLE vivienda_estancia (
 CREATE TABLE caracteristica (
     id_caracteristica INT AUTO_INCREMENT PRIMARY KEY,
 
-    nombre VARCHAR(100) NOT NULL UNIQUE
+    nombre VARCHAR(100) NOT NULL UNIQUE,
+
+    activo BOOLEAN NOT NULL DEFAULT TRUE
 
 ) ENGINE=InnoDB;
 
@@ -433,6 +439,8 @@ CREATE TABLE inmueble_caracteristica (
     id_caracteristica INT NOT NULL,
 
     detalle VARCHAR(255) NULL,
+
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
 
     PRIMARY KEY (
         id_inmueble,

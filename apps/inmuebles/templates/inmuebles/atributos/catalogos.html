@@ -1,6 +1,8 @@
 
 {% extends "cuentas/base.html" %}
 
+{% load static %}
+
 {% block titulo %}
 Catálogos de atributos
 {% endblock %}
@@ -60,11 +62,34 @@ Catálogos de atributos
                 {% for caracteristica in caracteristicas %}
                     <div class="atributos-catalogo-item">
                         <span class="material-symbols-outlined"
-                              aria-hidden="true">check_circle</span>
-                        {{ caracteristica.nombre }}
+                              aria-hidden="true">
+                            check_circle
+                        </span>
+                        <span class="atributos-catalogo-nombre">
+                            {{ caracteristica.nombre }}
+                        </span>
+                        {% if puede_desactivar_catalogos %}
+                            <form method="POST"
+                                  action="{% url 'inmuebles:desactivar_caracteristica_catalogo' caracteristica.pk %}"
+                                  class="form-quitar-atributo"
+                                  data-nombre="{{ caracteristica.nombre }}"
+                                  data-tipo="característica del catálogo"
+                                  data-accion="desactivar">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="accion-eliminar"
+                                        title="Desactivar característica"
+                                        aria-label="Desactivar {{ caracteristica.nombre }}">
+                                    <span class="material-symbols-outlined"
+                                          aria-hidden="true">
+                                        block
+                                    </span>
+                                </button>
+                            </form>
+                        {% endif %}
                     </div>
                 {% empty %}
-                    <p>No hay características registradas.</p>
+                    <p>No hay características activas registradas.</p>
                 {% endfor %}
             </div>
 
@@ -101,11 +126,34 @@ Catálogos de atributos
                 {% for estancia in estancias %}
                     <div class="atributos-catalogo-item">
                         <span class="material-symbols-outlined"
-                              aria-hidden="true">meeting_room</span>
-                        {{ estancia.nombre }}
+                              aria-hidden="true">
+                            meeting_room
+                        </span>
+                        <span class="atributos-catalogo-nombre">
+                            {{ estancia.nombre }}
+                        </span>
+                        {% if puede_desactivar_catalogos %}
+                            <form method="POST"
+                                  action="{% url 'inmuebles:desactivar_estancia_catalogo' estancia.pk %}"
+                                  class="form-quitar-atributo"
+                                  data-nombre="{{ estancia.nombre }}"
+                                  data-tipo="estancia del catálogo"
+                                  data-accion="desactivar">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="accion-eliminar"
+                                        title="Desactivar estancia"
+                                        aria-label="Desactivar {{ estancia.nombre }}">
+                                    <span class="material-symbols-outlined"
+                                          aria-hidden="true">
+                                        block
+                                    </span>
+                                </button>
+                            </form>
+                        {% endif %}
                     </div>
                 {% empty %}
-                    <p>No hay estancias registradas.</p>
+                    <p>No hay estancias activas registradas.</p>
                 {% endfor %}
             </div>
 
@@ -114,5 +162,95 @@ Catálogos de atributos
     </div>
 
 </section>
+
+{% if puede_desactivar_catalogos %}
+
+<div class="modal-eliminar-overlay"
+     id="modal-quitar-atributo"
+     hidden>
+
+    <div class="modal-eliminar-contenido"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="titulo-quitar-atributo">
+
+        <div class="modal-eliminar-icono">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">
+
+                block
+
+            </span>
+
+        </div>
+
+        <h2 id="titulo-quitar-atributo">
+
+            ¿Desactivar elemento del catálogo?
+
+        </h2>
+
+        <p>
+
+            Vas a desactivar
+
+            <strong id="nombre-atributo-eliminar"></strong>
+
+            del catálogo general.
+
+        </p>
+
+        <p class="modal-eliminar-advertencia">
+
+            Este elemento dejará de aparecer en todos
+            los inmuebles y formularios de selección.
+
+            Sus asignaciones permanecerán almacenadas.
+
+            Cuando se reactive el catálogo, las
+            asignaciones que sigan activas volverán
+            a ser visibles.
+
+        </p>
+
+        <div class="modal-eliminar-acciones">
+
+            <button type="button"
+                    id="cancelar-quitar-atributo"
+                    class="boton boton-secundario">
+
+                Cancelar
+
+            </button>
+
+            <button type="button"
+                    id="confirmar-quitar-atributo"
+                    class="boton boton-peligro">
+
+                Sí, desactivar
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+
+    {% if puede_desactivar_catalogos %}
+
+        <script
+            src="{% static 'cuentas/js/atributos.js' %}"
+            defer>
+        </script>
+
+    {% endif %}
 
 {% endblock %}

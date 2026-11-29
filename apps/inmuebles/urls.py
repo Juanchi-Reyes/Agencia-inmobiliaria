@@ -125,9 +125,9 @@ urlpatterns = [
     ),
 
     path(
-        "gestion/<int:inmueble_id>/atributos/caracteristicas/<int:caracteristica_id>/eliminar/",
-        views.eliminar_caracteristica_asignada,
-        name="eliminar_caracteristica_asignada"
+        "gestion/<int:inmueble_id>/atributos/caracteristicas/<int:caracteristica_id>/desactivar/",
+        views.desactivar_caracteristica_asignada,
+        name="desactivar_caracteristica_asignada"
     ),
 
     path(
@@ -143,9 +143,9 @@ urlpatterns = [
     ),
 
     path(
-        "gestion/<int:inmueble_id>/atributos/estancias/<int:estancia_id>/eliminar/",
-        views.eliminar_estancia_asignada,
-        name="eliminar_estancia_asignada"
+        "gestion/<int:inmueble_id>/atributos/estancias/<int:estancia_id>/desactivar/",
+        views.desactivar_estancia_asignada,
+        name="desactivar_estancia_asignada"
     ),
 
     # CATÁLOGOS GENERALES
@@ -166,6 +166,18 @@ urlpatterns = [
         "gestion/atributos/catalogos/estancias/crear/",
         views.crear_estancia_catalogo,
         name="crear_estancia_catalogo"
+    ),
+
+    path(
+        "gestion/atributos/catalogos/caracteristicas/<int:caracteristica_id>/desactivar/",
+        views.desactivar_caracteristica_catalogo_view,
+        name="desactivar_caracteristica_catalogo"
+    ),
+
+    path(
+        "gestion/atributos/catalogos/estancias/<int:estancia_id>/desactivar/",
+        views.desactivar_estancia_catalogo_view,
+        name="desactivar_estancia_catalogo"
     ),
 
     # ============================================================

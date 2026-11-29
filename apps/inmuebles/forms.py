@@ -607,12 +607,19 @@ class AsignarCaracteristicaForm(forms.Form):
     def __init__(self, *args, inmueble=None, **kwargs):
         super().__init__(*args, **kwargs)
 
-        disponibles = Caracteristica.objects.all()
+        disponibles = Caracteristica.objects.activos()
 
         if inmueble is not None:
-            asignadas = InmuebleCaracteristica.objects.filter(
-                id_inmueble_id=inmueble.pk
-            ).values_list("id_caracteristica_id", flat=True)
+            asignadas = (
+                InmuebleCaracteristica.objects.activos()
+                .filter(
+                    id_inmueble_id=inmueble.pk
+                )
+                .values_list(
+                    "id_caracteristica_id",
+                    flat=True
+                )
+            )
 
             disponibles = disponibles.exclude(
                 pk__in=asignadas
@@ -654,12 +661,19 @@ class AsignarEstanciaForm(forms.Form):
     def __init__(self, *args, inmueble=None, **kwargs):
         super().__init__(*args, **kwargs)
 
-        disponibles = Estancia.objects.all()
+        disponibles = Estancia.objects.activos()
 
         if inmueble is not None:
-            asignadas = ViviendaEstancia.objects.filter(
-                id_inmueble_id=inmueble.pk
-            ).values_list("id_estancia_id", flat=True)
+            asignadas = (
+                ViviendaEstancia.objects.activos()
+                .filter(
+                    id_inmueble_id=inmueble.pk
+                )
+                .values_list(
+                    "id_estancia_id",
+                    flat=True
+                )
+            )
 
             disponibles = disponibles.exclude(
                 pk__in=asignadas
@@ -809,18 +823,36 @@ class ClienteForm(forms.ModelForm):
         }
 
     def clean_nombre(self):
+
         nombre = self.cleaned_data["nombre"].strip()
 
-        if len(nombre) < 3:
+        if len(nombre) < 2:
+
             raise forms.ValidationError(
-                "El nombre debe tener al menos 3 caracteres."
+                "El nombre debe tener al menos 2 caracteres."
+            )
+
+        existente = (
+            Estancia.objects
+            .filter(nombre=nombre)
+            .exclude(pk=self.instance.pk)
+            .first()
+        )
+
+        if existente is not None:
+
+            if existente.activo:
+
+                raise forms.ValidationError(
+                    "Esta estancia ya existe."
+                )
+
+            raise forms.ValidationError(
+                "Esta estancia existe, pero está "
+                "desactivada. Debes reactivarla."
             )
 
         return nombre
-
-    def clean_telefono(self):
-        telefono = self.cleaned_data.get("telefono") or ""
-        return telefono.strip()
 
 
 class VincularUsuarioClienteForm(forms.Form):

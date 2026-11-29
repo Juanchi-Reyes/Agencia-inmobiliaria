@@ -1,4 +1,3 @@
-
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
@@ -12,35 +11,130 @@ from .models import (
 )
 
 
+# ============================================================
+# VALIDACIONES AUXILIARES
+# ============================================================
+
+def obtener_inmueble_activo(inmueble_id):
+
+    try:
+
+        return (
+            Inmueble.objects.activos()
+            .select_for_update()
+            .get(pk=inmueble_id)
+        )
+
+    except Inmueble.DoesNotExist:
+
+        raise ValidationError(
+            "El inmueble no existe o se encuentra "
+            "desactivado."
+        )
+
+
+def obtener_catalogo_activo(modelo, registro_id):
+
+    try:
+
+        return (
+            modelo.objects.activos()
+            .select_for_update()
+            .get(pk=registro_id)
+        )
+
+    except modelo.DoesNotExist:
+
+        raise ValidationError(
+            "El elemento del catálogo no existe "
+            "o se encuentra desactivado."
+        )
+
+
+def obtener_vivienda(inmueble):
+
+    if inmueble.tipo not in (
+        "PISO", "CASA", "VILLA"
+    ):
+
+        raise ValidationError(
+            "Solo las viviendas pueden tener estancias."
+        )
+
+    try:
+
+        return Vivienda.objects.get(
+            pk=inmueble.pk
+        )
+
+    except Vivienda.DoesNotExist:
+
+        raise ValidationError(
+            "No existe la vivienda asociada al inmueble."
+        )
+
+
+# ============================================================
+# CARACTERÍSTICAS ASIGNADAS
+# ============================================================
+
 @transaction.atomic
-def asignar_caracteristica(inmueble_id, caracteristica_id, detalle):
+def asignar_caracteristica(
+    inmueble_id,
+    caracteristica_id,
+    detalle
+):
 
-    inmueble = Inmueble.objects.select_for_update().get(
-        pk=inmueble_id
+    caracteristica = obtener_catalogo_activo(
+        Caracteristica,
+        caracteristica_id
     )
 
-    if not inmueble.activo:
-        raise ValidationError(
-            "No se pueden gestionar atributos "
-            "de un inmueble desactivado."
-        )
-
-    caracteristica = Caracteristica.objects.get(
-        pk=caracteristica_id
+    inmueble = obtener_inmueble_activo(
+        inmueble_id
     )
 
-    if InmuebleCaracteristica.objects.filter(
-        id_inmueble_id=inmueble.pk,
-        id_caracteristica_id=caracteristica.pk,
-    ).exists():
-        raise ValidationError(
-            "Esta característica ya está asignada al inmueble."
+    registro = (
+        InmuebleCaracteristica.objects
+        .select_for_update()
+        .filter(
+            id_inmueble_id=inmueble.pk,
+            id_caracteristica_id=caracteristica.pk
         )
+        .first()
+    )
+
+    # La combinación ya existe.
+
+    if registro is not None:
+
+        if registro.activo:
+
+            raise ValidationError(
+                "Esta característica ya está "
+                "asignada al inmueble."
+            )
+
+        # Recuperar la asignación existente.
+
+        registro.detalle = detalle or None
+
+        registro.activo = True
+
+        registro.save(update_fields=[
+            "detalle",
+            "activo",
+        ])
+
+        return registro
+
+    # La combinación todavía no existe.
 
     return InmuebleCaracteristica.objects.create(
         id_inmueble=inmueble,
         id_caracteristica=caracteristica,
         detalle=detalle or None,
+        activo=True
     )
 
 
@@ -48,96 +142,173 @@ def asignar_caracteristica(inmueble_id, caracteristica_id, detalle):
 def actualizar_caracteristica_asignada(
     inmueble_id,
     caracteristica_id,
-    detalle,
+    detalle
 ):
-    inmueble = Inmueble.objects.select_for_update().get(
-        pk=inmueble_id
+
+    obtener_catalogo_activo(
+        Caracteristica,
+        caracteristica_id
     )
 
-    if not inmueble.activo:
-        raise ValidationError(
-            "No se pueden gestionar atributos "
-            "de un inmueble desactivado."
-        )
+    inmueble = obtener_inmueble_activo(
+        inmueble_id
+    )
 
-    registro = InmuebleCaracteristica.objects.get(
-        id_inmueble_id=inmueble.pk,
-        id_caracteristica_id=caracteristica_id,
+    registro = (
+        InmuebleCaracteristica.objects.activos()
+        .select_for_update()
+        .get(
+            id_inmueble_id=inmueble.pk,
+            id_caracteristica_id=caracteristica_id
+        )
     )
 
     registro.detalle = detalle or None
-    registro.save(update_fields=["detalle"])
+
+    registro.save(
+        update_fields=["detalle"]
+    )
 
     return registro
 
 
 @transaction.atomic
-def quitar_caracteristica(inmueble_id, caracteristica_id):
+def quitar_caracteristica(
+    inmueble_id,
+    caracteristica_id
+):
 
-    inmueble = Inmueble.objects.select_for_update().get(
-        pk=inmueble_id
+    obtener_catalogo_activo(
+        Caracteristica,
+        caracteristica_id
     )
 
-    if not inmueble.activo:
+    inmueble = obtener_inmueble_activo(
+        inmueble_id
+    )
+
+    registro = (
+        InmuebleCaracteristica.objects
+        .select_for_update()
+        .filter(
+            id_inmueble_id=inmueble.pk,
+            id_caracteristica_id=caracteristica_id
+        )
+        .first()
+    )
+
+    if registro is None or not registro.activo:
+
         raise ValidationError(
-            "No se pueden gestionar atributos "
-            "de un inmueble desactivado."
+            "La característica no está asignada "
+            "o ya fue desactivada."
         )
 
-    eliminados, _ = InmuebleCaracteristica.objects.filter(
-        id_inmueble_id=inmueble.pk,
-        id_caracteristica_id=caracteristica_id,
-    ).delete()
+    registro.desactivar()
 
-    if not eliminados:
-        raise ValidationError(
-            "La característica ya no está asignada."
-        )
+    return registro
 
 
 @transaction.atomic
-def asignar_estancia(inmueble_id, estancia_id, cantidad):
+def reactivar_caracteristica_asignada(
+    inmueble_id,
+    caracteristica_id
+):
 
-    inmueble = Inmueble.objects.select_for_update().get(
-        pk=inmueble_id
+    obtener_catalogo_activo(
+        Caracteristica,
+        caracteristica_id
     )
 
-    if not inmueble.activo:
-        raise ValidationError(
-            "No se pueden gestionar atributos "
-            "de un inmueble desactivado."
-        )
-
-    if inmueble.tipo not in ("PISO", "CASA", "VILLA"):
-        raise ValidationError(
-            "Solo las viviendas pueden tener estancias."
-        )
-
-    vivienda = Vivienda.objects.get(
-        pk=inmueble.pk
+    inmueble = obtener_inmueble_activo(
+        inmueble_id
     )
 
-    estancia = Estancia.objects.get(
-        pk=estancia_id
+    registro = (
+        InmuebleCaracteristica.objects
+        .select_for_update()
+        .get(
+            id_inmueble_id=inmueble.pk,
+            id_caracteristica_id=caracteristica_id
+        )
     )
 
-    if ViviendaEstancia.objects.filter(
-        id_inmueble_id=vivienda.pk,
-        id_estancia_id=estancia.pk,
-    ).exists():
+    if registro.activo:
+
         raise ValidationError(
-            "Esta estancia ya está registrada en la vivienda."
+            "La asignación ya se encuentra activa."
         )
+
+    registro.reactivar()
+
+    return registro
+
+
+# ============================================================
+# ESTANCIAS ASIGNADAS
+# ============================================================
+
+@transaction.atomic
+def asignar_estancia(
+    inmueble_id,
+    estancia_id,
+    cantidad
+):
 
     if cantidad < 1:
+
         raise ValidationError(
             "La cantidad debe ser mayor que cero."
         )
+
+    estancia = obtener_catalogo_activo(
+        Estancia,
+        estancia_id
+    )
+
+    inmueble = obtener_inmueble_activo(
+        inmueble_id
+    )
+
+    vivienda = obtener_vivienda(inmueble)
+
+    registro = (
+        ViviendaEstancia.objects
+        .select_for_update()
+        .filter(
+            id_inmueble_id=vivienda.pk,
+            id_estancia_id=estancia.pk
+        )
+        .first()
+    )
+
+    if registro is not None:
+
+        if registro.activo:
+
+            raise ValidationError(
+                "Esta estancia ya está registrada "
+                "en la vivienda."
+            )
+
+        # Recuperar la asignación existente.
+
+        registro.cantidad = cantidad
+
+        registro.activo = True
+
+        registro.save(update_fields=[
+            "cantidad",
+            "activo",
+        ])
+
+        return registro
 
     return ViviendaEstancia.objects.create(
         id_inmueble=vivienda,
         id_estancia=estancia,
         cantidad=cantidad,
+        activo=True
     )
 
 
@@ -145,58 +316,210 @@ def asignar_estancia(inmueble_id, estancia_id, cantidad):
 def actualizar_estancia_asignada(
     inmueble_id,
     estancia_id,
-    cantidad,
+    cantidad
 ):
-    inmueble = Inmueble.objects.select_for_update().get(
-        pk=inmueble_id
-    )
-
-    if not inmueble.activo:
-        raise ValidationError(
-            "No se pueden gestionar atributos "
-            "de un inmueble desactivado."
-        )
-
-    if inmueble.tipo not in ("PISO", "CASA", "VILLA"):
-        raise ValidationError(
-            "Este inmueble no admite estancias."
-        )
 
     if cantidad < 1:
+
         raise ValidationError(
             "La cantidad debe ser mayor que cero."
         )
 
-    registro = ViviendaEstancia.objects.get(
-        id_inmueble_id=inmueble.pk,
-        id_estancia_id=estancia_id,
+    obtener_catalogo_activo(
+        Estancia,
+        estancia_id
+    )
+
+    inmueble = obtener_inmueble_activo(
+        inmueble_id
+    )
+
+    vivienda = obtener_vivienda(inmueble)
+
+    registro = (
+        ViviendaEstancia.objects.activos()
+        .select_for_update()
+        .get(
+            id_inmueble_id=vivienda.pk,
+            id_estancia_id=estancia_id
+        )
     )
 
     registro.cantidad = cantidad
-    registro.save(update_fields=["cantidad"])
+
+    registro.save(
+        update_fields=["cantidad"]
+    )
 
     return registro
 
 
 @transaction.atomic
-def quitar_estancia(inmueble_id, estancia_id):
+def quitar_estancia(
+    inmueble_id,
+    estancia_id
+):
 
-    inmueble = Inmueble.objects.select_for_update().get(
-        pk=inmueble_id
+    obtener_catalogo_activo(
+        Estancia,
+        estancia_id
     )
 
-    if not inmueble.activo:
+    inmueble = obtener_inmueble_activo(
+        inmueble_id
+    )
+
+    vivienda = obtener_vivienda(inmueble)
+
+    registro = (
+        ViviendaEstancia.objects
+        .select_for_update()
+        .filter(
+            id_inmueble_id=vivienda.pk,
+            id_estancia_id=estancia_id
+        )
+        .first()
+    )
+
+    if registro is None or not registro.activo:
+
         raise ValidationError(
-            "No se pueden gestionar atributos "
-            "de un inmueble desactivado."
+            "La estancia no está registrada "
+            "o ya fue desactivada."
         )
 
-    eliminados, _ = ViviendaEstancia.objects.filter(
-        id_inmueble_id=inmueble.pk,
-        id_estancia_id=estancia_id,
-    ).delete()
+    registro.desactivar()
 
-    if not eliminados:
-        raise ValidationError(
-            "La estancia ya no está registrada."
+    return registro
+
+
+@transaction.atomic
+def reactivar_estancia_asignada(
+    inmueble_id,
+    estancia_id
+):
+
+    obtener_catalogo_activo(
+        Estancia,
+        estancia_id
+    )
+
+    inmueble = obtener_inmueble_activo(
+        inmueble_id
+    )
+
+    vivienda = obtener_vivienda(inmueble)
+
+    registro = (
+        ViviendaEstancia.objects
+        .select_for_update()
+        .get(
+            id_inmueble_id=vivienda.pk,
+            id_estancia_id=estancia_id
         )
+    )
+
+    if registro.activo:
+
+        raise ValidationError(
+            "La asignación ya se encuentra activa."
+        )
+
+    registro.reactivar()
+
+    return registro
+
+
+# ============================================================
+# GESTIÓN DE LOS CATÁLOGOS GENERALES
+# ============================================================
+
+@transaction.atomic
+def cambiar_estado_catalogo(
+    modelo,
+    registro_id,
+    activo
+):
+
+    if modelo not in (
+        Caracteristica,
+        Estancia
+    ):
+
+        raise ValidationError(
+            "Catálogo no válido."
+        )
+
+    try:
+
+        registro = (
+            modelo.objects
+            .select_for_update()
+            .get(pk=registro_id)
+        )
+
+    except modelo.DoesNotExist:
+
+        raise ValidationError(
+            "El elemento del catálogo no existe."
+        )
+
+    if registro.activo == activo:
+
+        raise ValidationError(
+            "El elemento ya tiene el estado solicitado."
+        )
+
+    if activo:
+
+        registro.reactivar()
+
+    else:
+
+        registro.desactivar()
+
+    return registro
+
+
+def desactivar_caracteristica_catalogo(
+    caracteristica_id
+):
+
+    return cambiar_estado_catalogo(
+        Caracteristica,
+        caracteristica_id,
+        False
+    )
+
+
+def reactivar_caracteristica_catalogo(
+    caracteristica_id
+):
+
+    return cambiar_estado_catalogo(
+        Caracteristica,
+        caracteristica_id,
+        True
+    )
+
+
+def desactivar_estancia_catalogo(
+    estancia_id
+):
+
+    return cambiar_estado_catalogo(
+        Estancia,
+        estancia_id,
+        False
+    )
+
+
+def reactivar_estancia_catalogo(
+    estancia_id
+):
+
+    return cambiar_estado_catalogo(
+        Estancia,
+        estancia_id,
+        True
+    )
