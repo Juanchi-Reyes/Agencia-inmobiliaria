@@ -237,9 +237,9 @@ urlpatterns = [
     ),
 
     path(
-        "gestion/clientes/<int:cliente_id>/eliminar/",
-        views.borrar_cliente,
-        name="eliminar_cliente"
+        "gestion/clientes/<int:cliente_id>/desactivar/",
+        views.desactivar_cliente_view,
+        name="desactivar_cliente"
     ),
 
 ]

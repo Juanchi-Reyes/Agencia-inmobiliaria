@@ -118,22 +118,34 @@
                             </a>
                             {% endif %}
 
-                            {% if puede_eliminar and cliente.total_visitas == 0 %}
-                            <form method="POST"
-                                  action="{% url 'inmuebles:eliminar_cliente' cliente.pk %}"
-                                  class="form-eliminar-cliente"
-                                  data-nombre="{{ cliente.nombre }}">
+                            {% if puede_eliminar %}
 
-                                {% csrf_token %}
+                                <form
+                                    method="POST"
+                                    action="{% url 'inmuebles:desactivar_cliente' cliente.pk %}"
+                                    class="form-eliminar-cliente"
+                                    data-nombre="{{ cliente.nombre }}">
 
-                                <button type="submit"
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
                                         class="accion-eliminar"
-                                        title="Eliminar cliente"
-                                        aria-label="Eliminar cliente">
-                                    <span class="material-symbols-outlined"
-                                          aria-hidden="true">delete</span>
-                                </button>
-                            </form>
+                                        title="Desactivar cliente"
+                                        aria-label="Desactivar cliente">
+
+                                        <span
+                                            class="material-symbols-outlined"
+                                            aria-hidden="true">
+
+                                            block
+
+                                        </span>
+
+                                    </button>
+
+                                </form>
+
                             {% endif %}
 
                         </div>
@@ -193,37 +205,73 @@
          aria-labelledby="titulo-eliminar-cliente">
 
         <div class="modal-eliminar-icono">
+
             <span class="material-symbols-outlined"
-                  aria-hidden="true">delete_forever</span>
+                  aria-hidden="true">
+
+                block
+
+            </span>
+
         </div>
 
         <h2 id="titulo-eliminar-cliente">
-            ¿Eliminar cliente?
+
+            ¿Desactivar cliente?
+
         </h2>
 
         <p>
-            Vas a eliminar a
+
+            Vas a desactivar al cliente
+
             <strong id="nombre-cliente-eliminar"></strong>.
+
         </p>
 
         <p class="modal-eliminar-advertencia">
-            Esta acción no se puede deshacer.
+
+            El cliente dejará de aparecer en los
+            listados y formularios de selección.
+
+            Sus datos y visitas permanecerán
+            almacenados en el sistema.
+
+            Si tiene una cuenta de usuario vinculada,
+            también se desactivará su acceso.
+
+            Podrá ser recuperado posteriormente.
+
         </p>
 
         <div class="modal-eliminar-acciones">
             <button type="button"
                     id="cancelar-eliminar-cliente"
                     class="boton boton-secundario">
+
                 Cancelar
+
             </button>
 
             <button type="button"
                     id="confirmar-eliminar-cliente"
                     class="boton boton-peligro">
-                Sí, eliminar
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">
+
+                    block
+
+                </span>
+
+                Sí, desactivar cliente
+
             </button>
+
         </div>
+
     </div>
+
 </div>
 {% endif %}
 

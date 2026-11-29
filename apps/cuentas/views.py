@@ -8,8 +8,15 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import SetPasswordForm
 from django.contrib.auth.models import Group
 from django.contrib.auth.views import LoginView
-from django.core.exceptions import PermissionDenied
-from django.db import transaction
+from django.core.exceptions import (
+    PermissionDenied,
+    ValidationError,
+)
+from django.db import (
+    transaction,
+    IntegrityError,
+    DatabaseError,
+)
 from django.http import Http404
 from django.shortcuts import render, redirect
 from django.urls import reverse_lazy
@@ -31,7 +38,10 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import permission_required
 from django.shortcuts import get_object_or_404
 
-from .servicios import es_ultimo_administrador
+from .servicios import (
+    es_ultimo_administrador,
+    actualizar_usuario_con_perfil,
+)
 from .recuperacion_services import (
     CLAVE_CODIGO_VISIBLE,
     limpiar_recuperacion,
@@ -134,7 +144,7 @@ def panel_administrador(request):
     total_propietarios = (
         Propietario.objects.activos().count()
     )
-    total_clientes = Cliente.objects.count()
+    total_clientes = Cliente.objects.activos().count()
     contexto = {
         "total_usuarios": (
             request.user.__class__.objects.count()
@@ -154,7 +164,7 @@ def panel_administrador(request):
 @rol_requerido("Vendedor")
 def panel_vendedor(request):
 
-    total_clientes = Cliente.objects.count()
+    total_clientes = Cliente.objects.activos().count()
     contexto = {
         "total_inmuebles": Inmueble.objects.activos().count(),
         "total_propietarios": (
@@ -172,16 +182,23 @@ def panel_vendedor(request):
 
 @rol_requerido("Cliente")
 def panel_cliente(request):
+    if Cliente.objects.desactivados().filter(
+        usuario=request.user
+    ).exists():
+        raise PermissionDenied(
+            "Tu perfil de cliente se encuentra "
+            "desactivado."
+        )
 
-    cliente = Cliente.objects.filter(
+    cliente = Cliente.objects.activos().filter(
         usuario=request.user
     ).first()
-
     contexto = {
         "cliente": cliente,
-        "total_inmuebles": Inmueble.objects.activos().count(),
+        "total_inmuebles": (
+            Inmueble.objects.activos().count()
+        ),
     }
-
     return render(
         request,
         "cuentas/panel_cliente.html",
@@ -288,6 +305,7 @@ def crear_usuario(request):
     )
 
 
+@login_required
 @permission_required(
     "cuentas.change_usuario",
     raise_exception=True
@@ -296,59 +314,58 @@ def editar_usuario(request, usuario_id):
 
     usuario = get_object_or_404(
         Usuario,
-        pk=usuario_id
+        pk=usuario_id,
+        is_active=True
     )
 
     if usuario.is_superuser:
+
         messages.error(
             request,
-            "Las cuentas de superusuario no pueden modificarse desde este módulo."
+            "Las cuentas de superusuario no pueden "
+            "modificarse desde este módulo."
         )
-        return redirect("cuentas:listar_usuarios")
+
+        return redirect(
+            "cuentas:listar_usuarios"
+        )
 
     if request.method == "POST":
+
         formulario = EditarUsuarioAdminForm(
             request.POST,
             instance=usuario
         )
 
         if formulario.is_valid():
-            nuevo_rol = formulario.cleaned_data["rol"]
 
-            if (
-                nuevo_rol != "Administrador"
-                and es_ultimo_administrador(usuario)
-            ):
-                formulario.add_error(
-                    "rol",
-                    "No puedes retirar el rol del último administrador activo."
+            try:
+
+                actualizar_usuario_con_perfil(
+                    usuario.pk,
+                    formulario
                 )
+
+            except ValidationError as error:
+
+                formulario.add_error(
+                    None,
+                    " ".join(error.messages)
+                )
+
+            except (
+                IntegrityError,
+                DatabaseError,
+                Usuario.DoesNotExist
+            ):
+
+                formulario.add_error(
+                    None,
+                    "No fue posible actualizar "
+                    "el usuario."
+                )
+
             else:
-                with transaction.atomic():
-
-                    usuario = formulario.save()
-
-                    rol = formulario.cleaned_data["rol"]
-
-                    grupo = Group.objects.get(
-                        name=rol
-                    )
-
-                    usuario.groups.set([grupo])
-
-                    if rol == "Cliente":
-
-                        nombre_completo = (
-                            f"{usuario.first_name} "
-                            f"{usuario.last_name}"
-                        ).strip()
-
-                        Cliente.objects.update_or_create(
-                            usuario=usuario,
-                            defaults={
-                                "nombre": nombre_completo,
-                            }
-                        )
 
                 messages.success(
                     request,
@@ -360,6 +377,7 @@ def editar_usuario(request, usuario_id):
                 )
 
     else:
+
         rol_actual = (
             usuario.groups.values_list(
                 "name",
@@ -369,7 +387,9 @@ def editar_usuario(request, usuario_id):
 
         formulario = EditarUsuarioAdminForm(
             instance=usuario,
-            initial={"rol": rol_actual}
+            initial={
+                "rol": rol_actual
+            }
         )
 
     return render(
@@ -434,41 +454,76 @@ def desactivar_usuario(request, usuario_id):
     )
 
 
+@login_required
 @permission_required(
     "cuentas.change_usuario",
     raise_exception=True
 )
 @require_POST
+@transaction.atomic
 def reactivar_usuario(request, usuario_id):
 
     usuario = get_object_or_404(
-        Usuario,
+        Usuario.objects.select_for_update(),
         pk=usuario_id
     )
 
     if usuario.is_superuser:
+
         messages.error(
             request,
-            "No puedes modificar superusuarios desde este módulo."
+            "No puedes modificar superusuarios "
+            "desde este módulo."
         )
-        return redirect("cuentas:listar_usuarios")
+
+        return redirect(
+            "cuentas:listar_usuarios"
+        )
+
+    cliente_desactivado = (
+        Cliente.objects.desactivados()
+        .filter(usuario_id=usuario.pk)
+        .exists()
+    )
+
+    if cliente_desactivado:
+
+        messages.error(
+            request,
+            "No puedes reactivar esta cuenta porque "
+            "su perfil de cliente está desactivado. "
+            "Primero debes reactivar el cliente."
+        )
+
+        return redirect(
+            "cuentas:listar_usuarios"
+        )
 
     if usuario.is_active:
+
         messages.info(
             request,
             "Esta cuenta ya se encuentra activa."
         )
-        return redirect("cuentas:listar_usuarios")
+
+        return redirect(
+            "cuentas:listar_usuarios"
+        )
 
     usuario.is_active = True
-    usuario.save(update_fields=["is_active"])
+
+    usuario.save(
+        update_fields=["is_active"]
+    )
 
     messages.success(
         request,
         "Usuario reactivado correctamente."
     )
 
-    return redirect("cuentas:listar_usuarios")
+    return redirect(
+        "cuentas:listar_usuarios"
+    )
 
 
 # ============================================================

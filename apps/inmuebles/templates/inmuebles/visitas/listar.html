@@ -87,7 +87,14 @@
                 <tr>
                     <td>#{{ visita.pk }}</td>
 
-                    <td>{{ visita.id_cliente.nombre }}</td>
+                    <td>
+                        {{ visita.id_cliente.nombre }}
+                        {% if not visita.id_cliente.activo %}
+                            <small>
+                                (Cliente desactivado)
+                            </small>
+                        {% endif %}
+                    </td>
 
                     <td>
                         {% if visita.id_inmueble.activo %}

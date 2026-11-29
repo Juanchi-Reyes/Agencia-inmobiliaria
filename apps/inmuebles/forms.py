@@ -727,9 +727,9 @@ class VisitaForm(forms.ModelForm):
             Inmueble.objects.activos()
             .order_by("referencia")
         )
-
-        self.fields["id_inmueble"].queryset = (
-            Inmueble.objects.order_by("referencia")
+        self.fields["id_cliente"].queryset = (
+            Cliente.objects.activos()
+            .order_by("nombre", "id_cliente")
         )
 
         self.fields["id_cliente"].label_from_instance = (
@@ -838,8 +838,19 @@ class VincularUsuarioClienteForm(forms.Form):
         Usuario = get_user_model()
 
         # Solo cuentas del grupo Cliente.
-        usuarios = Usuario.objects.filter(
-            groups__name="Cliente"
+        usuarios = (
+            Usuario.objects.filter(
+                groups__name="Cliente",
+                is_active=True,
+                is_staff=False,
+                is_superuser=False,
+            )
+            .exclude(
+                groups__name__in=[
+                    "Administrador",
+                    "Vendedor",
+                ]
+            )
         )
 
         # Excluir cuentas vinculadas a otros clientes.

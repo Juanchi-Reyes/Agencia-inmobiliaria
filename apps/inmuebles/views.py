@@ -53,7 +53,7 @@ from .clientes_services import (
     crear_cliente,
     actualizar_cliente,
     vincular_usuario,
-    eliminar_cliente,
+    desactivar_cliente,
 )
 from .services import (
     crear_inmueble,
@@ -2342,7 +2342,7 @@ def listar_clientes(request):
     busqueda = request.GET.get("q", "").strip()
 
     clientes = (
-        Cliente.objects
+        Cliente.objects.activos()
         .select_related("usuario")
         .annotate(
             total_visitas=Count("visita")
@@ -2372,9 +2372,10 @@ def listar_clientes(request):
             "busqueda": busqueda,
             "puede_eliminar": (
                 es_administrador_clientes(request.user)
-                and request.user.has_perm(
-                    "inmuebles.delete_inmueble"
-                )
+                and request.user.has_perms([
+                    "inmuebles.delete_inmueble",
+                    "cuentas.delete_usuario",
+                ])
             ),
         }
     )
@@ -2434,7 +2435,7 @@ def editar_cliente(request, cliente_id):
     verificar_personal_interno(request.user)
 
     cliente = get_object_or_404(
-        Cliente,
+        Cliente.objects.activos(),
         pk=cliente_id
     )
 
@@ -2450,7 +2451,17 @@ def editar_cliente(request, cliente_id):
                 formulario
             )
 
-        except (IntegrityError, DatabaseError):
+        except ValidationError as error:
+            formulario.add_error(
+                None,
+                " ".join(error.messages)
+            )
+
+        except (
+            IntegrityError,
+            DatabaseError,
+            Cliente.DoesNotExist
+        ):
             formulario.add_error(
                 None,
                 "No fue posible actualizar el cliente."
@@ -2488,7 +2499,8 @@ def detalle_cliente(request, cliente_id):
     verificar_personal_interno(request.user)
 
     cliente = get_object_or_404(
-        Cliente.objects.select_related("usuario"),
+        Cliente.objects.activos()
+        .select_related("usuario"),
         pk=cliente_id
     )
 
@@ -2520,10 +2532,10 @@ def detalle_cliente(request, cliente_id):
             ),
             "puede_eliminar": (
                 administrador
-                and request.user.has_perm(
-                    "inmuebles.delete_inmueble"
-                )
-                and not visitas.exists()
+                and request.user.has_perms([
+                    "inmuebles.delete_inmueble",
+                    "cuentas.delete_usuario",
+                ])
             ),
         }
     )
@@ -2540,7 +2552,7 @@ def vincular_cuenta_cliente(request, cliente_id):
         raise PermissionDenied
 
     cliente = get_object_or_404(
-        Cliente,
+        Cliente.objects.activos(),
         pk=cliente_id
     )
 
@@ -2563,7 +2575,11 @@ def vincular_cuenta_cliente(request, cliente_id):
                 " ".join(error.messages)
             )
 
-        except (IntegrityError, DatabaseError):
+        except (
+            IntegrityError,
+            DatabaseError,
+            Cliente.DoesNotExist
+        ):
             formulario.add_error(
                 "usuario",
                 "No fue posible vincular la cuenta."
@@ -2592,40 +2608,44 @@ def vincular_cuenta_cliente(request, cliente_id):
 
 @login_required
 @permission_required(
-    "inmuebles.delete_inmueble",
+    (
+        "inmuebles.delete_inmueble",
+        "cuentas.delete_usuario",
+    ),
     raise_exception=True
 )
 @require_POST
-def borrar_cliente(request, cliente_id):
-
+def desactivar_cliente_view(request, cliente_id):
+    """
+    Desactiva un cliente y su cuenta vinculada,
+    conservando sus registros históricos.
+    """
     if not es_administrador_clientes(request.user):
         raise PermissionDenied
 
     try:
-        nombre = eliminar_cliente(cliente_id)
-
+        nombre = desactivar_cliente(cliente_id)
     except Cliente.DoesNotExist:
         messages.error(
             request,
-            "El cliente ya no existe."
+            "El cliente solicitado no existe."
         )
-
     except ValidationError as error:
         messages.error(
             request,
             " ".join(error.messages)
         )
-
     except (IntegrityError, DatabaseError):
         messages.error(
             request,
-            "No fue posible eliminar el cliente."
+            "No fue posible desactivar el cliente."
         )
-
     else:
         messages.success(
             request,
-            f"El cliente {nombre} fue eliminado."
+            f"El cliente {nombre} se desactivó "
+            "correctamente. Su información permanece "
+            "almacenada."
         )
 
     return redirect("inmuebles:clientes")

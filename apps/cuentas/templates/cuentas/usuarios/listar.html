@@ -74,9 +74,11 @@ Gestión de usuarios
 
                 {% if not usuario.is_superuser %}
 
-                    <a href="{% url 'cuentas:editar_usuario' usuario.id %}">
-                        Editar
-                    </a>
+                    {% if usuario.is_active %}
+                        <a href="{% url 'cuentas:editar_usuario' usuario.id %}">
+                            Editar
+                        </a>
+                    {% endif %}
 
                     {% if usuario.is_active %}
 

@@ -47,9 +47,16 @@ Visita #{{ visita.pk }}
             <div class="detalle-dato">
                 <span>Cliente</span>
                 <strong>
-                    <a href="{% url 'inmuebles:detalle_cliente' visita.id_cliente_id %}">
+                    {% if visita.id_cliente.activo %}
+                        <a href="{% url 'inmuebles:detalle_cliente' visita.id_cliente_id %}">
+                            {{ visita.id_cliente.nombre }}
+                        </a>
+                    {% else %}
                         {{ visita.id_cliente.nombre }}
-                    </a>
+                        <small>
+                            (Cliente desactivado)
+                        </small>
+                    {% endif %}
                 </strong>
             </div>
 

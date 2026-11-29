@@ -59,9 +59,9 @@ CREATE TABLE propietario (
 CREATE TABLE cliente (
     id_cliente INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(150) NOT NULL,
-    telefono VARCHAR(25) NULL
+    telefono VARCHAR(25) NULL,
+    activo BOOLEAN NOT NULL DEFAULT TRUE
 ) ENGINE=InnoDB;
-
 
 -- ============================================================
 -- 5. TABLA: INMUEBLE

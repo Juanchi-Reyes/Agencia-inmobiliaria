@@ -54,22 +54,15 @@ class Propietario(EliminacionLogicaModel):
         db_table = "propietario"
 
 
-class Cliente(models.Model):
+class Cliente(EliminacionLogicaModel):
     id_cliente = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=150)
-    telefono = models.CharField(max_length=25, blank=True, null=True)
-    usuario = models.OneToOneField(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-        related_name="perfil_cliente",
-        db_column="usuario_id",
-    )
+    telefono = models.CharField(max_length=25,blank=True,null=True)
+    usuario = models.OneToOneField(settings.AUTH_USER_MODEL,on_delete=models.PROTECT,null=True,blank=True,related_name="perfil_cliente",db_column="usuario_id",)
 
     class Meta:
         managed = False
-        db_table = 'cliente'
+        db_table = "cliente"
 
 
 class Inmueble(EliminacionLogicaModel):
