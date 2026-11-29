@@ -37,30 +37,28 @@ urlpatterns = [
     name="desactivar"
     ),
     
-    # Gestión de ofertas comerciales
-
+    # ============================================================
+    # GESTIÓN DE OFERTAS COMERCIALES
+    # ============================================================
     path(
         "gestion/<int:inmueble_id>/ofertas/",
         views.listar_ofertas,
         name="ofertas"
     ),
-
     path(
         "gestion/<int:inmueble_id>/ofertas/crear/",
         views.registrar_oferta,
         name="crear_oferta"
     ),
-
     path(
         "gestion/ofertas/<int:oferta_id>/editar/",
         views.editar_oferta,
         name="editar_oferta"
     ),
-
     path(
-        "gestion/ofertas/<int:oferta_id>/eliminar/",
-        views.borrar_oferta,
-        name="eliminar_oferta"
+        "gestion/ofertas/<int:oferta_id>/desactivar/",
+        views.desactivar_oferta_view,
+        name="desactivar_oferta"
     ),
     
     path(

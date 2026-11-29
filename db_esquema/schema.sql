@@ -148,6 +148,8 @@ CREATE TABLE inmueble (
 CREATE TABLE oferta (
     id_oferta INT AUTO_INCREMENT PRIMARY KEY,
 
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+
     id_inmueble INT NOT NULL,
 
     modalidad ENUM(

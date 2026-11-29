@@ -63,7 +63,7 @@ from .services import (
 from .ofertas_services import (
     crear_oferta,
     actualizar_oferta,
-    eliminar_oferta,
+    desactivar_oferta,
 )
 from .propietarios_services import (
     crear_propietario,
@@ -91,12 +91,16 @@ from .visitas_services import (
 
 def preparar_ofertas_inmuebles(inmuebles):
     """
-    Adjunta a cada inmueble sus ofertas de venta
-    y alquiler, para facilitar su presentación.
+    Adjunta las ofertas comerciales activas
+    a cada inmueble.
     """
 
     for inmueble in inmuebles:
-        ofertas = list(inmueble.ofertas_precargadas)
+        ofertas = [
+            oferta
+            for oferta in inmueble.ofertas_precargadas
+            if oferta.activo
+        ]
 
         inmueble.oferta_venta = next(
             (
@@ -123,7 +127,10 @@ def lista_inmuebles(request):
         .prefetch_related(
             Prefetch(
                 "oferta_set",
-                queryset=Oferta.objects.order_by("modalidad"),
+                queryset=(
+                    Oferta.objects.activos()
+                    .order_by("modalidad")
+                ),
                 to_attr="ofertas_precargadas"
             )
         )
@@ -187,7 +194,10 @@ def gestionar_inmuebles(request):
         inmuebles.prefetch_related(
             Prefetch(
                 "oferta_set",
-                queryset=Oferta.objects.order_by("modalidad"),
+                queryset=(
+                    Oferta.objects.activos()
+                    .order_by("modalidad")
+                ),
                 to_attr="ofertas_precargadas"
             )
         ).order_by("referencia")
@@ -716,12 +726,22 @@ def listar_ofertas(request, inmueble_id):
         pk=inmueble_id
     )
 
-    ofertas = Oferta.objects.filter(
+    # Todas las ofertas registradas.
+    ofertas_registradas = Oferta.objects.filter(
         id_inmueble=inmueble
-    ).order_by("modalidad")
+    )
+
+    # Solo ofertas activas para el listado.
+    ofertas = (
+        ofertas_registradas.activos()
+        .order_by("modalidad")
+    )
 
     modalidades_existentes = set(
-        ofertas.values_list("modalidad", flat=True)
+        ofertas_registradas.values_list(
+            "modalidad",
+            flat=True
+        )
     )
 
     contexto = {
@@ -759,6 +779,30 @@ def registrar_oferta(request, inmueble_id):
         Inmueble.objects.activos(),
         pk=inmueble_id
     )
+
+    modalidades_existentes = set(
+        Oferta.objects.filter(
+            id_inmueble=inmueble
+        ).values_list(
+            "modalidad",
+            flat=True
+        )
+    )
+
+    if {"VENTA", "ALQUILER"}.issubset(
+        modalidades_existentes
+    ):
+        messages.warning(
+            request,
+            "Las dos modalidades comerciales ya están "
+            "registradas. Si alguna está desactivada, "
+            "deberás solicitar su reactivación."
+        )
+
+        return redirect(
+            "inmuebles:ofertas",
+            inmueble_id=inmueble.pk
+        )
 
     if request.method == "POST":
 
@@ -831,9 +875,13 @@ def editar_oferta(request, oferta_id):
     verificar_personal_interno(request.user)
 
     oferta = get_object_or_404(
-        Oferta.objects.filter(
+
+        Oferta.objects.activos()
+        .filter(
             id_inmueble__activo=True
-        ).select_related("id_inmueble"),
+        )
+        .select_related("id_inmueble"),
+
         pk=oferta_id
     )
 
@@ -850,18 +898,32 @@ def editar_oferta(request, oferta_id):
         if formulario.is_valid():
 
             try:
+
                 oferta_actualizada = actualizar_oferta(
                     oferta.pk,
                     formulario
                 )
 
-            except (IntegrityError, DatabaseError, Oferta.DoesNotExist):
+            except ValidationError as error:
+
+                formulario.add_error(
+                    None,
+                    " ".join(error.messages)
+                )
+
+            except (
+                IntegrityError,
+                DatabaseError,
+                Oferta.DoesNotExist
+            ):
+
                 formulario.add_error(
                     None,
                     "No fue posible actualizar la oferta."
                 )
 
             else:
+
                 messages.success(
                     request,
                     "Oferta comercial actualizada "
@@ -874,6 +936,7 @@ def editar_oferta(request, oferta_id):
                 )
 
     else:
+
         formulario = OfertaForm(
             instance=oferta,
             inmueble=inmueble
@@ -889,9 +952,8 @@ def editar_oferta(request, oferta_id):
         }
     )
 
-
 # ============================================================
-# 4. ELIMINAR OFERTA
+# 4. DESACTIVAR OFERTA
 # ============================================================
 
 
@@ -901,12 +963,18 @@ def editar_oferta(request, oferta_id):
     raise_exception=True
 )
 @require_POST
-def borrar_oferta(request, oferta_id):
+def desactivar_oferta_view(request, oferta_id):
+    """
+    Desactiva una oferta mediante
+    una solicitud HTTP POST.
+    """
 
-    verificar_personal_interno(request.user)
+    verificar_personal_interno(
+        request.user
+    )
 
     oferta = get_object_or_404(
-        Oferta.objects.filter(
+        Oferta.objects.activos().filter(
             id_inmueble__activo=True
         ),
         pk=oferta_id
@@ -915,7 +983,15 @@ def borrar_oferta(request, oferta_id):
     inmueble_id = oferta.id_inmueble_id
 
     try:
-        eliminar_oferta(oferta.pk)
+        desactivar_oferta(
+            oferta.pk
+        )
+
+    except ValidationError as error:
+        messages.error(
+            request,
+            " ".join(error.messages)
+        )
 
     except Oferta.DoesNotExist:
         messages.error(
@@ -926,13 +1002,13 @@ def borrar_oferta(request, oferta_id):
     except (IntegrityError, DatabaseError):
         messages.error(
             request,
-            "No fue posible eliminar la oferta."
+            "No fue posible desactivar la oferta."
         )
 
     else:
         messages.success(
             request,
-            "La oferta comercial fue eliminada."
+            "La oferta comercial fue desactivada."
         )
 
     return redirect(
@@ -956,7 +1032,10 @@ def detalle_inmueble(request, inmueble_id):
         ).prefetch_related(
             Prefetch(
                 "oferta_set",
-                queryset=Oferta.objects.order_by("modalidad"),
+                queryset=(
+                    Oferta.objects.activos()
+                    .order_by("modalidad")
+                ),
                 to_attr="ofertas_precargadas"
             )
         ),

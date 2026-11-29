@@ -58,6 +58,30 @@ Ofertas comerciales
 
     </div>
 
+    {% if total_desactivadas %}
+
+        <div class="form-alert" role="status">
+
+            <span
+                class="material-symbols-outlined"
+                aria-hidden="true">
+
+                info
+
+            </span>
+
+            Este inmueble tiene
+            {{ total_desactivadas }}
+            oferta{{ total_desactivadas|pluralize }}
+            desactivada{{ total_desactivadas|pluralize }}.
+
+            Para recuperar una modalidad registrada,
+            se requiere su reactivación administrativa.
+
+        </div>
+
+    {% endif %}
+
     <div class="ofertas-grid">
 
         {% for oferta in ofertas %}
@@ -132,7 +156,7 @@ Ofertas comerciales
 
                         <form
                             method="POST"
-                            action="{% url 'inmuebles:eliminar_oferta' oferta.pk %}"
+                            action="{% url 'inmuebles:desactivar_oferta' oferta.pk %}"
                             class="form-eliminar-oferta"
                             data-modalidad="{{ oferta.get_modalidad_display }}">
 
@@ -140,12 +164,18 @@ Ofertas comerciales
 
                             <button
                                 type="submit"
-                                class="boton boton-peligro">
+                                class="boton boton-peligro"
+                                title="Desactivar oferta comercial">
 
-                                <span class="material-symbols-outlined"
-                                      aria-hidden="true">delete</span>
+                                <span
+                                    class="material-symbols-outlined"
+                                    aria-hidden="true">
 
-                                Eliminar
+                                    block
+
+                                </span>
+
+                                Desactivar
                             </button>
 
                         </form>
@@ -165,12 +195,23 @@ Ofertas comerciales
                     real_estate_agent
                 </span>
 
-                <h3>Este inmueble no tiene ofertas</h3>
+                <h3>Este inmueble no tiene ofertas activas</h3>
 
-                <p>
-                    Todavía no se han registrado condiciones
-                    comerciales para esta propiedad.
-                </p>
+                {% if total_desactivadas %}
+
+                    <p>
+                        Existen ofertas desactivadas que pueden
+                        ser recuperadas por un administrador.
+                    </p>
+
+                {% else %}
+
+                    <p>
+                        Todavía no se han registrado condiciones
+                        comerciales para esta propiedad.
+                    </p>
+
+                {% endif %}
 
             </div>
 
@@ -190,56 +231,86 @@ Ofertas comerciales
 </script>
 
 
-<!-- CONFIRMACIÓN DE ELIMINACIÓN DE OFERTA -->
+<!-- CONFIRMACIÓN DE DESACTIVACIÓN DE OFERTA -->
 
-<div class="modal-eliminar-overlay"
-     id="modal-eliminar-oferta"
-     hidden>
+<div
+    class="modal-eliminar-overlay"
+    id="modal-eliminar-oferta"
+    hidden>
 
-    <div class="modal-eliminar-contenido"
-         role="dialog"
-         aria-modal="true"
-         aria-labelledby="titulo-eliminar-oferta"
-         aria-describedby="descripcion-eliminar-oferta">
+    <div
+        class="modal-eliminar-contenido"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-eliminar-oferta"
+        aria-describedby="descripcion-eliminar-oferta">
 
         <div class="modal-eliminar-icono">
-            <span class="material-symbols-outlined"
-                  aria-hidden="true">
-                delete_forever
+
+            <span
+                class="material-symbols-outlined"
+                aria-hidden="true">
+
+                block
+
             </span>
+
         </div>
 
         <h2 id="titulo-eliminar-oferta">
-            ¿Eliminar oferta comercial?
+
+            ¿Desactivar oferta comercial?
+
         </h2>
 
         <p id="descripcion-eliminar-oferta">
-            Vas a eliminar la oferta de
+
+            Vas a desactivar la oferta de
+
             <strong id="modalidad-oferta-eliminar"></strong>
+
             de este inmueble.
+
         </p>
 
         <p class="modal-eliminar-advertencia">
-            Esta acción eliminará únicamente la oferta
-            comercial. El inmueble permanecerá registrado.
+
+            La oferta dejará de aparecer en el
+            catálogo y en los listados activos.
+
+            Su información permanecerá almacenada
+            y podrá ser recuperada posteriormente.
+
+            El inmueble no será desactivado.
+
         </p>
 
         <div class="modal-eliminar-acciones">
 
-            <button type="button"
-                    class="boton boton-secundario"
-                    id="cancelar-eliminar-oferta">
+            <button
+                type="button"
+                class="boton boton-secundario"
+                id="cancelar-eliminar-oferta">
+
                 Cancelar
+
             </button>
 
-            <button type="button"
-                    class="boton boton-peligro"
-                    id="confirmar-eliminar-oferta">
+            <button
+                type="button"
+                class="boton boton-peligro"
+                id="confirmar-eliminar-oferta">
 
-                <span class="material-symbols-outlined"
-                      aria-hidden="true">delete</span>
+                <span
+                    class="material-symbols-outlined"
+                    aria-hidden="true">
 
-                Sí, eliminar oferta
+                    block
+
+                </span>
+
+                Sí, desactivar oferta
+
             </button>
 
         </div>

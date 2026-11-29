@@ -364,22 +364,18 @@ class OfertaForm(forms.ModelForm):
 
     def __init__(self, *args, inmueble=None, **kwargs):
         super().__init__(*args, **kwargs)
-
         self.inmueble = inmueble
-
         self.fields["modalidad"].choices = [
             ("", "Seleccione una modalidad"),
             ("VENTA", "Venta"),
             ("ALQUILER", "Alquiler"),
         ]
-
         self.fields["precio"].required = False
-
-        # No permitir modificar la modalidad al editar.
+        # No permitir cambiar la modalidad al editar.
         if self.instance.pk:
             self.fields["modalidad"].disabled = True
-
-        # En creación, ocultar las modalidades ya utilizadas.
+        # Reservar las modalidades existentes,
+        # incluyendo las ofertas desactivadas.
         elif inmueble is not None:
             existentes = set(
                 Oferta.objects.filter(
@@ -413,11 +409,15 @@ class OfertaForm(forms.ModelForm):
 
         modalidad = datos.get("modalidad")
         precio = datos.get("precio")
-        a_convenir = datos.get("a_convenir", False)
+        a_convenir = datos.get(
+            "a_convenir",
+            False
+        )
 
         if not modalidad:
             return datos
 
+        # Validaciones del precio.
         if a_convenir:
             if modalidad != "VENTA":
                 self.add_error(
@@ -425,14 +425,12 @@ class OfertaForm(forms.ModelForm):
                     "La opción a convenir solo está "
                     "disponible para ofertas de venta."
                 )
-
             if precio is not None:
                 self.add_error(
                     "precio",
                     "Cuando el precio es a convenir, "
                     "debe dejar este campo vacío."
                 )
-
         elif precio is None:
             self.add_error(
                 "precio",

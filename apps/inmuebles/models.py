@@ -90,7 +90,7 @@ class Inmueble(EliminacionLogicaModel):
         unique_together = (('id_inmueble', 'tipo'),)
 
 
-class Oferta(models.Model):
+class Oferta(EliminacionLogicaModel):
     id_oferta = models.AutoField(primary_key=True)
     id_inmueble = models.ForeignKey(Inmueble, models.DB_CASCADE, db_column='id_inmueble')
     modalidad = models.CharField(max_length=8, choices=MODALIDADES)
