@@ -17,6 +17,12 @@ def crear_oferta(inmueble_id, formulario):
         .get(pk=inmueble_id)
     )
 
+    if not inmueble.activo:
+        raise ValidationError(
+            "No se pueden crear ofertas para "
+            "un inmueble desactivado."
+        )
+
     oferta = formulario.save(commit=False)
 
     oferta.id_inmueble = inmueble
@@ -45,7 +51,10 @@ def actualizar_oferta(oferta_id, formulario):
     oferta = (
         Oferta.objects
         .select_for_update()
-        .get(pk=oferta_id)
+        .get(
+            pk=oferta_id,
+            id_inmueble__activo=True
+        )
     )
 
     oferta.precio = formulario.cleaned_data["precio"]
@@ -67,7 +76,10 @@ def eliminar_oferta(oferta_id):
     oferta = (
         Oferta.objects
         .select_for_update()
-        .get(pk=oferta_id)
+        .get(
+            pk=oferta_id,
+            id_inmueble__activo=True
+        )
     )
 
     inmueble_id = oferta.id_inmueble_id

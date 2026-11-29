@@ -406,7 +406,7 @@
                 {% if puede_eliminar %}
 
                     <form method="POST"
-                          action="{% url 'inmuebles:eliminar' inmueble.pk %}"
+                          action="{% url 'inmuebles:desactivar' inmueble.pk %}"
                           class="form-eliminar-inmueble"
                           data-referencia="{{ inmueble.referencia }}">
 
@@ -416,8 +416,8 @@
                                 class="boton boton-peligro">
 
                             <span class="material-symbols-outlined"
-                                  aria-hidden="true">delete</span>
-                            Eliminar inmueble
+                                  aria-hidden="true">block</span>
+                            Desactivar inmueble
                         </button>
 
                     </form>
@@ -432,7 +432,7 @@
 
 </section>
 
-<!-- MODAL DE ELIMINACIÓN DEL INMUEBLE -->
+<!-- MODAL DE DESACTIVACIÓN DEL INMUEBLE -->
 
 {% if puede_eliminar %}
 
@@ -447,22 +447,24 @@
 
         <div class="modal-eliminar-icono">
             <span class="material-symbols-outlined"
-                  aria-hidden="true">delete_forever</span>
+                  aria-hidden="true">block</span>
         </div>
 
         <h2 id="titulo-eliminar-inmueble">
-            ¿Eliminar inmueble?
+            ¿Desactivar inmueble?
         </h2>
 
-        <p>
-            Vas a eliminar permanentemente el inmueble
+        <p id="descripcion-eliminar-inmueble">
+            Estás a punto de desactivar el inmueble
             <strong id="referencia-eliminar"></strong>.
         </p>
 
         <p class="modal-eliminar-advertencia">
-            Esta acción no se puede deshacer.
-            Los registros relacionados sujetos a cascada
-            también serán eliminados.
+            El inmueble dejará de aparecer en el
+            catálogo y en los listados activos.
+
+            Su información y registros relacionados
+            permanecerán almacenados.
         </p>
 
         <div class="modal-eliminar-acciones">
@@ -476,7 +478,9 @@
             <button type="button"
                     id="confirmar-eliminacion"
                     class="boton boton-peligro">
-                Sí, eliminar
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">block</span>
+                Sí, desactivar
             </button>
 
         </div>

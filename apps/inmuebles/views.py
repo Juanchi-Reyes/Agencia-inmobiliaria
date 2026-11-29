@@ -58,7 +58,7 @@ from .clientes_services import (
 from .services import (
     crear_inmueble,
     actualizar_inmueble,
-    eliminar_inmueble,
+    desactivar_inmueble,
 )
 from .ofertas_services import (
     crear_oferta,
@@ -119,7 +119,7 @@ def preparar_ofertas_inmuebles(inmuebles):
 
 def lista_inmuebles(request):
     inmuebles = list(
-        Inmueble.objects
+        Inmueble.objects.activos()
         .prefetch_related(
             Prefetch(
                 "oferta_set",
@@ -168,7 +168,7 @@ def gestionar_inmuebles(request):
     busqueda = request.GET.get("q", "").strip()
     tipo = request.GET.get("tipo", "").strip()
 
-    inmuebles = Inmueble.objects.all()
+    inmuebles = Inmueble.objects.activos()
 
     if busqueda:
         inmuebles = inmuebles.filter(
@@ -240,7 +240,7 @@ def inicio(request):
     """
 
     inmuebles_destacados = (
-        Inmueble.objects.all()
+        Inmueble.objects.activos()
         .order_by("-id_inmueble")[:3]
     )
 
@@ -447,7 +447,7 @@ def editar_inmueble(request, inmueble_id):
         raise PermissionDenied
 
     inmueble = get_object_or_404(
-        Inmueble,
+        Inmueble.objects.activos(),
         pk=inmueble_id
     )
 
@@ -620,30 +620,27 @@ def editar_inmueble(request, inmueble_id):
     raise_exception=True
 )
 @require_POST
-def borrar_inmueble(request, inmueble_id):
+def desactivar_inmueble_view(request, inmueble_id):
     """
-    Elimina un inmueble mediante POST.
-
-    Solo el personal autorizado puede ejecutar
-    esta operación.
+    Desactiva un inmueble mediante
+    una solicitud HTTP POST.
     """
 
     usuario = request.user
 
-    # Comprobar rol interno.
-    personal_interno = (
+    es_administrador = (
         usuario.is_superuser
         or usuario.groups.filter(
             name="Administrador"
         ).exists()
     )
 
-    if not personal_interno:
+    if not es_administrador:
         raise PermissionDenied
 
     try:
 
-        referencia = eliminar_inmueble(
+        referencia = desactivar_inmueble(
             inmueble_id
         )
 
@@ -651,8 +648,7 @@ def borrar_inmueble(request, inmueble_id):
 
         messages.error(
             request,
-            "El inmueble que intentas eliminar "
-            "ya no existe."
+            "El inmueble solicitado no existe."
         )
 
     except ValidationError as error:
@@ -666,10 +662,7 @@ def borrar_inmueble(request, inmueble_id):
 
         messages.error(
             request,
-            "No fue posible eliminar el inmueble "
-            "porque existen restricciones o "
-            "registros relacionados que impiden "
-            "la operación."
+            "No fue posible desactivar el inmueble."
         )
 
     else:
@@ -677,7 +670,8 @@ def borrar_inmueble(request, inmueble_id):
         messages.success(
             request,
             f"El inmueble {referencia} "
-            "se eliminó correctamente."
+            "se desactivó correctamente. "
+            "Su información permanece almacenada."
         )
 
     return redirect(
@@ -718,7 +712,7 @@ def listar_ofertas(request, inmueble_id):
     verificar_personal_interno(request.user)
 
     inmueble = get_object_or_404(
-        Inmueble,
+        Inmueble.objects.activos(),
         pk=inmueble_id
     )
 
@@ -762,7 +756,7 @@ def registrar_oferta(request, inmueble_id):
     verificar_personal_interno(request.user)
 
     inmueble = get_object_or_404(
-        Inmueble,
+        Inmueble.objects.activos(),
         pk=inmueble_id
     )
 
@@ -837,7 +831,9 @@ def editar_oferta(request, oferta_id):
     verificar_personal_interno(request.user)
 
     oferta = get_object_or_404(
-        Oferta.objects.select_related("id_inmueble"),
+        Oferta.objects.filter(
+            id_inmueble__activo=True
+        ).select_related("id_inmueble"),
         pk=oferta_id
     )
 
@@ -859,7 +855,7 @@ def editar_oferta(request, oferta_id):
                     formulario
                 )
 
-            except (IntegrityError, DatabaseError):
+            except (IntegrityError, DatabaseError, Oferta.DoesNotExist):
                 formulario.add_error(
                     None,
                     "No fue posible actualizar la oferta."
@@ -910,7 +906,9 @@ def borrar_oferta(request, oferta_id):
     verificar_personal_interno(request.user)
 
     oferta = get_object_or_404(
-        Oferta,
+        Oferta.objects.filter(
+            id_inmueble__activo=True
+        ),
         pk=oferta_id
     )
 
@@ -950,7 +948,7 @@ def borrar_oferta(request, oferta_id):
 def detalle_inmueble(request, inmueble_id):
 
     inmueble = get_object_or_404(
-        Inmueble.objects.select_related(
+        Inmueble.objects.activos().select_related(
             "id_propietario",
             "id_oficina_gestion",
             "id_oficina_llaves",
@@ -1174,7 +1172,14 @@ def listar_propietarios(request):
     from django.db.models import Count
 
     propietarios = propietarios.annotate(
-        total_inmuebles=Count("inmueble")
+
+    total_inmuebles=Count(
+        "inmueble",
+
+            filter=Q(
+                inmueble__activo=True
+            )
+        )
     )
 
     paginador = Paginator(propietarios, 10)
@@ -1212,7 +1217,7 @@ def detalle_propietario(request, propietario_id):
     )
 
     inmuebles = (
-        Inmueble.objects
+        Inmueble.objects.activos()
         .filter(id_propietario=propietario)
         .order_by("referencia")
     )
@@ -1438,7 +1443,7 @@ def gestionar_atributos(request, inmueble_id):
     verificar_personal_interno(request.user)
 
     inmueble = get_object_or_404(
-        Inmueble,
+        Inmueble.objects.activos(),
         pk=inmueble_id
     )
 
@@ -1504,7 +1509,7 @@ def agregar_caracteristica(request, inmueble_id):
     verificar_personal_interno(request.user)
 
     inmueble = get_object_or_404(
-        Inmueble,
+        Inmueble.objects.activos(),
         pk=inmueble_id
     )
 
@@ -1562,7 +1567,7 @@ def modificar_caracteristica(
     verificar_personal_interno(request.user)
 
     inmueble = get_object_or_404(
-        Inmueble,
+        Inmueble.objects.activos(),
         pk=inmueble_id
     )
 
@@ -1618,7 +1623,7 @@ def eliminar_caracteristica_asignada(
     verificar_personal_interno(request.user)
 
     inmueble = get_object_or_404(
-        Inmueble,
+        Inmueble.objects.activos(),
         pk=inmueble_id
     )
 
@@ -1655,7 +1660,7 @@ def agregar_estancia(request, inmueble_id):
     verificar_personal_interno(request.user)
 
     inmueble = get_object_or_404(
-        Inmueble,
+        Inmueble.objects.activos(),
         pk=inmueble_id
     )
 
@@ -1718,7 +1723,7 @@ def modificar_estancia(
     verificar_personal_interno(request.user)
 
     inmueble = get_object_or_404(
-        Inmueble,
+        Inmueble.objects.activos(),
         pk=inmueble_id
     )
 
@@ -1774,7 +1779,7 @@ def eliminar_estancia_asignada(
     verificar_personal_interno(request.user)
 
     inmueble = get_object_or_404(
-        Inmueble,
+        Inmueble.objects.activos(),
         pk=inmueble_id
     )
 
@@ -2018,7 +2023,7 @@ def registrar_visita(request):
 
         if inmueble_inicial:
             inmueble = get_object_or_404(
-                Inmueble,
+                Inmueble.objects.activos(),
                 pk=inmueble_inicial
             )
             initial["id_inmueble"] = inmueble.pk
@@ -2028,6 +2033,12 @@ def registrar_visita(request):
     if request.method == "POST" and formulario.is_valid():
         try:
             visita = crear_visita(formulario)
+
+        except ValidationError as error:
+            formulario.add_error(
+                None,
+                " ".join(error.messages)
+            )
 
         except (IntegrityError, DatabaseError):
             formulario.add_error(
@@ -2125,6 +2136,12 @@ def editar_visita(request, visita_id):
             actualizar_visita(
                 visita.pk,
                 formulario
+            )
+
+        except ValidationError as error:
+            formulario.add_error(
+                None,
+                " ".join(error.messages)
             )
 
         except (IntegrityError, DatabaseError):

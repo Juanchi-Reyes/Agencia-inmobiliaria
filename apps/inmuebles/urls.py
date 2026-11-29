@@ -32,9 +32,9 @@ urlpatterns = [
     ),
     
     path(
-    "gestion/<int:inmueble_id>/eliminar/",
-    views.borrar_inmueble,
-    name="eliminar"
+    "gestion/<int:inmueble_id>/desactivar/",
+    views.desactivar_inmueble_view,
+    name="desactivar"
     ),
     
     # Gestión de ofertas comerciales

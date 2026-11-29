@@ -707,8 +707,9 @@ class VisitaForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.fields["id_cliente"].queryset = (
-            Cliente.objects.order_by("nombre")
+        self.fields["id_inmueble"].queryset = (
+            Inmueble.objects.activos()
+            .order_by("referencia")
         )
 
         self.fields["id_inmueble"].queryset = (

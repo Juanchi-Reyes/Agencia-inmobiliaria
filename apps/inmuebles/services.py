@@ -1,6 +1,5 @@
-from django.db import connection, transaction
-from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.core.exceptions import ValidationError
 
 from .models import (
     Inmueble,
@@ -9,7 +8,6 @@ from .models import (
     Casa,
     Villa,
     Local,
-    Visita,
 )
 
 
@@ -101,6 +99,10 @@ def actualizar_inmueble(
     inmueble = Inmueble.objects.select_for_update().get(
         pk=inmueble_id
     )
+    if not inmueble.activo:
+        raise ValidationError(
+            "No se puede modificar un inmueble desactivado."
+        )
 
     # Asegurar que el formulario corresponde al inmueble.
     if formulario_general.instance.pk != inmueble.pk:
@@ -207,48 +209,24 @@ def actualizar_inmueble(
 
 
 @transaction.atomic
-def eliminar_inmueble(inmueble_id):
+def desactivar_inmueble(inmueble_id):
     """
-    Elimina físicamente un inmueble.
-
-    Reglas:
-    - Bloquea el inmueble durante la operación.
-    - Impide eliminar inmuebles con visitas.
-    - Delega las cascadas a MariaDB.
-    - Revierte la operación ante errores.
+    Desactiva un inmueble sin eliminar
+    físicamente sus registros.
+    Conserva las ofertas, visitas,
+    características, estancias y
+    especializaciones relacionadas.
     """
-
     inmueble = (
         Inmueble.objects
         .select_for_update()
         .get(pk=inmueble_id)
     )
-
-    referencia = inmueble.referencia
-
-    # Verificar visitas relacionadas.
-    tiene_visitas = Visita.objects.filter(
-        id_inmueble_id=inmueble.pk
-    ).exists()
-
-    if tiene_visitas:
+    if not inmueble.activo:
         raise ValidationError(
-            "No se puede eliminar este inmueble porque "
-            "tiene visitas registradas."
+            "El inmueble ya se encuentra desactivado."
         )
-
-    # El esquema SQL ya define las cascadas.
-    # Usamos DELETE directo para que MariaDB las ejecute.
-    with connection.cursor() as cursor:
-        cursor.execute(
-            "DELETE FROM inmueble WHERE id_inmueble = %s",
-            [inmueble.pk]
-        )
-
-        if cursor.rowcount != 1:
-            raise ValidationError(
-                "No fue posible eliminar el inmueble."
-            )
-
+    referencia = inmueble.referencia
+    inmueble.desactivar()
     return referencia
 

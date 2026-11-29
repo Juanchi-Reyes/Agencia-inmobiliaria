@@ -304,7 +304,7 @@ Gestión de inmuebles
 
                                     <form
                                         method="POST"
-                                        action="{% url 'inmuebles:eliminar' inmueble.id_inmueble %}"
+                                        action="{% url 'inmuebles:desactivar' inmueble.id_inmueble %}"
                                         class="form-eliminar-inmueble"
                                         data-referencia="{{ inmueble.referencia }}">
 
@@ -313,11 +313,16 @@ Gestión de inmuebles
                                         <button
                                             type="submit"
                                             class="accion-eliminar"
-                                            title="Eliminar inmueble"
-                                            aria-label="Eliminar inmueble {{ inmueble.referencia }}">
+                                            title="Desactivar inmueble"
+                                            aria-label="Desactivar inmueble {{ inmueble.referencia }}">
 
-                                            <span class="material-symbols-outlined"
-                                                aria-hidden="true">delete</span>
+                                            <span
+                                                class="material-symbols-outlined"
+                                                aria-hidden="true">
+
+                                                block
+
+                                            </span>
 
                                         </button>
 
@@ -351,7 +356,7 @@ Gestión de inmuebles
 
 
 <!-- ==========================================
-     MODAL DE CONFIRMACIÓN DE ELIMINACIÓN
+     MODAL DE CONFIRMACIÓN DE DESACTIVACIÓN
 ========================================== -->
 
 <div
@@ -369,31 +374,38 @@ Gestión de inmuebles
 
         <div class="modal-eliminar-icono">
 
-            <span class="material-symbols-outlined"
-                  aria-hidden="true">
-                delete_forever
+            <span
+                class="material-symbols-outlined"
+                aria-hidden="true">
+
+                block
+
             </span>
 
         </div>
 
         <h2 id="titulo-eliminar-inmueble">
-            ¿Eliminar inmueble?
+
+            ¿Desactivar inmueble?
+
         </h2>
 
         <p id="descripcion-eliminar-inmueble">
 
-            Estás a punto de eliminar permanentemente
-            el inmueble
+            Estás a punto de desactivar el inmueble
 
             <strong id="referencia-eliminar"></strong>.
 
         </p>
 
         <p class="modal-eliminar-advertencia">
-            Esta acción no se puede deshacer.
-            También se eliminarán los registros
-            relacionados que tengan configurada
-            eliminación en cascada.
+
+            El inmueble dejará de aparecer en el
+            catálogo y en los listados activos.
+
+            Su información y registros relacionados
+            permanecerán almacenados.
+
         </p>
 
         <div class="modal-eliminar-acciones">
@@ -412,12 +424,15 @@ Gestión de inmuebles
                 class="boton boton-peligro"
                 id="confirmar-eliminacion">
 
-                <span class="material-symbols-outlined"
-                      aria-hidden="true">
-                    delete
+                <span
+                    class="material-symbols-outlined"
+                    aria-hidden="true">
+
+                    block
+
                 </span>
 
-                Sí, eliminar
+                Sí, desactivar
 
             </button>
 

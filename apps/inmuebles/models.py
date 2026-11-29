@@ -9,6 +9,8 @@ Antes de guardar registros de especialización, validar la coincidencia de tipo.
 from django.db import models
 from django.conf import settings
 
+from .soft_delete import EliminacionLogicaModel
+
 TIPOS_INMUEBLE = [
     ('PISO', 'Piso'),
     ('CASA', 'Casa'),
@@ -70,7 +72,7 @@ class Cliente(models.Model):
         db_table = 'cliente'
 
 
-class Inmueble(models.Model):
+class Inmueble(EliminacionLogicaModel):
     id_inmueble = models.AutoField(primary_key=True)
     referencia = models.CharField(unique=True, max_length=20)
     tipo = models.CharField(max_length=5, choices=TIPOS_INMUEBLE)

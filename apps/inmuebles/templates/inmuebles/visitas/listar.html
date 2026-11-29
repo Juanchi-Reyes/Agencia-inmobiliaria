@@ -90,9 +90,21 @@
                     <td>{{ visita.id_cliente.nombre }}</td>
 
                     <td>
-                        <a href="{% url 'inmuebles:detalle' visita.id_inmueble_id %}">
+                        {% if visita.id_inmueble.activo %}
+
+                            <a href="{% url 'inmuebles:detalle' visita.id_inmueble_id %}">
+                                {{ visita.id_inmueble.referencia }}
+                            </a>
+
+                        {% else %}
+
                             {{ visita.id_inmueble.referencia }}
-                        </a>
+
+                            <small>
+                                (Inmueble desactivado)
+                            </small>
+
+                        {% endif %}
                     </td>
 
                     <td>

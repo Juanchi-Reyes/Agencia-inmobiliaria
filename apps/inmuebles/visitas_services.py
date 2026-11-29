@@ -2,15 +2,31 @@
 from django.db import transaction
 from django.core.exceptions import ValidationError
 
-from .models import Visita
+from .models import Visita, Inmueble
+
+
+def obtener_inmueble_activo(inmueble_id):
+    try:
+        return (
+            Inmueble.objects.activos()
+            .select_for_update()
+            .get(pk=inmueble_id)
+        )
+    except Inmueble.DoesNotExist:
+        raise ValidationError(
+            "El inmueble ya no se encuentra activo."
+        )
 
 
 @transaction.atomic
 def crear_visita(formulario):
-    """
-    Registra una visita con los datos validados.
-    """
-    return formulario.save()
+    inmueble = obtener_inmueble_activo(
+        formulario.cleaned_data["id_inmueble"].pk
+    )
+    visita = formulario.save(commit=False)
+    visita.id_inmueble = inmueble
+    visita.save()
+    return visita
 
 
 @transaction.atomic
@@ -26,7 +42,9 @@ def actualizar_visita(visita_id, formulario):
     )
 
     visita.id_cliente = formulario.cleaned_data["id_cliente"]
-    visita.id_inmueble = formulario.cleaned_data["id_inmueble"]
+    visita.id_inmueble = obtener_inmueble_activo(
+        formulario.cleaned_data["id_inmueble"].pk
+    )
     visita.fecha_hora = formulario.cleaned_data["fecha_hora"]
     visita.comentario = formulario.cleaned_data["comentario"]
 

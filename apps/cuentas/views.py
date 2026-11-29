@@ -138,7 +138,7 @@ def panel_administrador(request):
             request.user.__class__.objects.count()
         ),
         "total_clientes": total_clientes,
-        "total_inmuebles": Inmueble.objects.count(),
+        "total_inmuebles": Inmueble.objects.activos().count(),
         "total_propietarios": total_propietarios,
         "es_administrador": True,
     }
@@ -154,7 +154,7 @@ def panel_vendedor(request):
 
     total_clientes = Cliente.objects.count()
     contexto = {
-        "total_inmuebles": Inmueble.objects.count(),
+        "total_inmuebles": Inmueble.objects.activos().count(),
         "total_propietarios": Propietario.objects.count(),
         "total_clientes": total_clientes,
         "es_vendedor": True,
@@ -175,7 +175,7 @@ def panel_cliente(request):
 
     contexto = {
         "cliente": cliente,
-        "total_inmuebles": Inmueble.objects.count(),
+        "total_inmuebles": Inmueble.objects.activos().count(),
     }
 
     return render(

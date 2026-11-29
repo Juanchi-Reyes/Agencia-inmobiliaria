@@ -19,6 +19,12 @@ def asignar_caracteristica(inmueble_id, caracteristica_id, detalle):
         pk=inmueble_id
     )
 
+    if not inmueble.activo:
+        raise ValidationError(
+            "No se pueden gestionar atributos "
+            "de un inmueble desactivado."
+        )
+
     caracteristica = Caracteristica.objects.get(
         pk=caracteristica_id
     )
@@ -48,6 +54,12 @@ def actualizar_caracteristica_asignada(
         pk=inmueble_id
     )
 
+    if not inmueble.activo:
+        raise ValidationError(
+            "No se pueden gestionar atributos "
+            "de un inmueble desactivado."
+        )
+
     registro = InmuebleCaracteristica.objects.get(
         id_inmueble_id=inmueble.pk,
         id_caracteristica_id=caracteristica_id,
@@ -66,6 +78,12 @@ def quitar_caracteristica(inmueble_id, caracteristica_id):
         pk=inmueble_id
     )
 
+    if not inmueble.activo:
+        raise ValidationError(
+            "No se pueden gestionar atributos "
+            "de un inmueble desactivado."
+        )
+
     eliminados, _ = InmuebleCaracteristica.objects.filter(
         id_inmueble_id=inmueble.pk,
         id_caracteristica_id=caracteristica_id,
@@ -83,6 +101,12 @@ def asignar_estancia(inmueble_id, estancia_id, cantidad):
     inmueble = Inmueble.objects.select_for_update().get(
         pk=inmueble_id
     )
+
+    if not inmueble.activo:
+        raise ValidationError(
+            "No se pueden gestionar atributos "
+            "de un inmueble desactivado."
+        )
 
     if inmueble.tipo not in ("PISO", "CASA", "VILLA"):
         raise ValidationError(
@@ -127,6 +151,12 @@ def actualizar_estancia_asignada(
         pk=inmueble_id
     )
 
+    if not inmueble.activo:
+        raise ValidationError(
+            "No se pueden gestionar atributos "
+            "de un inmueble desactivado."
+        )
+
     if inmueble.tipo not in ("PISO", "CASA", "VILLA"):
         raise ValidationError(
             "Este inmueble no admite estancias."
@@ -154,6 +184,12 @@ def quitar_estancia(inmueble_id, estancia_id):
     inmueble = Inmueble.objects.select_for_update().get(
         pk=inmueble_id
     )
+
+    if not inmueble.activo:
+        raise ValidationError(
+            "No se pueden gestionar atributos "
+            "de un inmueble desactivado."
+        )
 
     eliminados, _ = ViviendaEstancia.objects.filter(
         id_inmueble_id=inmueble.pk,

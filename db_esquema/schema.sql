@@ -70,6 +70,8 @@ CREATE TABLE cliente (
 CREATE TABLE inmueble (
     id_inmueble INT AUTO_INCREMENT PRIMARY KEY,
 
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+
     referencia VARCHAR(20) NOT NULL UNIQUE,
 
     tipo ENUM(
