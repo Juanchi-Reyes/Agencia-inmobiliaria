@@ -9,6 +9,8 @@ from .models import (
     Villa,
     Local,
     Propietario,
+    Oficina,
+    Zona,
 )
 
 
@@ -30,6 +32,78 @@ def obtener_propietario_activo(propietario_id):
         )
 
 
+def validar_ubicaciones_activas(
+    oficina_gestion_id,
+    oficina_llaves_id=None,
+    zona_id=None
+):
+    """
+    Comprueba y bloquea las oficinas y la zona.
+
+    Debe ejecutarse dentro de una transacción.
+    """
+
+    if oficina_gestion_id is None:
+
+        raise ValidationError(
+            "Debes seleccionar una oficina de gestión."
+        )
+
+    oficinas_ids = {
+        oficina_gestion_id
+    }
+
+    if oficina_llaves_id is not None:
+
+        oficinas_ids.add(
+            oficina_llaves_id
+        )
+
+    oficinas = {
+        oficina.pk: oficina
+
+        for oficina in (
+            Oficina.objects
+            .select_for_update()
+            .filter(pk__in=oficinas_ids)
+            .order_by("pk")
+        )
+    }
+
+    for oficina_id in sorted(oficinas_ids):
+
+        oficina = oficinas.get(oficina_id)
+
+        if oficina is None or not oficina.activo:
+
+            raise ValidationError(
+                f"La oficina con ID {oficina_id} "
+                "no existe o está desactivada."
+            )
+
+    if zona_id is not None:
+
+        try:
+
+            zona = (
+                Zona.objects
+                .select_for_update()
+                .get(pk=zona_id)
+            )
+
+        except Zona.DoesNotExist:
+
+            raise ValidationError(
+                "La zona seleccionada no existe."
+            )
+
+        if not zona.activo:
+
+            raise ValidationError(
+                "La zona seleccionada está desactivada."
+            )
+
+
 @transaction.atomic
 def crear_inmueble(datos_generales, datos_especificos):
     """
@@ -42,6 +116,11 @@ def crear_inmueble(datos_generales, datos_especificos):
     inmueble = datos_generales.save(commit=False)
     inmueble.id_propietario = obtener_propietario_activo(
         inmueble.id_propietario_id
+    )
+    validar_ubicaciones_activas(
+        oficina_gestion_id=inmueble.id_oficina_gestion_id,
+        oficina_llaves_id=inmueble.id_oficina_llaves_id,
+        zona_id=inmueble.id_zona_id
     )
     tipo = inmueble.tipo
 
@@ -121,6 +200,24 @@ def actualizar_inmueble(
         formulario_general.cleaned_data[
             "id_propietario"
         ].pk
+    )
+
+    datos = formulario_general.cleaned_data
+
+    validar_ubicaciones_activas(
+        oficina_gestion_id=(
+            datos["id_oficina_gestion"].pk
+        ),
+        oficina_llaves_id=(
+            datos["id_oficina_llaves"].pk
+            if datos["id_oficina_llaves"] is not None
+            else None
+        ),
+        zona_id=(
+            datos["id_zona"].pk
+            if datos["id_zona"] is not None
+            else None
+        ),
     )
 
     # Bloquear el registro mientras se actualiza.
@@ -269,19 +366,48 @@ def desactivar_inmueble(inmueble_id):
 def reactivar_inmueble(inmueble_id):
     """
     Reactiva un inmueble únicamente cuando
-    su propietario se encuentra activo.
+    todas sus dependencias están activas.
     """
-    propietario_id = (
+
+    campos_relaciones = (
+        "id_propietario_id",
+        "id_oficina_gestion_id",
+        "id_oficina_llaves_id",
+        "id_zona_id",
+    )
+
+    relaciones = (
         Inmueble.objects
-        .values_list(
-            "id_propietario_id",
-            flat=True
-        )
+        .values(*campos_relaciones)
         .get(pk=inmueble_id)
     )
-    propietario = obtener_propietario_activo(
-        propietario_id
+
+    # 1. Validar propietario.
+
+    obtener_propietario_activo(
+        relaciones["id_propietario_id"]
     )
+
+    # 2. Validar oficinas y zona.
+
+    validar_ubicaciones_activas(
+
+        oficina_gestion_id=(
+            relaciones["id_oficina_gestion_id"]
+        ),
+
+        oficina_llaves_id=(
+            relaciones["id_oficina_llaves_id"]
+        ),
+
+        zona_id=(
+            relaciones["id_zona_id"]
+        ),
+
+    )
+
+    # 3. Bloquear inmueble.
+
     inmueble = (
         Inmueble.objects
         .select_for_update()
@@ -289,12 +415,37 @@ def reactivar_inmueble(inmueble_id):
     )
 
     if inmueble.activo:
+
         raise ValidationError(
             "El inmueble ya se encuentra activo."
         )
 
-    inmueble.id_propietario = propietario
+    # 4. Verificar que las relaciones no cambiaron.
+
+    for campo in campos_relaciones:
+
+        if getattr(inmueble, campo) != relaciones[campo]:
+
+            raise ValidationError(
+                "Las relaciones del inmueble cambiaron "
+                "durante la operación. Intenta nuevamente."
+            )
+
+    # 5. Validar la restricción de villas.
+
+    if (
+        inmueble.tipo == "VILLA"
+        and inmueble.id_zona_id is not None
+    ):
+
+        raise ValidationError(
+            "Una villa no puede tener zona asignada."
+        )
+
+    # 6. Reactivar.
+
     inmueble.reactivar()
 
     return inmueble
+
 

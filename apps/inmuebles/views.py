@@ -1,17 +1,22 @@
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.http import Http404
 
 from django.contrib.auth.decorators import (
     login_required,
     permission_required,
 )
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import (
+    require_GET,
+    require_http_methods,
+    require_POST,
+)
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError, DatabaseError
-from django.db.models import Count, Prefetch, Q
+from django.db.models import Count, Exists, OuterRef, Prefetch, Q
 from django.utils import timezone
 
 from apps.cuentas.roles import obtener_rol
@@ -31,6 +36,8 @@ from .models import (
     Caracteristica,
     Estancia,
     Visita,
+    Oficina,
+    Zona,
 )
 
 from .forms import (
@@ -48,6 +55,14 @@ from .forms import (
     EditarEstanciaAsignadaForm,
     VisitaForm,
     VincularUsuarioClienteForm,
+    OficinaForm,
+    ZonaForm,
+)
+from .ubicaciones_services import (
+    crear_ubicacion,
+    actualizar_ubicacion,
+    desactivar_ubicacion,
+    inmuebles_asociados,
 )
 from .clientes_services import (
     crear_cliente,
@@ -2847,3 +2862,416 @@ def desactivar_cliente_view(request, cliente_id):
 
     return redirect("inmuebles:clientes")
 
+# ============================================================
+# GESTIÓN DE OFICINAS Y ZONAS
+# ============================================================
+
+UBICACIONES = {
+
+    "oficinas": {
+        "modelo": Oficina,
+        "formulario": OficinaForm,
+        "singular": "oficina",
+        "plural": "oficinas",
+        "icono": "business",
+    },
+
+    "zonas": {
+        "modelo": Zona,
+        "formulario": ZonaForm,
+        "singular": "zona",
+        "plural": "zonas",
+        "icono": "location_on",
+    },
+
+}
+
+
+# ============================================================
+# VALIDACIONES AUXILIARES
+# ============================================================
+
+def verificar_administrador_ubicaciones(usuario):
+
+    if not (
+        usuario.is_superuser
+        or usuario.groups.filter(
+            name="Administrador"
+        ).exists()
+    ):
+
+        raise PermissionDenied
+
+
+def obtener_configuracion_ubicacion(request, tipo):
+
+    verificar_administrador_ubicaciones(
+        request.user
+    )
+
+    configuracion = UBICACIONES.get(tipo)
+
+    if configuracion is None:
+
+        raise Http404(
+            "El módulo solicitado no existe."
+        )
+
+    return configuracion
+
+
+# ============================================================
+# LISTAR OFICINAS Y ZONAS
+# ============================================================
+
+@login_required
+@permission_required(
+    "inmuebles.view_inmueble",
+    raise_exception=True
+)
+@require_GET
+def listar_ubicaciones(request, tipo):
+
+    configuracion = obtener_configuracion_ubicacion(
+        request,
+        tipo
+    )
+
+    modelo = configuracion["modelo"]
+
+    busqueda = request.GET.get(
+        "q", ""
+    ).strip()
+
+    registros = modelo.objects.activos()
+
+    if busqueda:
+
+        registros = registros.filter(
+            nombre__icontains=busqueda
+        )
+
+    registros = registros.annotate(
+
+        en_uso=Exists(
+
+            inmuebles_asociados(
+                modelo,
+                OuterRef("pk")
+            ).activos()
+
+        )
+
+    ).order_by("nombre", "pk")
+
+    pagina = Paginator(
+        registros,
+        10
+    ).get_page(
+        request.GET.get("page")
+    )
+
+    return render(
+        request,
+        "inmuebles/ubicaciones/listar.html",
+        {
+            "tipo": tipo,
+            "configuracion": configuracion,
+            "registros": pagina,
+            "busqueda": busqueda,
+
+            "puede_desactivar": (
+                request.user.has_perm(
+                    "inmuebles.delete_inmueble"
+                )
+            ),
+        }
+    )
+
+
+# ============================================================
+# REGISTRAR OFICINA O ZONA
+# ============================================================
+
+@login_required
+@permission_required(
+    "inmuebles.add_inmueble",
+    raise_exception=True
+)
+@require_http_methods(["GET", "POST"])
+def registrar_ubicacion(request, tipo):
+
+    configuracion = obtener_configuracion_ubicacion(
+        request,
+        tipo
+    )
+
+    clase_formulario = configuracion["formulario"]
+
+    if request.method == "POST":
+
+        formulario = clase_formulario(
+            request.POST
+        )
+
+        if formulario.is_valid():
+
+            try:
+
+                registro = crear_ubicacion(
+                    formulario
+                )
+
+            except ValidationError as error:
+
+                formulario.add_error(
+                    None,
+                    " ".join(error.messages)
+                )
+
+            except DatabaseError:
+
+                formulario.add_error(
+                    None,
+                    "No fue posible guardar el registro."
+                )
+
+            else:
+
+                messages.success(
+                    request,
+                    f"Se registró correctamente: "
+                    f"{registro.nombre}."
+                )
+
+                return redirect(
+                    "inmuebles:detalle_ubicacion",
+                    tipo=tipo,
+                    registro_id=registro.pk
+                )
+
+    else:
+
+        formulario = clase_formulario()
+
+    return render(
+        request,
+        "inmuebles/ubicaciones/formulario.html",
+        {
+            "tipo": tipo,
+            "configuracion": configuracion,
+            "formulario": formulario,
+            "modo": "crear",
+        }
+    )
+
+
+# ============================================================
+# DETALLE DE OFICINA O ZONA
+# ============================================================
+
+@login_required
+@permission_required(
+    "inmuebles.view_inmueble",
+    raise_exception=True
+)
+@require_GET
+def detalle_ubicacion(
+    request,
+    tipo,
+    registro_id
+):
+
+    configuracion = obtener_configuracion_ubicacion(
+        request,
+        tipo
+    )
+
+    modelo = configuracion["modelo"]
+
+    registro = get_object_or_404(
+        modelo.objects.activos(),
+        pk=registro_id
+    )
+
+    asociados = inmuebles_asociados(
+        modelo,
+        registro.pk
+    )
+
+    inmuebles = (
+        asociados.activos()
+        .order_by("referencia")
+    )
+
+    return render(
+        request,
+        "inmuebles/ubicaciones/detalle.html",
+        {
+            "tipo": tipo,
+            "configuracion": configuracion,
+            "registro": registro,
+            "inmuebles": inmuebles,
+
+            "total_activos": (
+                inmuebles.count()
+            ),
+
+            "total_desactivados": (
+                asociados.desactivados().count()
+            ),
+        }
+    )
+
+
+# ============================================================
+# EDITAR OFICINA O ZONA
+# ============================================================
+
+@login_required
+@permission_required(
+    "inmuebles.change_inmueble",
+    raise_exception=True
+)
+@require_http_methods(["GET", "POST"])
+def editar_ubicacion(
+    request,
+    tipo,
+    registro_id
+):
+
+    configuracion = obtener_configuracion_ubicacion(
+        request,
+        tipo
+    )
+
+    modelo = configuracion["modelo"]
+
+    clase_formulario = configuracion["formulario"]
+
+    registro = get_object_or_404(
+        modelo.objects.activos(),
+        pk=registro_id
+    )
+
+    if request.method == "POST":
+
+        formulario = clase_formulario(
+            request.POST,
+            instance=registro
+        )
+
+        if formulario.is_valid():
+
+            try:
+
+                actualizado = actualizar_ubicacion(
+                    modelo,
+                    registro.pk,
+                    formulario
+                )
+
+            except ValidationError as error:
+
+                formulario.add_error(
+                    None,
+                    " ".join(error.messages)
+                )
+
+            except DatabaseError:
+
+                formulario.add_error(
+                    None,
+                    "No fue posible actualizar el registro."
+                )
+
+            else:
+
+                messages.success(
+                    request,
+                    f"{actualizado.nombre} se "
+                    "actualizó correctamente."
+                )
+
+                return redirect(
+                    "inmuebles:detalle_ubicacion",
+                    tipo=tipo,
+                    registro_id=actualizado.pk
+                )
+
+    else:
+
+        formulario = clase_formulario(
+            instance=registro
+        )
+
+    return render(
+        request,
+        "inmuebles/ubicaciones/formulario.html",
+        {
+            "tipo": tipo,
+            "configuracion": configuracion,
+            "formulario": formulario,
+            "registro": registro,
+            "modo": "editar",
+        }
+    )
+
+
+# ============================================================
+# DESACTIVAR OFICINA O ZONA
+# ============================================================
+
+@login_required
+@permission_required(
+    "inmuebles.delete_inmueble",
+    raise_exception=True
+)
+@require_POST
+def desactivar_ubicacion_view(
+    request,
+    tipo,
+    registro_id
+):
+
+    configuracion = obtener_configuracion_ubicacion(
+        request,
+        tipo
+    )
+
+    modelo = configuracion["modelo"]
+
+    try:
+
+        registro = desactivar_ubicacion(
+            modelo,
+            registro_id
+        )
+
+    except ValidationError as error:
+
+        messages.error(
+            request,
+            " ".join(error.messages)
+        )
+
+    except DatabaseError:
+
+        messages.error(
+            request,
+            "No fue posible desactivar el registro."
+        )
+
+    else:
+
+        messages.success(
+            request,
+            f"{registro.nombre} fue desactivada "
+            "correctamente. Su información "
+            "permanece almacenada."
+        )
+
+    return redirect(
+        "inmuebles:ubicaciones",
+        tipo=tipo
+    )

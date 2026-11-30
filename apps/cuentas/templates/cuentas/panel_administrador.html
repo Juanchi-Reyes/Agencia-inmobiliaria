@@ -71,6 +71,52 @@ Panel Administrador
     </div>
 
     {% if perms.inmuebles.view_inmueble %}
+    <div class="tarjeta">
+        <h3>Oficinas activas</h3>
+
+        <p class="numero">
+            {{ total_oficinas }}
+        </p>
+
+        <p>
+            Oficinas de gestión y custodia de llaves.
+        </p>
+
+        <a href="{% url 'inmuebles:ubicaciones' 'oficinas' %}"
+           class="dashboard-propietarios-boton">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">business</span>
+
+            Gestionar oficinas
+
+        </a>
+    </div>
+
+    <div class="tarjeta">
+        <h3>Zonas activas</h3>
+
+        <p class="numero">
+            {{ total_zonas }}
+        </p>
+
+        <p>
+            Zonas geográficas de la inmobiliaria.
+        </p>
+
+        <a href="{% url 'inmuebles:ubicaciones' 'zonas' %}"
+           class="dashboard-propietarios-boton">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">location_on</span>
+
+            Gestionar zonas
+
+        </a>
+    </div>
+    {% endif %}
+
+    {% if perms.inmuebles.view_inmueble %}
     <a href="{% url 'inmuebles:visitas' %}"
        class="boton boton-secundario">
 

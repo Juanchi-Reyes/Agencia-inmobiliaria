@@ -1,0 +1,413 @@
+{% extends "cuentas/base.html" %}
+{% load static %}
+
+{% block titulo %}
+Gestión de {{ configuracion.plural }}
+{% endblock %}
+
+{% block contenido %}
+
+<section class="visitas-page">
+
+    <div class="form-page-header">
+
+        <div>
+
+            <span class="eyebrow">
+                ADMINISTRACIÓN
+            </span>
+
+            <h1>
+                Gestión de {{ configuracion.plural }}
+            </h1>
+
+            <p>
+                Consulta y administra las
+                {{ configuracion.plural }} de la inmobiliaria.
+            </p>
+
+        </div>
+
+        {% if perms.inmuebles.add_inmueble %}
+
+        <a href="{% url 'inmuebles:crear_ubicacion' tipo %}"
+           class="boton boton-primario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">add</span>
+
+            Registrar {{ configuracion.singular }}
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+    <!-- NAVEGACIÓN ENTRE MÓDULOS -->
+
+    <div class="ubicaciones-navegacion">
+
+        <a href="{% url 'inmuebles:ubicaciones' 'oficinas' %}"
+           class="boton {% if tipo == 'oficinas' %}boton-primario{% else %}boton-secundario{% endif %}">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">business</span>
+
+            Oficinas
+
+        </a>
+
+        <a href="{% url 'inmuebles:ubicaciones' 'zonas' %}"
+           class="boton {% if tipo == 'zonas' %}boton-primario{% else %}boton-secundario{% endif %}">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">location_on</span>
+
+            Zonas
+
+        </a>
+
+    </div>
+
+    <!-- BUSCADOR -->
+
+    <form method="GET" class="visitas-filtros">
+
+        <div class="form-group">
+
+            <label for="buscar-ubicacion">
+                Buscar por nombre
+            </label>
+
+            <input type="search"
+                   id="buscar-ubicacion"
+                   name="q"
+                   value="{{ busqueda }}"
+                   placeholder="Nombre de la {{ configuracion.singular }}">
+
+        </div>
+
+        <button type="submit"
+                class="boton boton-primario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">search</span>
+
+            Buscar
+
+        </button>
+
+        <a href="{% url 'inmuebles:ubicaciones' tipo %}"
+           class="boton boton-secundario">
+
+            Limpiar
+
+        </a>
+
+    </form>
+
+    <!-- LISTADO -->
+
+    <div class="visitas-tabla-contenedor">
+
+        <table class="visitas-tabla">
+
+            <thead>
+
+                <tr>
+
+                    <th>ID</th>
+                    <th>Nombre</th>
+
+                    {% if tipo == "oficinas" %}
+
+                        <th>Dirección</th>
+                        <th>Teléfono</th>
+
+                    {% else %}
+
+                        <th>Descripción</th>
+
+                    {% endif %}
+
+                    <th>Asociaciones activas</th>
+                    <th>Acciones</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for registro in registros %}
+
+                <tr>
+
+                    <td>{{ registro.pk }}</td>
+
+                    <td>
+                        <strong>{{ registro.nombre }}</strong>
+                    </td>
+
+                    {% if tipo == "oficinas" %}
+
+                    <td>{{ registro.direccion }}</td>
+
+                    <td>
+                        {{ registro.telefono|default:"Sin registrar" }}
+                    </td>
+
+                    {% else %}
+
+                    <td>
+                        {{ registro.descripcion|default:"Sin descripción"|truncatechars:100 }}
+                    </td>
+
+                    {% endif %}
+
+                    <td>
+
+                        {% if registro.en_uso %}
+
+                            <span class="estado-visita estado-visita-proxima">
+                                En uso
+                            </span>
+
+                        {% else %}
+
+                            <span class="estado-visita estado-visita-pasada">
+                                Sin inmuebles activos
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <div class="acciones-tabla">
+
+                            <a href="{% url 'inmuebles:detalle_ubicacion' tipo registro.pk %}"
+                               class="accion-detalle"
+                               title="Consultar detalle"
+                               aria-label="Consultar {{ registro.nombre }}">
+
+                                <span class="material-symbols-outlined"
+                                      aria-hidden="true">visibility</span>
+
+                            </a>
+
+                            {% if perms.inmuebles.change_inmueble %}
+
+                            <a href="{% url 'inmuebles:editar_ubicacion' tipo registro.pk %}"
+                               class="accion-ofertas"
+                               title="Editar"
+                               aria-label="Editar {{ registro.nombre }}">
+
+                                <span class="material-symbols-outlined"
+                                      aria-hidden="true">edit</span>
+
+                            </a>
+
+                            {% endif %}
+
+                            {% if puede_desactivar %}
+
+                                {% if registro.en_uso %}
+
+                                    <span class="accion-bloqueada"
+                                          tabindex="0"
+                                          title="{% if tipo == 'oficinas' %}No se puede desactivar porque gestiona inmuebles activos o custodia sus llaves.{% else %}No se puede desactivar porque tiene inmuebles activos asociados.{% endif %}"
+                                          aria-label="{% if tipo == 'oficinas' %}No se puede desactivar porque gestiona inmuebles activos o custodia sus llaves.{% else %}No se puede desactivar porque tiene inmuebles activos asociados.{% endif %}">
+
+                                        <button type="button"
+                                                class="accion-eliminar accion-eliminar-deshabilitada"
+                                                disabled>
+
+                                            <span class="material-symbols-outlined"
+                                                  aria-hidden="true">block</span>
+
+                                        </button>
+
+                                    </span>
+
+                                {% else %}
+
+                                <form method="POST"
+                                      action="{% url 'inmuebles:desactivar_ubicacion' tipo registro.pk %}"
+                                      class="form-quitar-atributo"
+                                      data-nombre="{{ registro.nombre }}"
+                                      data-tipo="{{ configuracion.singular }}"
+                                      data-accion="desactivar">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="accion-eliminar"
+                                            title="Desactivar"
+                                            aria-label="Desactivar {{ registro.nombre }}">
+
+                                        <span class="material-symbols-outlined"
+                                              aria-hidden="true">block</span>
+
+                                    </button>
+
+                                </form>
+
+                                {% endif %}
+
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="{% if tipo == 'oficinas' %}6{% else %}5{% endif %}"
+                        class="visitas-sin-datos">
+
+                        No se encontraron
+                        {{ configuracion.plural }} activas.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- PAGINACIÓN -->
+
+    {% if registros.has_other_pages %}
+
+    <nav class="visitas-paginacion"
+         aria-label="Paginación">
+
+        {% if registros.has_previous %}
+
+        <a class="boton boton-secundario"
+           href="?q={{ busqueda|urlencode }}&page={{ registros.previous_page_number }}">
+
+            Anterior
+
+        </a>
+
+        {% endif %}
+
+        <span>
+
+            Página {{ registros.number }}
+            de {{ registros.paginator.num_pages }}
+
+        </span>
+
+        {% if registros.has_next %}
+
+        <a class="boton boton-secundario"
+           href="?q={{ busqueda|urlencode }}&page={{ registros.next_page_number }}">
+
+            Siguiente
+
+        </a>
+
+        {% endif %}
+
+    </nav>
+
+    {% endif %}
+
+</section>
+
+<!-- MODAL DE CONFIRMACIÓN -->
+
+{% if puede_desactivar %}
+
+<div class="modal-eliminar-overlay"
+     id="modal-quitar-atributo"
+     hidden>
+
+    <div class="modal-eliminar-contenido"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="titulo-quitar-atributo">
+
+        <div class="modal-eliminar-icono">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">block</span>
+
+        </div>
+
+        <h2 id="titulo-quitar-atributo">
+            ¿Desactivar registro?
+        </h2>
+
+        <p>
+
+            Vas a desactivar:
+
+            <strong id="nombre-atributo-eliminar"></strong>.
+
+        </p>
+
+        <p class="modal-eliminar-advertencia">
+
+            El registro dejará de aparecer en los listados
+            y formularios de selección.
+
+            Su información y relaciones históricas
+            permanecerán almacenadas.
+
+            Podrá recuperarse posteriormente.
+
+        </p>
+
+        <div class="modal-eliminar-acciones">
+
+            <button type="button"
+                    id="cancelar-quitar-atributo"
+                    class="boton boton-secundario">
+
+                Cancelar
+
+            </button>
+
+            <button type="button"
+                    id="confirmar-quitar-atributo"
+                    class="boton boton-peligro">
+
+                Sí, desactivar
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+
+    {% if puede_desactivar %}
+
+        <script src="{% static 'cuentas/js/atributos.js' %}"
+                defer></script>
+
+    {% endif %}
+
+{% endblock %}

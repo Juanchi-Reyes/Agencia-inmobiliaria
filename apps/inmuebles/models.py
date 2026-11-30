@@ -23,25 +23,56 @@ ESTADOS_PISO = [('NUEVO', 'Nuevo'), ('OCASION', 'Ocasión')]
 
 
 
-class Oficina(models.Model):
-    id_oficina = models.AutoField(primary_key=True)
-    nombre = models.CharField(max_length=100)
-    direccion = models.CharField(max_length=200)
-    telefono = models.CharField(max_length=20, blank=True, null=True)
+class Oficina(EliminacionLogicaModel):
+
+    id_oficina = models.AutoField(
+        primary_key=True
+    )
+
+    nombre = models.CharField(
+        max_length=100
+    )
+
+    direccion = models.CharField(
+        max_length=200
+    )
+
+    telefono = models.CharField(
+        max_length=20,
+        blank=True,
+        null=True
+    )
 
     class Meta:
         managed = False
-        db_table = 'oficina'
+        db_table = "oficina"
+
+    def __str__(self):
+        return self.nombre
 
 
-class Zona(models.Model):
-    id_zona = models.AutoField(primary_key=True)
-    nombre = models.CharField(max_length=100)
-    descripcion = models.CharField(max_length=255, blank=True, null=True)
+class Zona(EliminacionLogicaModel):
+
+    id_zona = models.AutoField(
+        primary_key=True
+    )
+
+    nombre = models.CharField(
+        max_length=100
+    )
+
+    descripcion = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
 
     class Meta:
         managed = False
-        db_table = 'zona'
+        db_table = "zona"
+
+    def __str__(self):
+        return self.nombre
 
 
 class Propietario(EliminacionLogicaModel):

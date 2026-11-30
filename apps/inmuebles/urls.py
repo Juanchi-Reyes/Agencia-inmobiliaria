@@ -254,4 +254,37 @@ urlpatterns = [
         name="desactivar_cliente"
     ),
 
+    # ============================================================
+    # GESTIÓN DE OFICINAS Y ZONAS
+    # ============================================================
+    path(
+        "gestion/ubicaciones/<str:tipo>/",
+        views.listar_ubicaciones,
+        name="ubicaciones"
+    ),
+
+    path(
+        "gestion/ubicaciones/<str:tipo>/crear/",
+        views.registrar_ubicacion,
+        name="crear_ubicacion"
+    ),
+
+    path(
+        "gestion/ubicaciones/<str:tipo>/<int:registro_id>/",
+        views.detalle_ubicacion,
+        name="detalle_ubicacion"
+    ),
+
+    path(
+        "gestion/ubicaciones/<str:tipo>/<int:registro_id>/editar/",
+        views.editar_ubicacion,
+        name="editar_ubicacion"
+    ),
+
+    path(
+        "gestion/ubicaciones/<str:tipo>/<int:registro_id>/desactivar/",
+        views.desactivar_ubicacion_view,
+        name="desactivar_ubicacion"
+    ),
+
 ]

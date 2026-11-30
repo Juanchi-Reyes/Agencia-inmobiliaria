@@ -3064,3 +3064,86 @@ input[name="codigo"]:focus-visible {
     color: #dc2626;
 }
 
+/* ============================================================
+   GESTIÓN DE OFICINAS Y ZONAS
+   ============================================================ */
+
+.ubicaciones-navegacion {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin: 20px 0;
+}
+
+.ubicaciones-navegacion .boton {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 8px;
+}
+
+@media (max-width: 600px) {
+
+    .ubicaciones-navegacion .boton {
+
+        flex: 1;
+    }
+}
+
+/* ============================================================
+   BOTONES DE DESACTIVACIÓN BLOQUEADOS - OFICINAS Y ZONAS
+   ============================================================ */
+
+.accion-bloqueada {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    cursor: not-allowed;
+}
+
+.visitas-tabla .accion-eliminar-deshabilitada,
+.visitas-tabla .accion-eliminar-deshabilitada:hover {
+
+    background: #e2e8f0;
+
+    color: #64748b;
+
+    opacity: 0.75;
+
+    cursor: not-allowed;
+
+    transform: none;
+
+    box-shadow: none;
+
+    pointer-events: none;
+}
+
+.visitas-tabla .accion-eliminar-deshabilitada
+.material-symbols-outlined {
+
+    color: #64748b;
+}
+
+.accion-bloqueada:focus-visible {
+
+    outline: 2px solid #64748b;
+
+    outline-offset: 3px;
+
+    border-radius: 9px;
+}

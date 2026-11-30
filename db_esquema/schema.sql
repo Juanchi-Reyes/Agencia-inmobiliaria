@@ -20,9 +20,15 @@ USE inmobiliaria;
 
 CREATE TABLE oficina (
     id_oficina INT AUTO_INCREMENT PRIMARY KEY,
+
     nombre VARCHAR(100) NOT NULL,
+
     direccion VARCHAR(200) NOT NULL,
-    telefono VARCHAR(20)
+
+    telefono VARCHAR(20),
+
+    activo BOOLEAN NOT NULL DEFAULT TRUE
+
 ) ENGINE=InnoDB;
 
 
@@ -33,8 +39,13 @@ CREATE TABLE oficina (
 
 CREATE TABLE zona (
     id_zona INT AUTO_INCREMENT PRIMARY KEY,
+
     nombre VARCHAR(100) NOT NULL,
-    descripcion VARCHAR(255)
+
+    descripcion VARCHAR(255),
+
+    activo BOOLEAN NOT NULL DEFAULT TRUE
+
 ) ENGINE=InnoDB;
 
 

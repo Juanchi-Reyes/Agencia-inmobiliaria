@@ -80,13 +80,16 @@ class CrearInmuebleForm(forms.ModelForm):
                 .order_by("nombre")
             ),
             "id_oficina_gestion": (
-                Oficina.objects.order_by("nombre")
+                Oficina.objects.activos()
+                .order_by("nombre", "id_oficina")
             ),
             "id_oficina_llaves": (
-                Oficina.objects.order_by("nombre")
+                Oficina.objects.activos()
+                .order_by("nombre", "id_oficina")
             ),
             "id_zona": (
-                Zona.objects.order_by("nombre")
+                Zona.objects.activos()
+                .order_by("nombre", "id_zona")
             ),
         }
 
@@ -278,13 +281,16 @@ class EditarInmuebleForm(forms.ModelForm):
                 .order_by("nombre")
             ),
             "id_oficina_gestion": (
-                Oficina.objects.order_by("nombre")
+                Oficina.objects.activos()
+                .order_by("nombre", "id_oficina")
             ),
             "id_oficina_llaves": (
-                Oficina.objects.order_by("nombre")
+                Oficina.objects.activos()
+                .order_by("nombre", "id_oficina")
             ),
             "id_zona": (
-                Zona.objects.order_by("nombre")
+                Zona.objects.activos()
+                .order_by("nombre", "id_zona")
             ),
         }
 
@@ -907,3 +913,107 @@ class VincularUsuarioClienteForm(forms.Form):
         if cliente and cliente.usuario_id:
             self.initial["usuario"] = cliente.usuario_id
 
+# ============================================================
+# GESTIÓN DE OFICINAS Y ZONAS
+# ============================================================
+
+class OficinaForm(forms.ModelForm):
+
+    class Meta:
+
+        model = Oficina
+
+        fields = [
+            "nombre",
+            "direccion",
+            "telefono",
+        ]
+
+        labels = {
+            "nombre": "Nombre de la oficina",
+            "direccion": "Dirección",
+            "telefono": "Teléfono",
+        }
+
+        widgets = {
+            "nombre": forms.TextInput(attrs={
+                "placeholder": "Ej. Oficina principal",
+            }),
+
+            "direccion": forms.TextInput(attrs={
+                "placeholder": "Dirección de la oficina",
+            }),
+
+            "telefono": forms.TextInput(attrs={
+                "placeholder": "Número de contacto",
+                "type": "tel",
+            }),
+        }
+
+    def clean_nombre(self):
+
+        nombre = self.cleaned_data["nombre"].strip()
+
+        if len(nombre) < 2:
+
+            raise forms.ValidationError(
+                "El nombre debe tener al menos 2 caracteres."
+            )
+
+        return nombre
+
+    def clean_direccion(self):
+
+        direccion = self.cleaned_data[
+            "direccion"
+        ].strip()
+
+        if len(direccion) < 3:
+
+            raise forms.ValidationError(
+                "Ingresa una dirección válida."
+            )
+
+        return direccion
+    
+
+class ZonaForm(forms.ModelForm):
+
+    class Meta:
+
+        model = Zona
+
+        fields = [
+            "nombre",
+            "descripcion",
+        ]
+
+        labels = {
+            "nombre": "Nombre de la zona",
+            "descripcion": "Descripción",
+        }
+
+        widgets = {
+            "nombre": forms.TextInput(attrs={
+                "placeholder": "Ej. Zona norte",
+            }),
+
+            "descripcion": forms.Textarea(attrs={
+                "rows": 4,
+                "placeholder": (
+                    "Descripción de la zona geográfica"
+                ),
+            }),
+        }
+
+    def clean_nombre(self):
+
+        nombre = self.cleaned_data["nombre"].strip()
+
+        if len(nombre) < 2:
+
+            raise forms.ValidationError(
+                "El nombre debe tener al menos 2 caracteres."
+            )
+
+        return nombre

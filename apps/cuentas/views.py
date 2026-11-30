@@ -22,7 +22,7 @@ from django.shortcuts import render, redirect
 from django.urls import reverse_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
-from apps.inmuebles.models import Cliente, Inmueble, Propietario
+from apps.inmuebles.models import Cliente, Inmueble, Propietario, Oficina, Zona
 
 from .decorators import rol_requerido
 from .forms import (
@@ -152,6 +152,8 @@ def panel_administrador(request):
         "total_clientes": total_clientes,
         "total_inmuebles": Inmueble.objects.activos().count(),
         "total_propietarios": total_propietarios,
+        "total_oficinas": Oficina.objects.activos().count(),
+        "total_zonas": Zona.objects.activos().count(),
         "es_administrador": True,
     }
     return render(

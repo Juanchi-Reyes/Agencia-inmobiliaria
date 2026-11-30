@@ -1,0 +1,320 @@
+{% extends "cuentas/base.html" %}
+
+{% block titulo %}
+
+    {{ registro.nombre }}
+
+{% endblock %}
+
+{% block contenido %}
+
+<section class="detalle-inmueble-page">
+
+    <div class="detalle-navegacion">
+
+        <a href="{% url 'inmuebles:ubicaciones' tipo %}"
+           class="boton boton-secundario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">arrow_back</span>
+
+            Volver a {{ configuracion.plural }}
+
+        </a>
+
+    </div>
+
+    <header class="detalle-encabezado">
+
+        <div>
+
+            <span class="detalle-referencia">
+
+                {{ configuracion.singular|upper }}
+                #{{ registro.pk }}
+
+            </span>
+
+            <h1>
+                {{ registro.nombre }}
+            </h1>
+
+        </div>
+
+    </header>
+
+    <!-- INFORMACIÓN GENERAL -->
+
+    <section class="detalle-bloque">
+
+        <div class="detalle-bloque-titulo">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">
+
+                {{ configuracion.icono }}
+
+            </span>
+
+            <h2>Información general</h2>
+
+        </div>
+
+        <div class="detalle-datos-grid">
+
+            <div class="detalle-dato">
+
+                <span>Identificador</span>
+
+                <strong>{{ registro.pk }}</strong>
+
+            </div>
+
+            <div class="detalle-dato">
+
+                <span>Nombre</span>
+
+                <strong>{{ registro.nombre }}</strong>
+
+            </div>
+
+            <div class="detalle-dato">
+
+                <span>Estado</span>
+
+                <strong>Activa</strong>
+
+            </div>
+
+            {% if tipo == "oficinas" %}
+
+            <div class="detalle-dato">
+
+                <span>Dirección</span>
+
+                <strong>{{ registro.direccion }}</strong>
+
+            </div>
+
+            <div class="detalle-dato">
+
+                <span>Teléfono</span>
+
+                <strong>
+                    {{ registro.telefono|default:"Sin registrar" }}
+                </strong>
+
+            </div>
+
+            {% else %}
+
+            <div class="detalle-dato">
+
+                <span>Descripción</span>
+
+                <strong>
+                    {{ registro.descripcion|default:"Sin descripción" }}
+                </strong>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <!-- ESTADÍSTICAS -->
+
+    <section class="detalle-bloque">
+
+        <div class="detalle-bloque-titulo">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">analytics</span>
+
+            <h2>Inmuebles asociados</h2>
+
+        </div>
+
+        <div class="detalle-datos-grid">
+
+            <div class="detalle-dato">
+
+                <span>Inmuebles activos</span>
+
+                <strong>{{ total_activos }}</strong>
+
+            </div>
+
+            <div class="detalle-dato">
+
+                <span>Inmuebles desactivados</span>
+
+                <strong>{{ total_desactivados }}</strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- LISTADO DE INMUEBLES ACTIVOS -->
+
+    <section class="detalle-bloque">
+
+        <div class="detalle-bloque-titulo">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">home</span>
+
+            <h2>Inmuebles activos asociados</h2>
+
+        </div>
+
+        <div class="visitas-tabla-contenedor">
+
+            <table class="visitas-tabla">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Referencia</th>
+                        <th>Tipo</th>
+                        <th>Dirección</th>
+
+                        {% if tipo == "oficinas" %}
+
+                            <th>Responsabilidad</th>
+
+                        {% endif %}
+
+                        <th>Acciones</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for inmueble in inmuebles %}
+
+                    <tr>
+
+                        <td>{{ inmueble.referencia }}</td>
+
+                        <td>{{ inmueble.get_tipo_display }}</td>
+
+                        <td>{{ inmueble.direccion }}</td>
+
+                        {% if tipo == "oficinas" %}
+
+                        <td>
+
+                            {% if inmueble.id_oficina_gestion_id == registro.pk %}
+
+                                Gestión
+
+                            {% endif %}
+
+                            {% if inmueble.id_oficina_llaves_id == registro.pk %}
+
+                                {% if inmueble.id_oficina_gestion_id == registro.pk %}
+                                    y
+                                {% endif %}
+
+                                Llaves
+
+                            {% endif %}
+
+                        </td>
+
+                        {% endif %}
+
+                        <td>
+
+                            <a href="{% url 'inmuebles:detalle' inmueble.pk %}"
+                               class="accion-detalle"
+                               title="Ver inmueble"
+                               aria-label="Ver {{ inmueble.referencia }}">
+
+                                <span class="material-symbols-outlined"
+                                      aria-hidden="true">visibility</span>
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="{% if tipo == 'oficinas' %}5{% else %}4{% endif %}"
+                            class="visitas-sin-datos">
+
+                            No existen inmuebles activos asociados.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- ACCIONES ADMINISTRATIVAS -->
+
+    <section class="detalle-bloque">
+
+        <div class="detalle-bloque-titulo">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">settings</span>
+
+            <h2>Acciones administrativas</h2>
+
+        </div>
+
+        <div class="detalle-acciones">
+
+            {% if perms.inmuebles.change_inmueble %}
+
+            <a href="{% url 'inmuebles:editar_ubicacion' tipo registro.pk %}"
+               class="boton boton-primario">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">edit</span>
+
+                Editar {{ configuracion.singular }}
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% if total_activos %}
+
+            <p class="detalle-sin-datos">
+
+                No se puede desactivar este registro
+                mientras tenga inmuebles activos asociados.
+
+            </p>
+
+        {% endif %}
+
+    </section>
+
+</section>
+
+{% endblock %}
