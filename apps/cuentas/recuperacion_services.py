@@ -103,6 +103,7 @@ def generar_codigo(request, usuario):
 
     request.session[CLAVE_RECUPERACION] = {
         "usuario_id": usuario.pk,
+        "correo_original": usuario.email,
         "codigo_hash": make_password(codigo),
         "creado_en": int(time.time()),
         "intentos": 0,
@@ -163,6 +164,12 @@ def obtener_estado(request, bloquear=False):
     ).first()
 
     if usuario is None:
+
+        limpiar_recuperacion(request)
+
+        return None, None
+
+    if estado.get("correo_original") != usuario.email:
 
         limpiar_recuperacion(request)
 

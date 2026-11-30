@@ -11,6 +11,12 @@ from django.db.models import Q
 
 from apps.inmuebles.models import Cliente
 
+from .roles import obtener_rol
+
+from .validaciones import (
+    normalizar_telefono,
+    construir_nombre_completo,
+)
 
 Usuario = get_user_model()
 
@@ -268,6 +274,8 @@ def actualizar_usuario_con_perfil(
         usuario_id
     )
 
+    rol_anterior = obtener_rol(usuario)
+
     if usuario.is_superuser or usuario.is_staff:
 
         raise ValidationError(
@@ -366,6 +374,25 @@ def actualizar_usuario_con_perfil(
             "El grupo correspondiente al rol no existe."
         )
 
+    telefono = normalizar_telefono(
+        formulario.cleaned_data["telefono"],
+        obligatorio=(nuevo_rol == "Cliente")
+    )
+
+    # Crear un perfil cuando una cuenta de otro rol
+    # se convierte expresamente en Cliente.
+
+    crear_perfil = (
+        nuevo_rol == "Cliente"
+        and cliente is None
+        and rol_anterior != "Cliente"
+    )
+
+    tiene_perfil = (
+        cliente is not None
+        or crear_perfil
+    )
+
     usuario.first_name = formulario.cleaned_data[
         "first_name"
     ]
@@ -378,31 +405,165 @@ def actualizar_usuario_con_perfil(
         "email"
     ]
 
+    usuario.telefono = (
+        ""
+        if tiene_perfil
+        else telefono
+    )
+
     usuario.save(update_fields=[
         "first_name",
         "last_name",
         "email",
+        "telefono",
     ])
 
     usuario.groups.set([grupo])
 
     if nuevo_rol == "Cliente":
 
-        if cliente is None:
+        if crear_perfil:
 
             Cliente.objects.create(
                 usuario=usuario,
                 nombre=nombre_completo,
+                telefono=telefono,
                 activo=True
             )
 
-        else:
+        elif cliente is not None:
 
             cliente.nombre = nombre_completo
+            cliente.telefono = telefono
 
-            cliente.save(
-                update_fields=["nombre"]
+            cliente.save(update_fields=[
+                "nombre",
+                "telefono",
+            ])
+
+    return usuario
+
+# ============================================================
+# PERFIL PERSONAL
+# ============================================================
+
+def obtener_perfil_comercial(usuario):
+
+    return Cliente.objects.filter(
+        usuario_id=usuario.pk
+    ).first()
+
+
+def obtener_telefono_usuario(usuario, cliente):
+
+    if cliente is not None:
+
+        return cliente.telefono or ""
+
+    return usuario.telefono or ""
+    
+
+@transaction.atomic
+def actualizar_mi_perfil(usuario_id, datos):
+
+    usuario = obtener_usuario_bloqueado(
+        usuario_id
+    )
+
+    if not usuario.is_active:
+
+        raise PermissionDenied(
+            "La cuenta está desactivada."
+        )
+
+    rol = obtener_rol(usuario)
+
+    if rol not in (
+        "Administrador",
+        "Vendedor",
+        "Cliente",
+    ):
+
+        raise PermissionDenied(
+            "La cuenta no tiene un rol reconocido."
+        )
+
+    cliente = (
+        Cliente.objects.select_for_update()
+        .filter(usuario_id=usuario.pk)
+        .first()
+    )
+
+    if cliente is not None:
+
+        if not cliente.activo:
+
+            raise ValidationError(
+                "Tu perfil comercial está desactivado."
             )
+
+        if rol != "Cliente":
+
+            raise ValidationError(
+                "La vinculación comercial de tu "
+                "cuenta requiere una revisión."
+            )
+
+    nombre_completo = construir_nombre_completo(
+        datos["first_name"],
+        datos["last_name"]
+    )
+
+    telefono = normalizar_telefono(
+        datos["telefono"],
+        obligatorio=(rol == "Cliente")
+    )
+
+    email = datos["email"].strip().lower()
+
+    if Usuario.objects.filter(
+        email__iexact=email
+    ).exclude(
+        pk=usuario.pk
+    ).exists():
+
+        raise ValidationError(
+            "El correo pertenece a otra cuenta."
+        )
+
+    usuario.first_name = datos[
+        "first_name"
+    ].strip()
+
+    usuario.last_name = datos[
+        "last_name"
+    ].strip()
+
+    usuario.email = email
+
+    usuario.telefono = (
+        ""
+        if cliente is not None
+        else telefono
+    )
+
+    usuario.save(update_fields=[
+        "first_name",
+        "last_name",
+        "email",
+        "telefono",
+    ])
+
+    if cliente is not None:
+
+        cliente.nombre = nombre_completo
+
+        cliente.telefono = telefono
+
+        cliente.save(update_fields=[
+            "nombre",
+            "telefono",
+        ])
 
     return usuario
 

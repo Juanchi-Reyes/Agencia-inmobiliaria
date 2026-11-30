@@ -22,6 +22,7 @@ from .models import (
     Visita,
     MODALIDADES
 )
+from apps.cuentas.validaciones import normalizar_telefono
 
 
 class CrearInmuebleForm(forms.ModelForm):
@@ -822,8 +823,13 @@ class VisitaForm(forms.ModelForm):
 class ClienteForm(forms.ModelForm):
 
     class Meta:
+
         model = Cliente
-        fields = ["nombre", "telefono"]
+
+        fields = [
+            "nombre",
+            "telefono"
+        ]
 
         labels = {
             "nombre": "Nombre completo",
@@ -831,47 +837,70 @@ class ClienteForm(forms.ModelForm):
         }
 
         widgets = {
-            "nombre": forms.TextInput(attrs={
-                "placeholder": "Nombre completo del cliente",
-                "autocomplete": "name",
-            }),
-            "telefono": forms.TextInput(attrs={
-                "placeholder": "Número de teléfono",
-                "autocomplete": "tel",
-            }),
+
+            "nombre": forms.TextInput(
+                attrs={
+                    "placeholder": "Nombre completo",
+                    "autocomplete": "name",
+                }
+            ),
+
+            "telefono": forms.TextInput(
+                attrs={
+                    "type": "tel",
+                    "placeholder": "Número de teléfono",
+                    "autocomplete": "tel",
+                }
+            ),
+
         }
+
+    def __init__(self, *args, **kwargs):
+
+        super().__init__(*args, **kwargs)
+
+        if (
+            self.instance.pk
+            and self.instance.usuario_id
+        ):
+
+            self.fields["nombre"].disabled = True
+
+            self.initial["nombre"] = (
+                self.instance.usuario.get_full_name()
+            )
+
+            self.fields["nombre"].help_text = (
+                "El nombre pertenece a una cuenta "
+                "vinculada. Puede modificarse desde "
+                "Mi cuenta o Gestión de usuarios."
+            )
 
     def clean_nombre(self):
 
-        nombre = self.cleaned_data["nombre"].strip()
+        nombre = (
+            self.cleaned_data["nombre"]
+            .strip()
+        )
 
         if len(nombre) < 2:
 
             raise forms.ValidationError(
-                "El nombre debe tener al menos 2 caracteres."
-            )
-
-        existente = (
-            Estancia.objects
-            .filter(nombre=nombre)
-            .exclude(pk=self.instance.pk)
-            .first()
-        )
-
-        if existente is not None:
-
-            if existente.activo:
-
-                raise forms.ValidationError(
-                    "Esta estancia ya existe."
-                )
-
-            raise forms.ValidationError(
-                "Esta estancia existe, pero está "
-                "desactivada. Debes reactivarla."
+                "El nombre debe tener al menos "
+                "2 caracteres."
             )
 
         return nombre
+
+    def clean_telefono(self):
+
+        return normalizar_telefono(
+            self.cleaned_data["telefono"],
+
+            obligatorio=bool(
+                self.instance.usuario_id
+            )
+        )
 
 
 class VincularUsuarioClienteForm(forms.Form):

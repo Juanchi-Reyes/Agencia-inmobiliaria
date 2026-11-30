@@ -167,7 +167,7 @@ Gestión de usuarios
                             {% if perms.cuentas.change_usuario and not usuario.is_superuser and not usuario.is_staff %}
 
                             <a href="{% url 'cuentas:editar_usuario' usuario.pk %}"
-                               class="accion-ofertas"
+                               class="accion-editar"
                                title="Editar usuario"
                                aria-label="Editar {{ usuario.username }}">
 

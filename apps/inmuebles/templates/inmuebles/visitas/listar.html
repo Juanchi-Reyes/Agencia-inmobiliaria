@@ -188,7 +188,7 @@
                                       title="Las visitas realizadas o canceladas no pueden editarse.">
 
                                     <button type="button"
-                                            class="accion-ofertas accion-eliminar-deshabilitada"
+                                            class="accion-editar accion-eliminar-deshabilitada"
                                             disabled>
 
                                         <span class="material-symbols-outlined"
@@ -205,7 +205,7 @@
                                       title="Primero debes recuperar el cliente o el inmueble asociado.">
 
                                     <button type="button"
-                                            class="accion-ofertas accion-eliminar-deshabilitada"
+                                            class="accion-editar accion-eliminar-deshabilitada"
                                             disabled>
 
                                         <span class="material-symbols-outlined"
@@ -218,7 +218,7 @@
                                 {% else %}
 
                                 <a href="{% url 'inmuebles:editar_visita' visita.pk %}"
-                                   class="accion-ofertas"
+                                   class="accion-editar"
                                    title="Editar visita"
                                    aria-label="Editar visita">
 

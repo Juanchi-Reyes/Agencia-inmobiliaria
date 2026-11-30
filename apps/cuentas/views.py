@@ -3,7 +3,7 @@ from functools import wraps
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import SetPasswordForm
 from django.contrib.auth.models import Group
@@ -35,6 +35,8 @@ from .forms import (
     RegistroUsuarioForm,
     SolicitarRecuperacionForm,
     VerificarCodigoRecuperacionForm,
+    MiPerfilForm,
+    CambiarMiPasswordForm,
 )
 from .roles import obtener_rol
 
@@ -49,6 +51,10 @@ from .servicios import (
     desactivar_cuenta_usuario,
     reactivar_cuenta_usuario,
     actualizar_usuario_con_perfil,
+    obtener_perfil_comercial,
+    obtener_telefono_usuario,
+    obtener_usuario_bloqueado,
+    actualizar_mi_perfil,
 )
 from .recuperacion_services import (
     CLAVE_CODIGO_VISIBLE,
@@ -73,41 +79,69 @@ from .desactivados_services import (
 
 Usuario = get_user_model()
 
+@require_http_methods(["GET", "POST"])
 def registro(request):
 
     if request.user.is_authenticated:
+
         return redirect("cuentas:panel")
 
-    if request.method == "POST":
-        formulario = RegistroUsuarioForm(request.POST)
+    formulario = RegistroUsuarioForm(
+        request.POST
+        if request.method == "POST"
+        else None
+    )
 
-        if formulario.is_valid():
+    if request.method == "POST" and formulario.is_valid():
+
+        try:
 
             with transaction.atomic():
 
-                # 1. Crear la cuenta de usuario
-                usuario = formulario.save()
+                usuario = formulario.save(
+                    commit=False
+                )
 
-                # 2. Asignar el grupo Cliente
-                grupo_cliente = Group.objects.get(
+                # El teléfono del cliente se almacena
+                # en el perfil comercial.
+
+                usuario.telefono = ""
+
+                usuario.save()
+
+                grupo = Group.objects.get(
                     name="Cliente"
                 )
 
-                usuario.groups.add(grupo_cliente)
+                usuario.groups.set([grupo])
 
-                # 3. Construir el nombre completo
-                nombre_completo = (
-                    f"{usuario.first_name} {usuario.last_name}"
-                ).strip()
-
-                # 4. Crear el perfil comercial
                 Cliente.objects.create(
                     usuario=usuario,
-                    nombre=nombre_completo,
-                    telefono=formulario.cleaned_data["telefono"]
+                    nombre=usuario.get_full_name(),
+                    telefono=formulario.cleaned_data[
+                        "telefono"
+                    ],
+                    activo=True
                 )
 
-            # 5. Iniciar sesión
+        except Group.DoesNotExist:
+
+            formulario.add_error(
+                None,
+                "El rol Cliente no está configurado."
+            )
+
+        except DatabaseError:
+
+            formulario.add_error(
+                None,
+                "No fue posible registrar la cuenta. "
+                "Comprueba que el usuario y el "
+                "correo no estén registrados."
+            )
+
+        else:
+
             login(request, usuario)
 
             messages.success(
@@ -116,9 +150,6 @@ def registro(request):
             )
 
             return redirect("cuentas:panel")
-
-    else:
-        formulario = RegistroUsuarioForm()
 
     return render(
         request,
@@ -186,17 +217,43 @@ def panel_administrador(request):
 
 
 @rol_requerido("Vendedor")
+@require_GET
+@never_cache
 def panel_vendedor(request):
 
-    total_clientes = Cliente.objects.activos().count()
     contexto = {
-        "total_inmuebles": Inmueble.objects.activos().count(),
+
+        "total_inmuebles": (
+            Inmueble.objects.activos().count()
+        ),
+
         "total_propietarios": (
             Propietario.objects.activos().count()
         ),
-        "total_clientes": total_clientes,
+
+        "total_clientes": (
+            Cliente.objects.activos().count()
+        ),
+
+        "total_visitas": (
+            Visita.objects.activos().count()
+        ),
+
+        "visitas_pendientes": (
+            Visita.objects.activos()
+            .filter(
+                estado="PENDIENTE",
+                fecha_hora__gt=timezone.now(),
+                id_cliente__activo=True,
+                id_inmueble__activo=True,
+            )
+            .count()
+        ),
+
         "es_vendedor": True,
+
     }
+
     return render(
         request,
         "cuentas/panel_vendedor.html",
@@ -354,12 +411,15 @@ def listar_usuarios(request):
 @require_http_methods(["GET", "POST"])
 def crear_usuario(request):
 
-    if request.method == "POST":
-        formulario = CrearUsuarioAdminForm(
-            request.POST
-        )
+    formulario = CrearUsuarioAdminForm(
+        request.POST
+        if request.method == "POST"
+        else None
+    )
 
-        if formulario.is_valid():
+    if request.method == "POST" and formulario.is_valid():
+
+        try:
 
             with transaction.atomic():
 
@@ -367,12 +427,23 @@ def crear_usuario(request):
                     commit=False
                 )
 
+                rol = formulario.cleaned_data["rol"]
+
+                telefono = formulario.cleaned_data[
+                    "telefono"
+                ]
+
                 usuario.is_staff = False
                 usuario.is_superuser = False
                 usuario.is_active = True
-                usuario.save()
 
-                rol = formulario.cleaned_data["rol"]
+                usuario.telefono = (
+                    ""
+                    if rol == "Cliente"
+                    else telefono
+                )
+
+                usuario.save()
 
                 grupo = Group.objects.get(
                     name=rol
@@ -382,15 +453,29 @@ def crear_usuario(request):
 
                 if rol == "Cliente":
 
-                    nombre_completo = (
-                        f"{usuario.first_name} "
-                        f"{usuario.last_name}"
-                    ).strip()
-
                     Cliente.objects.create(
                         usuario=usuario,
-                        nombre=nombre_completo,
+                        nombre=usuario.get_full_name(),
+                        telefono=telefono,
+                        activo=True
                     )
+
+        except Group.DoesNotExist:
+
+            formulario.add_error(
+                None,
+                "El rol seleccionado no está configurado."
+            )
+
+        except DatabaseError:
+
+            formulario.add_error(
+                None,
+                "No fue posible crear el usuario. "
+                "Verifica los datos registrados."
+            )
+
+        else:
 
             messages.success(
                 request,
@@ -400,9 +485,6 @@ def crear_usuario(request):
             return redirect(
                 "cuentas:listar_usuarios"
             )
-
-    else:
-        formulario = CrearUsuarioAdminForm()
 
     return render(
         request,
@@ -1092,6 +1174,201 @@ def reactivar_elemento_view(
     return redirect(
         "cuentas:listar_desactivados",
         tipo=tipo
+    )
+    
+
+# ============================================================
+# MI CUENTA
+# ============================================================
+
+@rol_requerido(
+    "Administrador",
+    "Vendedor",
+    "Cliente"
+)
+@require_GET
+@never_cache
+def mi_cuenta(request):
+
+    usuario = request.user
+
+    cliente = obtener_perfil_comercial(
+        usuario
+    )
+
+    return render(
+        request,
+        "cuentas/perfil/detalle.html",
+        {
+            "usuario": usuario,
+
+            "rol": obtener_rol(usuario),
+
+            "cliente": cliente,
+
+            "telefono": obtener_telefono_usuario(
+                usuario,
+                cliente
+            ),
+        }
+    )
+    
+
+@rol_requerido(
+    "Administrador",
+    "Vendedor",
+    "Cliente"
+)
+@require_http_methods(["GET", "POST"])
+@never_cache
+def editar_mi_perfil(request):
+
+    usuario = request.user
+
+    cliente = obtener_perfil_comercial(
+        usuario
+    )
+
+    formulario = MiPerfilForm(
+
+        request.POST
+        if request.method == "POST"
+        else None,
+
+        usuario=usuario,
+
+        rol=obtener_rol(usuario),
+
+        telefono=obtener_telefono_usuario(
+            usuario,
+            cliente
+        ),
+    )
+
+    if request.method == "POST" and formulario.is_valid():
+
+        try:
+
+            actualizar_mi_perfil(
+                request.user.pk,
+                formulario.cleaned_data
+            )
+
+        except ValidationError as error:
+
+            formulario.add_error(
+                None,
+                " ".join(error.messages)
+            )
+
+        except DatabaseError:
+
+            formulario.add_error(
+                None,
+                "No fue posible actualizar tus datos. "
+                "Verifica que el correo no esté en uso."
+            )
+
+        else:
+
+            messages.success(
+                request,
+                "Tus datos fueron actualizados "
+                "correctamente."
+            )
+
+            return redirect(
+                "cuentas:mi_cuenta"
+            )
+
+    return render(
+        request,
+        "cuentas/perfil/editar.html",
+        {"formulario": formulario}
+    )
+    
+
+@rol_requerido(
+    "Administrador",
+    "Vendedor",
+    "Cliente"
+)
+@require_http_methods(["GET", "POST"])
+@never_cache
+def cambiar_mi_password(request):
+
+    if request.method == "POST":
+
+        try:
+
+            with transaction.atomic():
+
+                usuario = obtener_usuario_bloqueado(
+                    request.user.pk
+                )
+
+                if not usuario.is_active:
+
+                    raise PermissionDenied
+
+                formulario = CambiarMiPasswordForm(
+                    usuario,
+                    request.POST
+                )
+
+                correcto = formulario.is_valid()
+
+                if correcto:
+
+                    usuario = formulario.save(
+                        commit=False
+                    )
+
+                    usuario.save(
+                        update_fields=["password"]
+                    )
+
+        except DatabaseError:
+
+            messages.error(
+                request,
+                "No fue posible cambiar la contraseña. "
+                "Intenta nuevamente."
+            )
+
+            return redirect(
+                "cuentas:cambiar_mi_password"
+            )
+
+        if correcto:
+
+            update_session_auth_hash(
+                request,
+                usuario
+            )
+
+            limpiar_recuperacion(request)
+
+            messages.success(
+                request,
+                "Tu contraseña fue cambiada "
+                "correctamente."
+            )
+
+            return redirect(
+                "cuentas:mi_cuenta"
+            )
+
+    else:
+
+        formulario = CambiarMiPasswordForm(
+            request.user
+        )
+
+    return render(
+        request,
+        "cuentas/perfil/password.html",
+        {"formulario": formulario}
     )
     
 

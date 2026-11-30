@@ -59,17 +59,63 @@
                     Mi panel
                 </a>
 
-                <form method="POST"
-                      action="{% url 'cuentas:logout' %}"
-                      class="nav-logout">
-                    {% csrf_token %}
+                <details class="nav-cuenta">
 
-                    <button type="submit" class="nav-logout-button">
-                        <span class="material-symbols-outlined"
-                              aria-hidden="true">logout</span>
-                        Cerrar sesión
-                    </button>
-                </form>
+                    <summary aria-label="Abrir menú de mi cuenta"
+                             title="Mi cuenta">
+
+                        <span class="material-symbols-outlined
+                                     nav-cuenta-avatar"
+                              aria-hidden="true">account_circle</span>
+
+                        <span class="material-symbols-outlined
+                                     nav-cuenta-flecha"
+                              aria-hidden="true">expand_more</span>
+
+                    </summary>
+
+                    <div class="nav-cuenta-menu">
+
+                        <div class="nav-cuenta-identidad">
+
+                            <strong>
+                                {{ request.user.get_full_name|default:request.user.username }}
+                            </strong>
+
+                            <small>@{{ request.user.username }}</small>
+
+                        </div>
+
+                        <a href="{% url 'cuentas:mi_cuenta' %}">
+
+                            <span class="material-symbols-outlined"
+                                  aria-hidden="true">person</span>
+
+                            Mi cuenta
+
+                        </a>
+
+                        <form method="POST"
+                              action="{% url 'cuentas:logout' %}"
+                              class="nav-logout">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="nav-logout-button">
+
+                                <span class="material-symbols-outlined"
+                                      aria-hidden="true">logout</span>
+
+                                Cerrar sesión
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </details>
 
             {% else %}
 

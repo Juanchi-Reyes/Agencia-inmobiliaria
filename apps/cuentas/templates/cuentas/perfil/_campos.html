@@ -1,0 +1,63 @@
+{% if formulario.non_field_errors %}
+
+<div class="form-alert" role="alert">
+    {{ formulario.non_field_errors }}
+</div>
+
+{% endif %}
+
+{% for campo in formulario %}
+
+<div class="form-group">
+
+    <label for="{{ campo.id_for_label }}">
+
+        {{ campo.label }}
+
+        {% if campo.field.required %}
+
+            <span class="required-mark">*</span>
+
+        {% endif %}
+
+    </label>
+
+    <div class="input-wrapper">
+
+        {{ campo }}
+
+        {% if campo.field.widget.input_type == "password" %}
+
+        <button type="button"
+                class="password-toggle"
+                aria-label="Mostrar contraseña"
+                aria-pressed="false">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">visibility</span>
+
+        </button>
+
+        {% endif %}
+
+    </div>
+
+    {% if campo.help_text %}
+
+        <div class="field-help">
+            {{ campo.help_text }}
+        </div>
+
+    {% endif %}
+
+    {% for error in campo.errors %}
+
+        <span class="field-error" role="alert">
+            {{ error }}
+        </span>
+
+    {% endfor %}
+
+</div>
+
+{% endfor %}

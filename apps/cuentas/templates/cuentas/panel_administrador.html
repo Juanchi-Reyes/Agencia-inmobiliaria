@@ -236,6 +236,31 @@ Panel Administrador
     </div>
     {% endif %}
 
+    <div class="tarjeta panel-modulo">
+
+        <span class="material-symbols-outlined
+                     panel-modulo-icono"
+              aria-hidden="true">account_circle</span>
+
+        <h3>Mi cuenta</h3>
+
+        <p>
+            Consulta tu información personal
+            y administra la seguridad de tu cuenta.
+        </p>
+
+        <a href="{% url 'cuentas:mi_cuenta' %}"
+           class="boton boton-primario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">person</span>
+
+            Consultar mi cuenta
+
+        </a>
+
+    </div>
+
     {% if perms.inmuebles.view_inmueble %}
 </div>
 

@@ -245,10 +245,12 @@ def lista_inmuebles(request):
 # 2. LISTADO ADMINISTRATIVO DE INMUEBLES
 # ============================================================
 
+@login_required
 @permission_required(
     "inmuebles.view_inmueble",
     raise_exception=True
 )
+@require_GET
 def gestionar_inmuebles(request):
     """
     Muestra el listado administrativo de inmuebles.
@@ -305,6 +307,12 @@ def gestionar_inmuebles(request):
             "inmuebles": inmuebles,
             "busqueda": busqueda,
             "tipo_seleccionado": tipo,
+            "puede_desactivar_inmuebles": (
+                obtener_rol(request.user) == "Administrador"
+                and request.user.has_perm(
+                    "inmuebles.delete_inmueble"
+                )
+            ),
         }
     )
 

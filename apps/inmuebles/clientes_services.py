@@ -4,6 +4,10 @@ from django.db import transaction
 
 from .models import Cliente
 
+from apps.cuentas.validaciones import (
+    normalizar_telefono,
+    construir_nombre_completo,
+)
 
 Usuario = get_user_model()
 
@@ -71,9 +75,32 @@ def crear_cliente(formulario):
 @transaction.atomic
 def actualizar_cliente(cliente_id, formulario):
 
+    usuario_id = (
+        Cliente.objects.values_list(
+            "usuario_id",
+            flat=True
+        ).get(pk=cliente_id)
+    )
+
+    usuario = None
+
+    if usuario_id is not None:
+
+        usuario = (
+            Usuario.objects.select_for_update()
+            .get(pk=usuario_id)
+        )
+
     cliente = obtener_cliente_bloqueado(
         cliente_id
     )
+
+    if cliente.usuario_id != usuario_id:
+
+        raise ValidationError(
+            "La vinculación del cliente cambió. "
+            "Vuelve a cargar el formulario."
+        )
 
     if not cliente.activo:
 
@@ -82,13 +109,25 @@ def actualizar_cliente(cliente_id, formulario):
             "desactivado."
         )
 
-    cliente.nombre = formulario.cleaned_data[
-        "nombre"
-    ]
+    if usuario is not None:
 
-    cliente.telefono = formulario.cleaned_data[
-        "telefono"
-    ]
+        validar_cuenta_cliente(usuario)
+
+        cliente.nombre = construir_nombre_completo(
+            usuario.first_name,
+            usuario.last_name
+        )
+
+    else:
+
+        cliente.nombre = (
+            formulario.cleaned_data["nombre"]
+        )
+
+    cliente.telefono = normalizar_telefono(
+        formulario.cleaned_data["telefono"],
+        obligatorio=(usuario is not None)
+    )
 
     cliente.save(update_fields=[
         "nombre",
@@ -167,6 +206,16 @@ def vincular_usuario(cliente_id, usuario):
 
     if nuevo_usuario_id is None:
 
+        if usuario_anterior_id is not None:
+
+            anterior = usuarios[usuario_anterior_id]
+
+            anterior.telefono = cliente.telefono or ""
+
+            anterior.save(
+                update_fields=["telefono"]
+            )
+
         cliente.usuario = None
 
         cliente.save(
@@ -209,10 +258,42 @@ def vincular_usuario(cliente_id, usuario):
             "a otro cliente."
         )
 
+    nombre = construir_nombre_completo(
+        nuevo_usuario.first_name,
+        nuevo_usuario.last_name
+    )
+
+    telefono = normalizar_telefono(
+        cliente.telefono or nuevo_usuario.telefono,
+        obligatorio=True
+    )
+
+    if usuario_anterior_id is not None:
+
+        anterior = usuarios[usuario_anterior_id]
+
+        anterior.telefono = cliente.telefono or ""
+
+        anterior.save(
+            update_fields=["telefono"]
+        )
+
     cliente.usuario = nuevo_usuario
 
-    cliente.save(
-        update_fields=["usuario"]
+    cliente.nombre = nombre
+
+    cliente.telefono = telefono
+
+    cliente.save(update_fields=[
+        "usuario",
+        "nombre",
+        "telefono",
+    ])
+
+    nuevo_usuario.telefono = ""
+
+    nuevo_usuario.save(
+        update_fields=["telefono"]
     )
 
     return cliente

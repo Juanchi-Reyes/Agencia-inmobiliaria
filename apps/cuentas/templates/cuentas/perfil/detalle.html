@@ -1,0 +1,239 @@
+{% extends "cuentas/base.html" %}
+
+{% block titulo %}
+Mi cuenta | Agencia Inmobiliaria
+{% endblock %}
+
+{% block contenido %}
+
+<section class="detalle-inmueble-page">
+
+    <div class="form-page-header">
+
+        <div>
+            <span class="eyebrow">PERFIL PERSONAL</span>
+
+            <h1>Mi cuenta</h1>
+
+            <p>
+                Administra tus datos personales
+                y la seguridad de tu cuenta.
+            </p>
+        </div>
+
+        <a href="{% url 'cuentas:panel' %}"
+           class="boton boton-secundario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">arrow_back</span>
+
+            Volver a mi panel
+
+        </a>
+
+    </div>
+
+    <section class="perfil-encabezado">
+
+        <div class="perfil-avatar">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">person</span>
+
+        </div>
+
+        <div class="perfil-identidad">
+
+            <h2>
+                {{ usuario.get_full_name|default:usuario.username }}
+            </h2>
+
+            <p>@{{ usuario.username }}</p>
+
+            <div class="perfil-etiquetas">
+
+                <span class="perfil-rol">
+                    {{ rol }}
+                </span>
+
+                {% if usuario.is_active %}
+
+                    <span class="desactivados-disponible">
+                        Cuenta activa
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="detalle-bloque">
+
+        <div class="detalle-bloque-titulo">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">badge</span>
+
+            <h2>Información personal</h2>
+
+        </div>
+
+        <div class="detalle-datos-grid">
+
+            <div class="detalle-dato">
+                <span>Nombre</span>
+                <strong>
+                    {{ usuario.first_name|default:"Sin registrar" }}
+                </strong>
+            </div>
+
+            <div class="detalle-dato">
+                <span>Apellidos</span>
+                <strong>
+                    {{ usuario.last_name|default:"Sin registrar" }}
+                </strong>
+            </div>
+
+            <div class="detalle-dato">
+                <span>Nombre de usuario</span>
+                <strong>{{ usuario.username }}</strong>
+            </div>
+
+            <div class="detalle-dato">
+                <span>Correo electrónico</span>
+                <strong>{{ usuario.email }}</strong>
+            </div>
+
+            <div class="detalle-dato">
+                <span>Teléfono</span>
+                <strong>
+                    {{ telefono|default:"Sin registrar" }}
+                </strong>
+            </div>
+
+            <div class="detalle-dato">
+                <span>Rol</span>
+                <strong>{{ rol }}</strong>
+            </div>
+
+            <div class="detalle-dato">
+                <span>Fecha de registro</span>
+                <strong>
+                    {{ usuario.date_joined|date:"d/m/Y H:i" }}
+                </strong>
+            </div>
+
+            <div class="detalle-dato">
+                <span>Último inicio de sesión</span>
+                <strong>
+                    {{ usuario.last_login|date:"d/m/Y H:i"|default:"Sin registrar" }}
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="perfil-acciones">
+
+            <a href="{% url 'cuentas:editar_mi_perfil' %}"
+               class="boton boton-primario">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">edit</span>
+
+                Editar mis datos
+
+            </a>
+
+        </div>
+
+    </section>
+
+    {% if rol == "Cliente" %}
+
+    <section class="detalle-bloque">
+
+        <div class="detalle-bloque-titulo">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">contact_page</span>
+
+            <h2>Perfil comercial</h2>
+
+        </div>
+
+        {% if cliente and cliente.activo %}
+
+            <p>
+                Tu cuenta está vinculada a un perfil
+                comercial activo.
+            </p>
+
+            <a href="{% url 'inmuebles:mis_visitas' %}"
+               class="boton boton-secundario">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">calendar_month</span>
+
+                Consultar mis visitas
+
+            </a>
+
+        {% else %}
+
+            <div class="portal-visita-aviso">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">info</span>
+
+                <p>
+                    No tienes un perfil comercial
+                    activo vinculado. Contacta
+                    con la inmobiliaria.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    {% endif %}
+
+    <section class="detalle-bloque">
+
+        <div class="detalle-bloque-titulo">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">shield</span>
+
+            <h2>Seguridad de la cuenta</h2>
+
+        </div>
+
+        <p>
+            Puedes cambiar tu contraseña verificando
+            primero tu contraseña actual.
+        </p>
+
+        <div class="perfil-acciones">
+
+            <a href="{% url 'cuentas:cambiar_mi_password' %}"
+               class="boton boton-secundario">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">lock</span>
+
+                Cambiar contraseña
+
+            </a>
+
+        </div>
+
+    </section>
+
+</section>
+
+{% endblock %}

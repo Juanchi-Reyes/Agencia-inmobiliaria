@@ -2,7 +2,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import get_user_model
-
+from django.core.exceptions import ValidationError
 
 Usuario = get_user_model()
 
@@ -11,6 +11,15 @@ ROLES = [
     ("Vendedor", "Vendedor"),
     ("Administrador", "Administrador"),
 ]
+
+from django.contrib.auth.forms import PasswordChangeForm
+
+from apps.inmuebles.models import Cliente
+
+from .validaciones import (
+    normalizar_telefono,
+    construir_nombre_completo,
+)
 
 
 def validar_nombre_perfil(formulario, datos):
@@ -35,6 +44,21 @@ def validar_nombre_perfil(formulario, datos):
     return datos
 
 
+def campo_telefono(obligatorio=False):
+    return forms.CharField(
+        label="Teléfono",
+        max_length=25,
+        required=obligatorio,
+        widget=forms.TextInput(
+            attrs={
+                "type": "tel",
+                "autocomplete": "tel",
+                "placeholder": "Ej. +57 3001234567",
+            }
+        )
+    )
+
+
 class RegistroUsuarioForm(UserCreationForm):
 
     first_name = forms.CharField(
@@ -54,16 +78,8 @@ class RegistroUsuarioForm(UserCreationForm):
         required=True
     )
 
-    telefono = forms.CharField(
-        label="Teléfono",
-        max_length=25,
-        required=False,
-        widget=forms.TextInput(
-            attrs={
-                "placeholder": "Ej. 3001234567",
-                "autocomplete": "tel",
-            }
-        ),
+    telefono = campo_telefono(
+        obligatorio=True
     )
 
     class Meta:
@@ -97,17 +113,10 @@ class RegistroUsuarioForm(UserCreationForm):
         return email
 
     def clean_telefono(self):
-        telefono = self.cleaned_data["telefono"].strip()
-
-        if telefono:
-            import re
-
-            if not re.fullmatch(r"\+?[0-9 ]{7,25}", telefono):
-                raise forms.ValidationError(
-                    "Ingresa un número de teléfono válido."
-                )
-
-        return telefono
+        return normalizar_telefono(
+            self.cleaned_data["telefono"],
+            obligatorio=True
+        )
 
 class CrearUsuarioAdminForm(UserCreationForm):
 
@@ -116,7 +125,10 @@ class CrearUsuarioAdminForm(UserCreationForm):
         label="Rol del usuario"
     )
 
+    telefono = campo_telefono()
+
     class Meta:
+
         model = Usuario
 
         fields = [
@@ -124,29 +136,58 @@ class CrearUsuarioAdminForm(UserCreationForm):
             "first_name",
             "last_name",
             "email",
+            "rol",
+            "telefono",
             "password1",
             "password2",
         ]
 
     def clean_email(self):
-        email = self.cleaned_data["email"].strip().lower()
+
+        email = (
+            self.cleaned_data["email"]
+            .strip()
+            .lower()
+        )
 
         if Usuario.objects.filter(
             email__iexact=email
         ).exists():
+
             raise forms.ValidationError(
                 "Este correo ya está registrado."
             )
 
         return email
 
+    def clean_telefono(self):
+
+        return normalizar_telefono(
+            self.cleaned_data["telefono"]
+        )
+
     def clean(self):
+
         datos = super().clean()
+
         if datos.get("rol") == "Cliente":
+
             validar_nombre_perfil(
                 self,
                 datos
             )
+
+            if (
+                "telefono" in datos
+                and not datos["telefono"]
+            ):
+
+                self.add_error(
+                    "telefono",
+                    "El teléfono es obligatorio "
+                    "para las cuentas de cliente."
+                )
+
         return datos
 
 
@@ -157,36 +198,84 @@ class EditarUsuarioAdminForm(forms.ModelForm):
         label="Rol del usuario"
     )
 
+    telefono = campo_telefono()
+
     class Meta:
+
         model = Usuario
 
         fields = [
             "first_name",
             "last_name",
             "email",
+            "rol",
+            "telefono",
         ]
 
+    def __init__(self, *args, **kwargs):
+
+        super().__init__(*args, **kwargs)
+
+        if self.instance.pk:
+
+            cliente = Cliente.objects.filter(
+                usuario_id=self.instance.pk
+            ).first()
+
+            if cliente is not None:
+
+                self.initial["telefono"] = (
+                    cliente.telefono or ""
+                )
+
     def clean_email(self):
-        email = self.cleaned_data["email"].strip().lower()
+
+        email = (
+            self.cleaned_data["email"]
+            .strip()
+            .lower()
+        )
 
         if Usuario.objects.filter(
             email__iexact=email
         ).exclude(
             pk=self.instance.pk
         ).exists():
+
             raise forms.ValidationError(
                 "Este correo ya está registrado."
             )
 
         return email
 
+    def clean_telefono(self):
+
+        return normalizar_telefono(
+            self.cleaned_data["telefono"]
+        )
+
     def clean(self):
+
         datos = super().clean()
+
         if datos.get("rol") == "Cliente":
+
             validar_nombre_perfil(
                 self,
                 datos
             )
+
+            if (
+                "telefono" in datos
+                and not datos["telefono"]
+            ):
+
+                self.add_error(
+                    "telefono",
+                    "El teléfono es obligatorio "
+                    "para las cuentas de cliente."
+                )
+
         return datos
 
 
@@ -235,3 +324,138 @@ class VerificarCodigoRecuperacionForm(forms.Form):
             "autocomplete": "one-time-code",
         }),
     )
+
+# ============================================================
+# MI CUENTA Y SEGURIDAD
+# ============================================================
+
+class MiPerfilForm(forms.Form):
+
+    first_name = forms.CharField(
+        label="Nombre",
+        max_length=150,
+        widget=forms.TextInput(
+            attrs={"autocomplete": "given-name"}
+        )
+    )
+
+    last_name = forms.CharField(
+        label="Apellidos",
+        max_length=150,
+        widget=forms.TextInput(
+            attrs={"autocomplete": "family-name"}
+        )
+    )
+
+    email = forms.EmailField(
+        label="Correo electrónico",
+        max_length=254,
+        widget=forms.EmailInput(
+            attrs={"autocomplete": "email"}
+        )
+    )
+
+    telefono = campo_telefono()
+
+    def __init__(
+        self,
+        *args,
+        usuario,
+        rol,
+        telefono="",
+        **kwargs
+    ):
+
+        self.usuario = usuario
+
+        super().__init__(*args, **kwargs)
+
+        self.fields["telefono"].required = (
+            rol == "Cliente"
+        )
+
+        self.initial.update({
+            "first_name": usuario.first_name,
+            "last_name": usuario.last_name,
+            "email": usuario.email,
+            "telefono": telefono,
+        })
+
+    def clean_email(self):
+
+        email = (
+            self.cleaned_data["email"]
+            .strip()
+            .lower()
+        )
+
+        existe = Usuario.objects.filter(
+            email__iexact=email
+        ).exclude(
+            pk=self.usuario.pk
+        ).exists()
+
+        if existe:
+
+            raise forms.ValidationError(
+                "Este correo está asociado "
+                "a otra cuenta."
+            )
+
+        return email
+
+    def clean_telefono(self):
+
+        return normalizar_telefono(
+            self.cleaned_data["telefono"],
+
+            obligatorio=self.fields[
+                "telefono"
+            ].required
+        )
+
+    def clean(self):
+
+        datos = super().clean()
+
+        if (
+            "first_name" in datos
+            and "last_name" in datos
+        ):
+
+            try:
+
+                construir_nombre_completo(
+                    datos["first_name"],
+                    datos["last_name"]
+                )
+
+            except ValidationError as error:
+
+                self.add_error(
+                    "last_name",
+                    error
+                )
+
+        return datos
+    
+
+class CambiarMiPasswordForm(PasswordChangeForm):
+
+    def __init__(self, *args, **kwargs):
+
+        super().__init__(*args, **kwargs)
+
+        self.fields["old_password"].label = (
+            "Contraseña actual"
+        )
+
+        self.fields["new_password1"].label = (
+            "Nueva contraseña"
+        )
+
+        self.fields["new_password2"].label = (
+            "Confirmar nueva contraseña"
+        )
+        
+

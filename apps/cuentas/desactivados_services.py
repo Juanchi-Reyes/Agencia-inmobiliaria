@@ -301,6 +301,8 @@ CATEGORIAS = {
             ("Usuario", "username"),
             ("Nombre completo", "get_full_name"),
             ("Correo electrónico", "email"),
+            ("Teléfono de cuenta", "telefono"),
+            ("Teléfono comercial", "perfil_cliente.telefono"),
             ("Fecha de registro", "date_joined"),
             ("Último inicio de sesión", "last_login"),
             ("Personal administrativo", "is_staff"),

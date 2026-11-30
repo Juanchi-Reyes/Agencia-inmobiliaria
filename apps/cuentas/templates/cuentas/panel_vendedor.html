@@ -1,139 +1,269 @@
-
 {% extends "cuentas/base.html" %}
 
 {% block titulo %}
-Panel Vendedor
+Panel del vendedor
 {% endblock %}
 
 {% block contenido %}
 
-<h2>Panel del Vendedor</h2>
+<section class="visitas-page">
 
-<p>
-    Bienvenido,
-    {{ request.user.get_full_name|default:request.user.username }}
-</p>
+    <div class="form-page-header">
 
-<div class="tarjetas">
+        <div>
 
-    <div class="tarjeta">
-        <h3>Inmuebles registrados</h3>
-
-        <p class="numero">
-            {{ total_inmuebles }}
-        </p>
-
-        <a class="boton"
-           href="{% url 'inmuebles:gestionar' %}">
-            Consultar catálogo
-        </a>
-    </div>
-
-    <div class="tarjeta">
-        <h3>Gestión comercial</h3>
-
-        <p>
-            Próximamente podrás registrar
-            y actualizar inmuebles.
-        </p>
-    </div>
-
-    {% if perms.inmuebles.view_inmueble %}
-    <a href="{% url 'inmuebles:visitas' %}"
-       class="boton boton-secundario">
-
-        <span class="material-symbols-outlined"
-              aria-hidden="true">
-            calendar_month
-        </span>
-
-        Gestionar visitas
-
-    </a>
-    {% endif %}
-
-    {% if request.user.is_superuser or es_administrador or es_vendedor %}
-    <div class="dashboard-propietarios-card">
-
-        <div class="dashboard-propietarios-icono">
-            <span class="material-symbols-outlined"
-                  aria-hidden="true">
-                groups
+            <span class="eyebrow">
+                GESTIÓN COMERCIAL
             </span>
+
+            <h1>Panel del vendedor</h1>
+
+            <p>
+                Bienvenido,
+                {{ request.user.get_full_name|default:request.user.username }}.
+                Gestiona las operaciones comerciales
+                de la inmobiliaria.
+            </p>
+
         </div>
 
-        <div class="dashboard-propietarios-informacion">
+    </div>
 
-            <span class="dashboard-propietarios-etiqueta">
-                Propietarios registrados
-            </span>
+    <div class="tarjetas">
 
-            <strong class="dashboard-propietarios-total">
+        {% if perms.inmuebles.view_inmueble %}
+
+        <!-- INMUEBLES -->
+
+        <div class="tarjeta panel-modulo">
+
+            <span class="material-symbols-outlined
+                         panel-modulo-icono"
+                  aria-hidden="true">apartment</span>
+
+            <h3>Inmuebles activos</h3>
+
+            <p class="numero">
+                {{ total_inmuebles }}
+            </p>
+
+            <p>
+                Consulta propiedades, ofertas
+                y atributos comerciales.
+            </p>
+
+            <div class="panel-modulo-acciones">
+
+                <a href="{% url 'inmuebles:gestionar' %}"
+                   class="boton boton-primario">
+
+                    <span class="material-symbols-outlined"
+                          aria-hidden="true">real_estate_agent</span>
+
+                    Gestionar inmuebles
+
+                </a>
+
+                {% if perms.inmuebles.add_inmueble %}
+
+                <a href="{% url 'inmuebles:crear' %}"
+                   class="boton boton-secundario">
+
+                    <span class="material-symbols-outlined"
+                          aria-hidden="true">add</span>
+
+                    Registrar inmueble
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- PROPIETARIOS -->
+
+        <div class="tarjeta panel-modulo">
+
+            <span class="material-symbols-outlined
+                         panel-modulo-icono"
+                  aria-hidden="true">groups</span>
+
+            <h3>Propietarios activos</h3>
+
+            <p class="numero">
                 {{ total_propietarios }}
-            </strong>
-
-            <p>
-                Propietarios registrados en la inmobiliaria.
             </p>
 
-            <a href="{% url 'inmuebles:propietarios' %}"
-               class="dashboard-propietarios-boton">
+            <p>
+                Consulta y actualiza la información
+                de los propietarios.
+            </p>
 
-                <span class="material-symbols-outlined"
-                      aria-hidden="true">
-                    manage_accounts
-                </span>
+            <div class="panel-modulo-acciones">
 
-                Gestionar propietarios
+                <a href="{% url 'inmuebles:propietarios' %}"
+                   class="boton boton-primario">
 
-            </a>
+                    <span class="material-symbols-outlined"
+                          aria-hidden="true">manage_accounts</span>
+
+                    Gestionar propietarios
+
+                </a>
+
+                {% if perms.inmuebles.add_inmueble %}
+
+                <a href="{% url 'inmuebles:crear_propietario' %}"
+                   class="boton boton-secundario">
+
+                    <span class="material-symbols-outlined"
+                          aria-hidden="true">person_add</span>
+
+                    Registrar propietario
+
+                </a>
+
+                {% endif %}
+
+            </div>
 
         </div>
 
-    </div>
-    {% endif %}
+        <!-- CLIENTES -->
 
-    {% if perms.inmuebles.view_inmueble %}
-    <div class="dashboard-propietarios-card">
+        <div class="tarjeta panel-modulo">
 
-        <div class="dashboard-propietarios-icono">
-            <span class="material-symbols-outlined"
-                  aria-hidden="true">
-                groups
-            </span>
-        </div>
+            <span class="material-symbols-outlined
+                         panel-modulo-icono"
+                  aria-hidden="true">contact_page</span>
 
-        <div class="dashboard-propietarios-informacion">
+            <h3>Clientes activos</h3>
 
-            <span class="dashboard-propietarios-etiqueta">
-                Clientes registrados
-            </span>
-
-            <strong class="dashboard-propietarios-total">
+            <p class="numero">
                 {{ total_clientes }}
-            </strong>
-
-            <p>
-                Clientes registrados en la inmobiliaria.
             </p>
 
-            <a href="{% url 'inmuebles:clientes' %}"
-               class="dashboard-propietarios-boton">
+            <p>
+                Consulta y actualiza los perfiles
+                comerciales de los clientes.
+            </p>
 
-                <span class="material-symbols-outlined"
-                      aria-hidden="true">
-                    manage_accounts
-                </span>
+            <div class="panel-modulo-acciones">
 
-                Gestionar clientes
+                <a href="{% url 'inmuebles:clientes' %}"
+                   class="boton boton-primario">
 
-            </a>
+                    <span class="material-symbols-outlined"
+                          aria-hidden="true">groups</span>
+
+                    Gestionar clientes
+
+                </a>
+
+                {% if perms.inmuebles.add_inmueble %}
+
+                <a href="{% url 'inmuebles:crear_cliente' %}"
+                   class="boton boton-secundario">
+
+                    <span class="material-symbols-outlined"
+                          aria-hidden="true">person_add</span>
+
+                    Registrar cliente
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- VISITAS -->
+
+        <div class="tarjeta panel-modulo">
+
+            <span class="material-symbols-outlined
+                         panel-modulo-icono"
+                  aria-hidden="true">calendar_month</span>
+
+            <h3>Visitas registradas</h3>
+
+            <p class="numero">
+                {{ total_visitas }}
+            </p>
+
+            <p>
+                Solicitudes pendientes disponibles:
+                <strong>{{ visitas_pendientes }}</strong>
+            </p>
+
+            <div class="panel-modulo-acciones">
+
+                <a href="{% url 'inmuebles:visitas' %}"
+                   class="boton boton-primario">
+
+                    <span class="material-symbols-outlined"
+                          aria-hidden="true">event</span>
+
+                    Gestionar visitas
+
+                </a>
+
+                {% if perms.inmuebles.add_inmueble %}
+
+                <a href="{% url 'inmuebles:crear_visita' %}"
+                   class="boton boton-secundario">
+
+                    <span class="material-symbols-outlined"
+                          aria-hidden="true">event_available</span>
+
+                    Registrar visita
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+        <!-- MI CUENTA -->
+
+        <div class="tarjeta panel-modulo">
+
+            <span class="material-symbols-outlined
+                         panel-modulo-icono"
+                  aria-hidden="true">account_circle</span>
+
+            <h3>Mi cuenta</h3>
+
+            <p>
+                Actualiza tus datos personales
+                y configura tu contraseña.
+            </p>
+
+            <div class="panel-modulo-acciones">
+
+                <a href="{% url 'cuentas:mi_cuenta' %}"
+                   class="boton boton-primario">
+
+                    <span class="material-symbols-outlined"
+                          aria-hidden="true">person</span>
+
+                    Consultar mi cuenta
+
+                </a>
+
+            </div>
 
         </div>
 
     </div>
-    {% endif %}
 
-</div>
+</section>
 
 {% endblock %}

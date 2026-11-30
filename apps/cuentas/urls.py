@@ -20,6 +20,27 @@ urlpatterns = [
         name="login"
     ),
 
+    # ============================================================
+    # MI CUENTA
+    # ============================================================
+
+    path(
+        "mi-cuenta/",
+        views.mi_cuenta,
+        name="mi_cuenta"
+    ),
+
+    path(
+        "mi-cuenta/editar/",
+        views.editar_mi_perfil,
+        name="editar_mi_perfil"
+    ),
+
+    path(
+        "mi-cuenta/password/",
+        views.cambiar_mi_password,
+        name="cambiar_mi_password"
+    ),
 
 # ============================================================
 # RECUPERACIÓN DE CONTRASEÑA
