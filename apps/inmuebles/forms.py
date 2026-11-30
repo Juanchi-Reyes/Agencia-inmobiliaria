@@ -20,6 +20,7 @@ from .models import (
     InmuebleCaracteristica,
     ViviendaEstancia,
     Visita,
+    MODALIDADES
 )
 
 
@@ -1119,5 +1120,259 @@ class SolicitarVisitaForm(forms.Form):
             )
 
         return fecha
+    
+
+# ============================================================
+# BÚSQUEDA AVANZADA DE INMUEBLES
+# ============================================================
+
+class BusquedaInmuebleForm(forms.Form):
+
+    q = forms.CharField(
+        label="Buscar inmueble",
+        max_length=150,
+        required=False,
+        widget=forms.TextInput(attrs={
+            "placeholder": "Referencia, dirección o descripción..."
+        })
+    )
+
+    referencia = forms.CharField(
+        label="Referencia",
+        max_length=20,
+        required=False,
+        widget=forms.TextInput(attrs={
+            "placeholder": "Ej. INM-001"
+        })
+    )
+
+    direccion = forms.CharField(
+        label="Dirección",
+        max_length=255,
+        required=False,
+        widget=forms.TextInput(attrs={
+            "placeholder": "Buscar por dirección"
+        })
+    )
+
+    tipo = forms.ChoiceField(
+        label="Tipo de inmueble",
+        choices=[("", "Todos los tipos")] + TIPOS_INMUEBLE,
+        required=False
+    )
+
+    modalidad = forms.ChoiceField(
+        label="Modalidad comercial",
+        choices=[("", "Todas las modalidades")] + MODALIDADES,
+        required=False
+    )
+
+    zona = forms.ModelChoiceField(
+        label="Zona",
+        queryset=Zona.objects.none(),
+        required=False,
+        empty_label="Todas las zonas"
+    )
+
+    precio_min = forms.DecimalField(
+        label="Precio mínimo (COP)",
+        max_digits=15,
+        decimal_places=2,
+        min_value=0,
+        required=False,
+        widget=forms.NumberInput(attrs={
+            "placeholder": "Sin mínimo",
+            "step": "0.01"
+        })
+    )
+
+    precio_max = forms.DecimalField(
+        label="Precio máximo (COP)",
+        max_digits=15,
+        decimal_places=2,
+        min_value=0,
+        required=False,
+        widget=forms.NumberInput(attrs={
+            "placeholder": "Sin máximo",
+            "step": "0.01"
+        })
+    )
+
+    superficie_min = forms.DecimalField(
+        label="Superficie mínima (m²)",
+        max_digits=10,
+        decimal_places=2,
+        min_value=0,
+        required=False
+    )
+
+    superficie_max = forms.DecimalField(
+        label="Superficie máxima (m²)",
+        max_digits=10,
+        decimal_places=2,
+        min_value=0,
+        required=False
+    )
+    
+    caracteristicas = forms.ModelMultipleChoiceField(
+        label="Características requeridas",
+        queryset=Caracteristica.objects.none(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple
+    )
+
+    estancias = forms.ModelMultipleChoiceField(
+        label="Estancias requeridas",
+        queryset=Estancia.objects.none(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple
+    )
+
+    estancia_cantidad = forms.ModelChoiceField(
+        label="Estancia para filtrar por cantidad",
+        queryset=Estancia.objects.none(),
+        required=False,
+        empty_label="Selecciona una estancia"
+    )
+
+    cantidad_min = forms.IntegerField(
+        label="Cantidad mínima de esa estancia",
+        min_value=1,
+        max_value=10000,
+        required=False,
+        widget=forms.NumberInput(attrs={
+            "placeholder": "Ej. 3"
+        })
+    )
+    
+    orden = forms.ChoiceField(
+        label="Ordenar resultados",
+        required=False,
+        choices=[
+            ("", "Referencia: A - Z"),
+            ("referencia_desc", "Referencia: Z - A"),
+            ("recientes", "Últimos registros (por ID)"),
+            ("precio_asc", "Menor precio"),
+            ("precio_desc", "Mayor precio"),
+            ("superficie_asc", "Menor superficie"),
+            ("superficie_desc", "Mayor superficie"),
+        ]
+    )
+    
+    def __init__(self, *args, **kwargs):
+
+        super().__init__(*args, **kwargs)
+
+        self.fields["zona"].queryset = (
+            Zona.objects.activos()
+            .order_by("nombre", "pk")
+        )
+
+        self.fields["caracteristicas"].queryset = (
+            Caracteristica.objects.activos()
+            .order_by("nombre", "pk")
+        )
+
+        estancias_activas = (
+            Estancia.objects.activos()
+            .order_by("nombre", "pk")
+        )
+
+        self.fields["estancias"].queryset = (
+            estancias_activas
+        )
+
+        self.fields["estancia_cantidad"].queryset = (
+            estancias_activas
+        )
+        
+    def clean(self):
+
+        datos = super().clean()
+
+        # Validar rango de precios.
+
+        precio_min = datos.get("precio_min")
+        precio_max = datos.get("precio_max")
+
+        if (
+            precio_min is not None
+            and precio_max is not None
+            and precio_min > precio_max
+        ):
+
+            self.add_error(
+                "precio_max",
+                "El precio máximo no puede ser "
+                "inferior al precio mínimo."
+            )
+
+        # Validar rango de superficies.
+
+        superficie_min = datos.get("superficie_min")
+        superficie_max = datos.get("superficie_max")
+
+        if (
+            superficie_min is not None
+            and superficie_max is not None
+            and superficie_min > superficie_max
+        ):
+
+            self.add_error(
+                "superficie_max",
+                "La superficie máxima no puede ser "
+                "inferior a la superficie mínima."
+            )
+
+        # Validar ordenamiento por precio.
+
+        if (
+            datos.get("orden") in (
+                "precio_asc",
+                "precio_desc"
+            )
+            and not datos.get("modalidad")
+        ):
+
+            self.add_error(
+                "modalidad",
+                "Selecciona Venta o Alquiler "
+                "para ordenar por precio."
+            )
+
+        # Validar cantidades de estancias.
+
+        estancia = datos.get("estancia_cantidad")
+        cantidad = datos.get("cantidad_min")
+
+        if estancia is not None and cantidad is None:
+
+            self.add_error(
+                "cantidad_min",
+                "Introduce la cantidad mínima."
+            )
+
+        if cantidad is not None and estancia is None:
+
+            self.add_error(
+                "estancia_cantidad",
+                "Selecciona la estancia correspondiente."
+            )
+
+        # Limitar el número de filtros múltiples.
+
+        for campo in ("caracteristicas", "estancias"):
+
+            seleccion = datos.get(campo)
+
+            if seleccion is not None and len(seleccion) > 20:
+
+                self.add_error(
+                    campo,
+                    "Puedes seleccionar un máximo "
+                    "de 20 elementos."
+                )
+
+        return datos
     
 

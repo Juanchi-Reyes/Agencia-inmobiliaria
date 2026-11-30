@@ -1,0 +1,230 @@
+<section class="busqueda-panel">
+
+    <div class="busqueda-encabezado">
+
+        <span class="material-symbols-outlined"
+              aria-hidden="true">manage_search</span>
+
+        <div>
+
+            <h2>Encuentra tu inmueble ideal</h2>
+
+            <p>
+                Combina los filtros para encontrar
+                propiedades que se adapten a tus necesidades.
+            </p>
+
+        </div>
+
+    </div>
+
+    <form method="GET"
+          action="{% url 'inmuebles:lista' %}#propiedades">
+
+        {{ formulario.non_field_errors }}
+
+        <!-- FILTROS PRINCIPALES -->
+
+        <div class="busqueda-grid">
+
+            {% for campo in campos_basicos %}
+
+            <div class="form-group {% if campo.name == 'q' %}busqueda-campo-completo{% endif %}">
+
+                {{ campo.label_tag }}
+
+                {{ campo }}
+
+                {% for error in campo.errors %}
+
+                <span class="field-error" role="alert">
+                    {{ error }}
+                </span>
+
+                {% endfor %}
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- FILTROS AVANZADOS -->
+
+        <details class="busqueda-avanzada"
+                 {% if formulario.errors or filtros_aplicados %}open{% endif %}>
+
+            <summary>
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">tune</span>
+
+                Filtros avanzados
+
+                <span class="material-symbols-outlined
+                             busqueda-flecha"
+                      aria-hidden="true">expand_more</span>
+
+            </summary>
+
+            <div class="busqueda-avanzada-contenido">
+
+                <div class="busqueda-grid">
+
+                    {% for campo in campos_avanzados %}
+
+                    <div class="form-group">
+
+                        {{ campo.label_tag }}
+
+                        {{ campo }}
+
+                        {% for error in campo.errors %}
+
+                        <span class="field-error"
+                              role="alert">
+
+                            {{ error }}
+
+                        </span>
+
+                        {% endfor %}
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="busqueda-nota">
+
+                    <span class="material-symbols-outlined"
+                          aria-hidden="true">info</span>
+
+                    <p>
+                        Los precios a convenir no se incluyen
+                        en los rangos numéricos.
+
+                        Si deseas ordenar por precio,
+                        selecciona Venta o Alquiler.
+                    </p>
+
+                </div>
+
+                <div class="busqueda-atributos-grid">
+
+                    <!-- CARACTERÍSTICAS -->
+
+                    <fieldset class="busqueda-atributos">
+
+                        <legend>
+
+                            <span class="material-symbols-outlined"
+                                  aria-hidden="true">checklist</span>
+
+                            Características
+
+                        </legend>
+
+                        <p>
+                            El inmueble deberá tener todas
+                            las características seleccionadas.
+                        </p>
+
+                        {{ formulario.caracteristicas.errors }}
+
+                        <div class="busqueda-checkboxes">
+
+                            {% for opcion in formulario.caracteristicas %}
+
+                                <div>
+                                    {{ opcion }}
+                                </div>
+
+                            {% empty %}
+
+                                <p>
+                                    No hay características activas.
+                                </p>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </fieldset>
+
+                    <!-- ESTANCIAS -->
+
+                    <fieldset class="busqueda-atributos">
+
+                        <legend>
+
+                            <span class="material-symbols-outlined"
+                                  aria-hidden="true">meeting_room</span>
+
+                            Estancias
+
+                        </legend>
+
+                        <p>
+                            Selecciona las estancias que
+                            debe tener la vivienda.
+                        </p>
+
+                        {{ formulario.estancias.errors }}
+
+                        <div class="busqueda-checkboxes">
+
+                            {% for opcion in formulario.estancias %}
+
+                                <div>
+                                    {{ opcion }}
+                                </div>
+
+                            {% empty %}
+
+                                <p>
+                                    No hay estancias activas.
+                                </p>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </fieldset>
+
+                </div>
+
+            </div>
+
+        </details>
+
+        <!-- BOTONES -->
+
+        <div class="busqueda-acciones">
+
+            <a href="{% url 'inmuebles:lista' %}#propiedades"
+               class="boton boton-secundario">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">filter_alt_off</span>
+
+                Limpiar filtros
+
+            </a>
+
+            <button type="submit"
+                    class="boton boton-primario">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">search</span>
+
+                Buscar inmuebles
+
+            </button>
+
+        </div>
+
+    </form>
+
+</section>

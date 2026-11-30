@@ -62,6 +62,12 @@ from .forms import (
     ZonaForm,
     SolicitarVisitaForm,
 )
+from .forms import BusquedaInmuebleForm
+
+from .busqueda_services import (
+    buscar_inmuebles,
+    catalogo_activo,
+)
 from .ubicaciones_services import (
     crear_ubicacion,
     actualizar_ubicacion,
@@ -151,30 +157,87 @@ def preparar_ofertas_inmuebles(inmuebles):
     return inmuebles
 
 
+@require_GET
 def lista_inmuebles(request):
-    inmuebles = list(
-        Inmueble.objects.activos()
-        .prefetch_related(
-            Prefetch(
-                "oferta_set",
-                queryset=(
-                    Oferta.objects.activos()
-                    .order_by("modalidad")
-                ),
-                to_attr="ofertas_precargadas"
-            )
-        )
-        .order_by("referencia")
+
+    formulario = BusquedaInmuebleForm(
+        request.GET
     )
 
-    preparar_ofertas_inmuebles(inmuebles)
+    if formulario.is_valid():
+
+        inmuebles = buscar_inmuebles(
+            formulario.cleaned_data
+        )
+
+    else:
+
+        inmuebles = Inmueble.objects.none()
+
+    paginador = Paginator(
+        inmuebles,
+        9
+    )
+
+    pagina = paginador.get_page(
+        request.GET.get("page")
+    )
+
+    registros = list(
+        pagina.object_list
+    )
+
+    preparar_ofertas_inmuebles(
+        registros
+    )
+
+    nombres_basicos = [
+        "q",
+        "tipo",
+        "modalidad",
+        "zona",
+        "orden",
+    ]
+
+    nombres_avanzados = [
+        "referencia",
+        "direccion",
+        "precio_min",
+        "precio_max",
+        "superficie_min",
+        "superficie_max",
+        "estancia_cantidad",
+        "cantidad_min",
+    ]
+
+    contexto = {
+
+        "formulario": formulario,
+
+        "campos_basicos": [
+            formulario[nombre]
+            for nombre in nombres_basicos
+        ],
+
+        "campos_avanzados": [
+            formulario[nombre]
+            for nombre in nombres_avanzados
+        ],
+
+        "inmuebles": registros,
+
+        "pagina": pagina,
+
+        "total_resultados": paginador.count,
+
+        "filtros_aplicados": formulario.has_changed(),
+
+    }
 
     return render(
         request,
         "inmuebles/lista.html",
-        {
-            "inmuebles": inmuebles
-        }
+        contexto
     )
 
 

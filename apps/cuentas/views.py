@@ -25,6 +25,7 @@ from django.urls import reverse_lazy, reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from apps.inmuebles.busqueda_services import catalogo_activo
 from apps.inmuebles.models import Cliente, Inmueble, Propietario, Oficina, Visita, Zona
 
 from .decorators import rol_requerido
@@ -236,7 +237,7 @@ def panel_cliente(request):
         "cliente": cliente,
 
         "total_inmuebles": (
-            Inmueble.objects.activos()
+            catalogo_activo()
             .filter(oferta__activo=True)
             .distinct()
             .count()

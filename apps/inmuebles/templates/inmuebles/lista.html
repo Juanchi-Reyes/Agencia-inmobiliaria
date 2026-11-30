@@ -32,18 +32,78 @@ Catálogo de inmuebles | Agencia Inmobiliaria
 </section>
 
 <section id="propiedades" class="catalog-section">
+{% include "inmuebles/_filtros_busqueda.html" %}
 
     <div class="section-heading">
         <div>
             <span class="eyebrow">PROPIEDADES</span>
-            <h2>Inmuebles disponibles</h2>
-            <p>Explora las propiedades registradas en nuestra agencia.</p>
+            {% if filtros_aplicados %}
+
+                <h2>Resultados de búsqueda</h2>
+
+                <p>
+                    Propiedades que coinciden con
+                    los filtros seleccionados.
+                </p>
+
+            {% else %}
+
+                <h2>Inmuebles disponibles</h2>
+
+                <p>
+                    Explora las propiedades registradas
+                    en nuestra agencia.
+                </p>
+
+            {% endif %}
         </div>
 
         <span class="property-counter">
-            {{ inmuebles|length }} inmueble{{ inmuebles|length|pluralize }}
+
+            {{ total_resultados }}
+
+            inmueble{{ total_resultados|pluralize }}
+
+            encontrado{{ total_resultados|pluralize }}
+
         </span>
     </div>
+
+    {% if total_resultados %}
+
+    <div class="busqueda-resumen-resultados">
+
+        <p>
+
+            Mostrando del
+
+            <strong>{{ pagina.start_index }}</strong>
+
+            al
+
+            <strong>{{ pagina.end_index }}</strong>
+
+            de
+
+            <strong>{{ total_resultados }}</strong>
+
+            inmuebles.
+
+        </p>
+
+        {% if filtros_aplicados %}
+
+        <a href="{% url 'inmuebles:lista' %}#propiedades">
+
+            Quitar todos los filtros
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
 
     <div class="property-grid">
 
@@ -95,6 +155,22 @@ Catálogo de inmuebles | Agencia Inmobiliaria
                         <span class="material-symbols-outlined"
                               aria-hidden="true">category</span>
                         {{ inmueble.get_tipo_display }}
+                    </span>
+
+                    <span>
+                        <span class="material-symbols-outlined"
+                              aria-hidden="true">location_on</span>
+
+                        {% if inmueble.id_zona %}
+
+                            {{ inmueble.id_zona.nombre }}
+
+                        {% else %}
+
+                            Sin zona asignada
+
+                        {% endif %}
+
                     </span>
                 </div>
 
@@ -178,15 +254,123 @@ Catálogo de inmuebles | Agencia Inmobiliaria
         {% empty %}
 
         <div class="catalog-empty">
+
             <span class="material-symbols-outlined"
                   aria-hidden="true">search_off</span>
-            <h3>No hay inmuebles registrados</h3>
-            <p>Vuelve pronto para conocer nuevas propiedades.</p>
+
+            {% if formulario.errors %}
+
+                <h3>Revisa los filtros seleccionados</h3>
+
+                <p>
+                    Algunos parámetros de búsqueda no son válidos.
+                    Corrige los campos indicados para continuar.
+                </p>
+
+            {% elif filtros_aplicados %}
+
+                <h3>No encontramos inmuebles</h3>
+
+                <p>
+                    Ninguna propiedad coincide con todos
+                    los filtros seleccionados.
+                </p>
+
+                <p>
+                    Prueba ampliando el rango de precios
+                    o eliminando algunas condiciones.
+                </p>
+
+            {% else %}
+
+                <h3>No hay inmuebles disponibles</h3>
+
+                <p>
+                    Vuelve pronto para conocer nuevas propiedades.
+                </p>
+
+            {% endif %}
+
+            <a href="{% url 'inmuebles:lista' %}#propiedades"
+               class="boton boton-primario">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">filter_alt_off</span>
+
+                Ver todos los inmuebles
+
+            </a>
+
         </div>
 
         {% endfor %}
 
     </div>
+
+    {% if pagina.has_other_pages %}
+
+    <nav class="busqueda-paginacion"
+         aria-label="Paginación de inmuebles">
+
+        {% if pagina.has_previous %}
+
+        <a href="{% querystring page=1 %}#propiedades"
+           class="boton boton-secundario"
+           title="Primera página"
+           aria-label="Primera página">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">first_page</span>
+
+        </a>
+
+        <a href="{% querystring page=pagina.previous_page_number %}#propiedades"
+           class="boton boton-secundario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">chevron_left</span>
+
+            Anterior
+
+        </a>
+
+        {% endif %}
+
+        <span class="busqueda-pagina-actual">
+
+            Página {{ pagina.number }}
+
+            de {{ pagina.paginator.num_pages }}
+
+        </span>
+
+        {% if pagina.has_next %}
+
+        <a href="{% querystring page=pagina.next_page_number %}#propiedades"
+           class="boton boton-secundario">
+
+            Siguiente
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">chevron_right</span>
+
+        </a>
+
+        <a href="{% querystring page=pagina.paginator.num_pages %}#propiedades"
+           class="boton boton-secundario"
+           title="Última página"
+           aria-label="Última página">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">last_page</span>
+
+        </a>
+
+        {% endif %}
+
+    </nav>
+
+    {% endif %}
 
 </section>
 
