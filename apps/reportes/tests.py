@@ -103,7 +103,7 @@ class ReporteFormTests(SimpleTestCase):
 
         self.assertEqual(
             len(TITULOS_INDICADORES),
-            35
+            40
         )
 
 

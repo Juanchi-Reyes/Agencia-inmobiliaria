@@ -353,6 +353,101 @@
 
     {% endif %}
 
+    <!-- SOLICITUD DE VISITAS DEL CLIENTE -->
+
+    {% if es_cliente %}
+
+    <section class="detalle-bloque">
+
+        <div class="detalle-bloque-titulo">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">calendar_month</span>
+
+            <h2>Visita este inmueble</h2>
+
+        </div>
+
+        <p>
+            Solicita una visita para conocer
+            personalmente esta propiedad.
+        </p>
+
+        <div class="detalle-acciones">
+
+            {% if puede_solicitar_visita %}
+
+            <a href="{% url 'inmuebles:solicitar_visita' inmueble.pk %}"
+               class="boton boton-primario">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">event_available</span>
+
+                Solicitar visita
+
+            </a>
+
+            {% else %}
+
+            <span class="accion-bloqueada"
+                  tabindex="0"
+                  title="{{ motivo_solicitud }}"
+                  aria-label="{{ motivo_solicitud }}">
+
+                <button type="button"
+                        class="boton visita-boton-bloqueado"
+                        disabled>
+
+                    <span class="material-symbols-outlined"
+                          aria-hidden="true">event_busy</span>
+
+                    Solicitar visita
+
+                </button>
+
+            </span>
+
+            {% endif %}
+
+            <a href="{% url 'inmuebles:mis_visitas' %}"
+               class="boton boton-secundario">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">calendar_month</span>
+
+                Mis visitas
+
+            </a>
+
+        </div>
+
+    </section>
+
+    {% elif not request.user.is_authenticated %}
+
+    <section class="detalle-bloque">
+
+        <h2>¿Te interesa este inmueble?</h2>
+
+        <p>
+            Inicia sesión con tu cuenta de cliente
+            para solicitar una visita.
+        </p>
+
+        <a href="{% url 'cuentas:login' %}"
+           class="boton boton-primario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">login</span>
+
+            Iniciar sesión
+
+        </a>
+
+    </section>
+
+    {% endif %}
+
     <!-- ACCIONES ADMINISTRATIVAS -->
 
     {% if puede_editar or puede_eliminar %}

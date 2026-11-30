@@ -20,7 +20,12 @@ TIPOS_INMUEBLE = [
 TIPOS_VIVIENDA = TIPOS_INMUEBLE[:3]
 MODALIDADES = [('VENTA', 'Venta'), ('ALQUILER', 'Alquiler')]
 ESTADOS_PISO = [('NUEVO', 'Nuevo'), ('OCASION', 'Ocasión')]
-
+ESTADOS_VISITA = [
+    ("PENDIENTE", "Pendiente"),
+    ("CONFIRMADA", "Confirmada"),
+    ("REALIZADA", "Realizada"),
+    ("CANCELADA", "Cancelada"),
+]
 
 
 class Oficina(EliminacionLogicaModel):
@@ -275,6 +280,13 @@ class Visita(EliminacionLogicaModel):
 
     id_visita = models.AutoField(
         primary_key=True
+    )
+
+    estado = models.CharField(
+        max_length=10,
+        choices=ESTADOS_VISITA,
+        default="CONFIRMADA",
+        db_default="CONFIRMADA"
     )
 
     id_inmueble = models.ForeignKey(

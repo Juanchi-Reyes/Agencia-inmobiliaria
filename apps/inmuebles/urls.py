@@ -287,4 +287,40 @@ urlpatterns = [
         name="desactivar_ubicacion"
     ),
 
+    # ============================================================
+    # PORTAL DEL CLIENTE
+    # ============================================================
+    path(
+        "<int:inmueble_id>/solicitar-visita/",
+        views.solicitar_visita_cliente,
+        name="solicitar_visita"
+    ),
+
+    path(
+        "mis-visitas/",
+        views.mis_visitas,
+        name="mis_visitas"
+    ),
+
+    path(
+        "mis-visitas/<int:visita_id>/",
+        views.detalle_mi_visita,
+        name="detalle_mi_visita"
+    ),
+
+    path(
+        "mis-visitas/<int:visita_id>/cancelar/",
+        views.cancelar_mi_visita,
+        name="cancelar_mi_visita"
+    ),
+
+    # ============================================================
+    # GESTIÓN ADMINISTRATIVA DE ESTADOS
+    # ============================================================
+    path(
+        "gestion/visitas/<int:visita_id>/estado/",
+        views.cambiar_estado_visita_view,
+        name="cambiar_estado_visita"
+    ),
+
 ]

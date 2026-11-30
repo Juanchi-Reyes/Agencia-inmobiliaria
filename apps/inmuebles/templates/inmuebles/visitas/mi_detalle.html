@@ -1,0 +1,230 @@
+{% extends "cuentas/base.html" %}
+
+{% block titulo %}
+Mi visita #{{ visita.pk }}
+{% endblock %}
+
+{% block contenido %}
+
+<section class="detalle-inmueble-page">
+
+    <div class="detalle-navegacion">
+
+        <a href="{% url 'inmuebles:mis_visitas' %}"
+           class="boton boton-secundario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">arrow_back</span>
+
+            Volver a mis visitas
+
+        </a>
+
+    </div>
+
+    <header class="detalle-encabezado">
+
+        <div>
+
+            <span class="detalle-referencia">
+                VISITA #{{ visita.pk }}
+            </span>
+
+            <h1>Detalle de mi visita</h1>
+
+            {% include "inmuebles/visitas/_estado.html" %}
+
+        </div>
+
+    </header>
+
+    <section class="detalle-bloque">
+
+        <div class="detalle-bloque-titulo">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">calendar_month</span>
+
+            <h2>Información de la visita</h2>
+
+        </div>
+
+        <div class="detalle-datos-grid">
+
+            <div class="detalle-dato">
+                <span>Cliente</span>
+                <strong>{{ visita.id_cliente.nombre }}</strong>
+            </div>
+
+            <div class="detalle-dato">
+                <span>Inmueble</span>
+                <strong>{{ visita.id_inmueble.referencia }}</strong>
+            </div>
+
+            <div class="detalle-dato">
+                <span>Tipo</span>
+                <strong>
+                    {{ visita.id_inmueble.get_tipo_display }}
+                </strong>
+            </div>
+
+            <div class="detalle-dato">
+                <span>Fecha programada</span>
+                <strong>
+                    {{ visita.fecha_hora|date:"d/m/Y H:i" }}
+                </strong>
+            </div>
+
+            <div class="detalle-dato">
+                <span>Estado</span>
+                <strong>{{ visita.get_estado_display }}</strong>
+            </div>
+
+        </div>
+
+        <div class="visita-comentarios">
+
+            <h3>Observaciones</h3>
+
+            <p>
+                {{ visita.comentario|default:"Sin observaciones"|linebreaksbr }}
+            </p>
+
+        </div>
+
+        {% if visita.id_inmueble.activo %}
+
+        <a href="{% url 'inmuebles:detalle' visita.id_inmueble_id %}"
+           class="boton boton-secundario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">home</span>
+
+            Ver inmueble
+
+        </a>
+
+        {% endif %}
+
+    </section>
+
+    <section class="detalle-bloque">
+
+        <div class="detalle-bloque-titulo">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">info</span>
+
+            <h2>Seguimiento</h2>
+
+        </div>
+
+        <div class="portal-visita-aviso">
+
+            {% if visita.estado == "PENDIENTE" %}
+
+                <p>
+                    Tu solicitud está pendiente de
+                    confirmación por la inmobiliaria.
+                </p>
+
+            {% elif visita.estado == "CONFIRMADA" %}
+
+                <p>
+                    La inmobiliaria ha confirmado
+                    tu visita.
+                </p>
+
+            {% elif visita.estado == "REALIZADA" %}
+
+                <p>
+                    La inmobiliaria ha registrado
+                    esta visita como realizada.
+                </p>
+
+            {% elif visita.estado == "CANCELADA" %}
+
+                <p>
+                    Esta visita fue cancelada.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        {% if visita.estado == "PENDIENTE" or visita.estado == "CONFIRMADA" %}
+
+            {% if not visita.id_inmueble.activo %}
+
+            <p class="visita-nota-estado">
+
+                El inmueble ya no está disponible.
+                Contacta con la inmobiliaria.
+
+            </p>
+
+            {% endif %}
+
+        {% endif %}
+
+        {% if puede_cancelar %}
+
+        <details class="reportes-confirmacion">
+
+            <summary>Cancelar mi visita</summary>
+
+            <p>
+                Si cancelas esta visita, permanecerá
+                en tu historial con estado Cancelada.
+            </p>
+
+            <form method="POST"
+                  action="{% url 'inmuebles:cancelar_mi_visita' visita.pk %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="boton boton-peligro">
+
+                    <span class="material-symbols-outlined"
+                          aria-hidden="true">event_busy</span>
+
+                    Confirmar cancelación
+
+                </button>
+
+            </form>
+
+        </details>
+
+        {% else %}
+
+        <span class="accion-bloqueada"
+              tabindex="0"
+              title="{{ motivo_cancelacion }}"
+              aria-label="{{ motivo_cancelacion }}">
+
+            <button type="button"
+                    class="boton visita-boton-bloqueado"
+                    disabled>
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">lock</span>
+
+                Cancelación no disponible
+
+            </button>
+
+        </span>
+
+        <p class="visita-nota-estado">
+            {{ motivo_cancelacion }}
+        </p>
+
+        {% endif %}
+
+    </section>
+
+</section>
+
+{% endblock %}

@@ -774,6 +774,16 @@ class VisitaForm(forms.ModelForm):
         ]
 
         if self.instance and self.instance.pk:
+            self.fields["id_cliente"].disabled = True
+            self.fields["id_inmueble"].disabled = True
+            self.fields["id_cliente"].help_text = (
+                "El cliente no puede cambiarse después "
+                "de registrar la visita."
+            )
+            self.fields["id_inmueble"].help_text = (
+                "El inmueble no puede cambiarse después "
+                "de registrar la visita."
+            )
             fecha = self.instance.fecha_hora
 
             if fecha:
@@ -1051,3 +1061,63 @@ class ZonaForm(forms.ModelForm):
             )
 
         return nombre
+    
+
+class SolicitarVisitaForm(forms.Form):
+
+    fecha_hora = forms.DateTimeField(
+        label="Fecha y hora de la visita",
+
+        input_formats=[
+            "%Y-%m-%dT%H:%M",
+        ],
+
+        widget=forms.DateTimeInput(
+            format="%Y-%m-%dT%H:%M",
+            attrs={
+                "type": "datetime-local",
+                "step": "60",
+            }
+        )
+    )
+
+    comentario = forms.CharField(
+        label="Observaciones",
+        required=False,
+        max_length=1000,
+
+        widget=forms.Textarea(
+            attrs={
+                "rows": 5,
+                "maxlength": 1000,
+                "placeholder": (
+                    "Indica cualquier información "
+                    "relevante para coordinar tu visita..."
+                ),
+            }
+        )
+    )
+
+    def __init__(self, *args, **kwargs):
+
+        super().__init__(*args, **kwargs)
+
+        ahora = timezone.localtime()
+
+        self.fields["fecha_hora"].widget.attrs["min"] = (
+            ahora.strftime("%Y-%m-%dT%H:%M")
+        )
+
+    def clean_fecha_hora(self):
+
+        fecha = self.cleaned_data["fecha_hora"]
+
+        if fecha <= timezone.now():
+
+            raise forms.ValidationError(
+                "La fecha de la visita debe ser futura."
+            )
+
+        return fecha
+    
+

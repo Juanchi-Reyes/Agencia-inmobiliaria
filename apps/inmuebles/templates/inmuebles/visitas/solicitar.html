@@ -1,0 +1,154 @@
+{% extends "cuentas/base.html" %}
+
+{% block titulo %}
+Solicitar visita
+{% endblock %}
+
+{% block contenido %}
+
+<section class="inmueble-form-page">
+
+    <div class="form-page-header">
+
+        <div>
+            <span class="eyebrow">PORTAL DEL CLIENTE</span>
+
+            <h1>Solicitar visita</h1>
+
+            <p>
+                Selecciona una fecha para conocer
+                este inmueble.
+            </p>
+        </div>
+
+        <a href="{% url 'inmuebles:detalle' inmueble.pk %}"
+           class="boton boton-secundario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">arrow_back</span>
+
+            Volver al inmueble
+
+        </a>
+
+    </div>
+
+    <section class="detalle-bloque">
+
+        <div class="detalle-bloque-titulo">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">home</span>
+
+            <h2>Inmueble seleccionado</h2>
+
+        </div>
+
+        <div class="detalle-datos-grid">
+
+            <div class="detalle-dato">
+                <span>Referencia</span>
+                <strong>{{ inmueble.referencia }}</strong>
+            </div>
+
+            <div class="detalle-dato">
+                <span>Tipo</span>
+                <strong>{{ inmueble.get_tipo_display }}</strong>
+            </div>
+
+            <div class="detalle-dato">
+                <span>Dirección</span>
+                <strong>{{ inmueble.direccion }}</strong>
+            </div>
+
+            <div class="detalle-dato">
+                <span>Superficie</span>
+                <strong>{{ inmueble.superficie_m2 }} m²</strong>
+            </div>
+
+            <div class="detalle-dato">
+                <span>Solicitante</span>
+                <strong>{{ cliente.nombre }}</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <form method="POST"
+          class="inmueble-form">
+
+        {% csrf_token %}
+
+        <section class="form-section">
+
+            <h2>Información de la visita</h2>
+
+            {% if formulario.non_field_errors %}
+
+            <div class="form-alert" role="alert">
+                {{ formulario.non_field_errors }}
+            </div>
+
+            {% endif %}
+
+            {% for campo in formulario %}
+
+            <div class="form-group">
+
+                {{ campo.label_tag }}
+                {{ campo }}
+
+                {% for error in campo.errors %}
+
+                <span class="field-error" role="alert">
+                    {{ error }}
+                </span>
+
+                {% endfor %}
+
+            </div>
+
+            {% endfor %}
+
+            <div class="portal-visita-aviso">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">info</span>
+
+                <p>
+                    Tu solicitud quedará pendiente
+                    hasta que la inmobiliaria confirme
+                    su disponibilidad.
+                </p>
+
+            </div>
+
+        </section>
+
+        <div class="form-actions">
+
+            <a href="{% url 'inmuebles:detalle' inmueble.pk %}"
+               class="boton boton-secundario">
+
+                Cancelar
+
+            </a>
+
+            <button type="submit"
+                    class="boton boton-primario">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">calendar_month</span>
+
+                Solicitar visita
+
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

@@ -480,9 +480,12 @@ CREATE TABLE inmueble_caracteristica (
 -- ============================================================
 
 CREATE TABLE visita (
+
     id_visita INT AUTO_INCREMENT PRIMARY KEY,
 
     activo BOOLEAN NOT NULL DEFAULT TRUE,
+
+    estado VARCHAR(10) NOT NULL DEFAULT 'CONFIRMADA',
 
     id_inmueble INT NOT NULL,
 
@@ -491,6 +494,16 @@ CREATE TABLE visita (
     fecha_hora DATETIME NOT NULL,
 
     comentario TEXT NULL,
+
+    CONSTRAINT chk_visita_estado
+        CHECK (
+            estado IN (
+                'PENDIENTE',
+                'CONFIRMADA',
+                'REALIZADA',
+                'CANCELADA'
+            )
+        ),
 
     CONSTRAINT fk_visita_inmueble
         FOREIGN KEY (id_inmueble)

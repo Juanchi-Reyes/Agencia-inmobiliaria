@@ -3,6 +3,7 @@ import re
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db.models import Q
+from django.utils import timezone
 
 from apps.inmuebles.models import (
     Inmueble,
@@ -33,6 +34,8 @@ from apps.inmuebles.clientes_services import (
 )
 
 from apps.inmuebles.visitas_services import (
+    ESTADOS_ABIERTOS,
+    motivo_visita_duplicada,
     reactivar_visita,
 )
 
@@ -163,6 +166,7 @@ CATEGORIAS = {
             "id_cliente__nombre",
             "id_inmueble__referencia",
             "comentario",
+            "estado",
         ),
         "relaciones": (
             "id_cliente",
@@ -174,6 +178,7 @@ CATEGORIAS = {
             ("Inmueble", "id_inmueble.referencia"),
             ("Cliente", "id_cliente.nombre"),
             ("Fecha y hora", "fecha_hora"),
+            ("Estado comercial", "get_estado_display"),
             ("Comentario", "comentario"),
         ),
     },
@@ -625,6 +630,22 @@ def motivo_bloqueo_elemento(tipo, registro):
                 "Primero debes reactivar "
                 "el inmueble asociado."
             )
+
+        if (
+            registro.estado in ESTADOS_ABIERTOS
+            and registro.fecha_hora > timezone.now()
+        ):
+
+            motivo = motivo_visita_duplicada(
+                registro.id_cliente_id,
+                registro.id_inmueble_id,
+                registro.fecha_hora,
+                excluir_id=registro.pk
+            )
+
+            if motivo:
+
+                return motivo
 
     elif tipo == "caracteristicas-asignadas":
 

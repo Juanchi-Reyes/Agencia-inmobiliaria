@@ -82,25 +82,13 @@ Visita #{{ visita.pk }}
             <div class="detalle-dato">
                 <span>Estado de la visita</span>
                 <strong>
-                    {% if visita.fecha_hora < ahora %}
-                        <span class="estado-visita estado-visita-pasada">
-                            Pasada
-                        </span>
-                    {% elif not visita.id_cliente.activo or not visita.id_inmueble.activo %}
-                        <span class="estado-visita estado-visita-no-disponible">
-                            No disponible
-                        </span>
-                    {% else %}
-                        <span class="estado-visita estado-visita-proxima">
-                            Próxima
-                        </span>
-                    {% endif %}
+                    {% include "inmuebles/visitas/_estado.html" %}
                 </strong>
             </div>
 
         </div>
 
-        {% if visita.fecha_hora >= ahora %}
+        {% if visita.estado == "PENDIENTE" or visita.estado == "CONFIRMADA" %}
             {% if not visita.id_cliente.activo or not visita.id_inmueble.activo %}
                 <div class="visita-advertencia"
                      role="status">
@@ -158,6 +146,103 @@ Visita #{{ visita.pk }}
 
     </section>
 
+    {% if puede_editar %}
+    <section class="detalle-bloque">
+
+        <div class="detalle-bloque-titulo">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">published_with_changes</span>
+
+            <h2>Gestionar estado de la visita</h2>
+
+        </div>
+
+        <p>
+            Estado actual:
+            <strong>{{ visita.get_estado_display }}</strong>
+        </p>
+
+        <div class="portal-acciones-estado">
+
+            {% for opcion in opciones_estado %}
+
+                {% if opcion.motivo %}
+
+                <span class="accion-bloqueada"
+                      tabindex="0"
+                      title="{{ opcion.motivo }}"
+                      aria-label="{{ opcion.motivo }}">
+
+                    <button type="button"
+                            class="boton visita-boton-bloqueado"
+                            disabled>
+
+                        <span class="material-symbols-outlined"
+                              aria-hidden="true">
+                            {{ opcion.icono }}
+                        </span>
+
+                        {{ opcion.etiqueta }}
+
+                    </button>
+
+                </span>
+
+                {% else %}
+
+                <details class="portal-confirmar-estado">
+
+                    <summary>
+
+                        <span class="material-symbols-outlined"
+                              aria-hidden="true">
+                            {{ opcion.icono }}
+                        </span>
+
+                        {{ opcion.etiqueta }}
+
+                    </summary>
+
+                    <p>
+                        ¿Confirmas este cambio de estado?
+                    </p>
+
+                    <form method="POST"
+                          action="{% url 'inmuebles:cambiar_estado_visita' visita.pk %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                name="estado"
+                                value="{{ opcion.destino }}"
+                                class="boton {% if opcion.destino == 'CANCELADA' %}boton-peligro{% else %}boton-primario{% endif %}">
+
+                            Confirmar
+
+                        </button>
+
+                    </form>
+
+                </details>
+
+                {% endif %}
+
+            {% empty %}
+
+            <p>
+                Esta visita ha finalizado su ciclo
+                comercial. No admite nuevos cambios
+                de estado.
+            </p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+    {% endif %}
+
     <section class="detalle-bloque">
         <div class="detalle-bloque-titulo">
             <span class="material-symbols-outlined"
@@ -168,12 +253,40 @@ Visita #{{ visita.pk }}
         <div class="detalle-acciones">
 
             {% if puede_editar %}
-            <a href="{% url 'inmuebles:editar_visita' visita.pk %}"
-               class="boton boton-primario">
-                <span class="material-symbols-outlined"
-                      aria-hidden="true">edit</span>
-                Editar visita
-            </a>
+
+                {% if motivo_edicion %}
+
+                <span class="accion-bloqueada"
+                      tabindex="0"
+                      title="{{ motivo_edicion }}">
+
+                    <button type="button"
+                            class="boton visita-boton-bloqueado"
+                            disabled>
+
+                        <span class="material-symbols-outlined"
+                              aria-hidden="true">edit</span>
+
+                        Editar visita
+
+                    </button>
+
+                </span>
+
+                {% else %}
+
+                <a href="{% url 'inmuebles:editar_visita' visita.pk %}"
+                   class="boton boton-primario">
+
+                    <span class="material-symbols-outlined"
+                          aria-hidden="true">edit</span>
+
+                    Editar visita
+
+                </a>
+
+                {% endif %}
+
             {% endif %}
 
             {% if puede_eliminar %}

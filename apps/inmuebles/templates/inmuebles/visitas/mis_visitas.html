@@ -1,0 +1,231 @@
+{% extends "cuentas/base.html" %}
+
+{% block titulo %}
+Mis visitas
+{% endblock %}
+
+{% block contenido %}
+
+<section class="visitas-page">
+
+    <div class="form-page-header">
+
+        <div>
+
+            <span class="eyebrow">PORTAL DEL CLIENTE</span>
+
+            <h1>Mis visitas</h1>
+
+            <p>
+                Consulta el estado de tus solicitudes
+                y visitas programadas.
+            </p>
+
+        </div>
+
+        <a href="{% url 'cuentas:panel_cliente' %}"
+           class="boton boton-secundario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">arrow_back</span>
+
+            Volver a mi panel
+
+        </a>
+
+    </div>
+
+    <form method="GET"
+          class="visitas-filtros">
+
+        <div class="form-group">
+
+            <label for="estado-visita">
+                Estado de la visita
+            </label>
+
+            <select name="estado"
+                    id="estado-visita">
+
+                <option value="">
+                    Todas las visitas
+                </option>
+
+                {% for valor, etiqueta in estados %}
+
+                <option value="{{ valor }}"
+                    {% if estado == valor %}selected{% endif %}>
+
+                    {{ etiqueta }}
+
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <button type="submit"
+                class="boton boton-primario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">filter_alt</span>
+
+            Filtrar
+
+        </button>
+
+        <a href="{% url 'inmuebles:mis_visitas' %}"
+           class="boton boton-secundario">
+
+            Limpiar
+
+        </a>
+
+    </form>
+
+    <p>
+        Visitas encontradas:
+        <strong>{{ visitas.paginator.count }}</strong>
+    </p>
+
+    <div class="visitas-tabla-contenedor">
+
+        <table class="visitas-tabla">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Inmueble</th>
+                    <th>Fecha y hora</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for visita in visitas %}
+
+                <tr>
+
+                    <td>#{{ visita.pk }}</td>
+
+                    <td>
+
+                        <strong>
+                            {{ visita.id_inmueble.referencia }}
+                        </strong>
+
+                        <small class="visita-nota-estado">
+                            {{ visita.id_inmueble.get_tipo_display }}
+                        </small>
+
+                    </td>
+
+                    <td>
+                        {{ visita.fecha_hora|date:"d/m/Y H:i" }}
+                    </td>
+
+                    <td>
+
+                        {% include "inmuebles/visitas/_estado.html" %}
+
+                    </td>
+
+                    <td>
+
+                        <div class="acciones-tabla">
+
+                            <a href="{% url 'inmuebles:detalle_mi_visita' visita.pk %}"
+                               class="accion-detalle"
+                               title="Consultar mi visita"
+                               aria-label="Consultar visita {{ visita.pk }}">
+
+                                <span class="material-symbols-outlined"
+                                      aria-hidden="true">visibility</span>
+
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="5"
+                        class="visitas-sin-datos">
+
+                        No tienes visitas para
+                        los filtros seleccionados.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% if visitas.has_other_pages %}
+
+    <nav class="visitas-paginacion"
+         aria-label="Paginación">
+
+        {% if visitas.has_previous %}
+
+        <a href="?estado={{ estado|urlencode }}&page={{ visitas.previous_page_number }}"
+           class="boton boton-secundario">
+
+            Anterior
+
+        </a>
+
+        {% endif %}
+
+        <span>
+            Página {{ visitas.number }}
+            de {{ visitas.paginator.num_pages }}
+        </span>
+
+        {% if visitas.has_next %}
+
+        <a href="?estado={{ estado|urlencode }}&page={{ visitas.next_page_number }}"
+           class="boton boton-secundario">
+
+            Siguiente
+
+        </a>
+
+        {% endif %}
+
+    </nav>
+
+    {% endif %}
+
+    <div class="form-actions">
+
+        <a href="{% url 'inmuebles:lista' %}"
+           class="boton boton-primario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">home</span>
+
+            Explorar inmuebles
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

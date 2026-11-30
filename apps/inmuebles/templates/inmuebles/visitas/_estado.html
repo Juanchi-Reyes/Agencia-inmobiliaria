@@ -1,0 +1,21 @@
+<span class="estado-visita visita-estado-{{ visita.estado|lower }}">
+    {{ visita.get_estado_display }}
+</span>
+
+{% if visita.estado == "PENDIENTE" or visita.estado == "CONFIRMADA" %}
+
+    {% if not visita.id_cliente.activo or not visita.id_inmueble.activo %}
+
+        <small class="visita-nota-estado">
+            Dependencia desactivada
+        </small>
+
+    {% elif visita.fecha_hora < ahora %}
+
+        <small class="visita-nota-estado">
+            Fecha programada vencida
+        </small>
+
+    {% endif %}
+
+{% endif %}

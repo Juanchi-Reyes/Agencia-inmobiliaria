@@ -12,6 +12,7 @@ from django.views.decorators.http import (
     require_http_methods,
     require_POST,
 )
+from django.views.decorators.cache import never_cache
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
@@ -19,6 +20,7 @@ from django.db import IntegrityError, DatabaseError
 from django.db.models import Count, Exists, OuterRef, Prefetch, Q
 from django.utils import timezone
 
+from apps.cuentas.decorators import rol_requerido
 from apps.cuentas.roles import obtener_rol
 
 from .models import (
@@ -38,6 +40,7 @@ from .models import (
     Visita,
     Oficina,
     Zona,
+    ESTADOS_VISITA,
 )
 
 from .forms import (
@@ -57,6 +60,7 @@ from .forms import (
     VincularUsuarioClienteForm,
     OficinaForm,
     ZonaForm,
+    SolicitarVisitaForm,
 )
 from .ubicaciones_services import (
     crear_ubicacion,
@@ -99,6 +103,15 @@ from .visitas_services import (
     crear_visita,
     actualizar_visita,
     desactivar_visita,
+    ESTADOS_ABIERTOS,
+    TRANSICIONES_VISITA,
+    obtener_cliente_autenticado,
+    solicitar_visita,
+    cancelar_visita_cliente,
+    cambiar_estado_visita,
+    motivo_cambio_estado,
+    motivo_cancelacion_cliente,
+    motivo_visita_duplicada,
 )
 
 
@@ -1222,6 +1235,32 @@ def detalle_inmueble(request, inmueble_id):
             .order_by("id_estancia__nombre")
         )
 
+    es_cliente = (
+        usuario.is_authenticated
+        and usuario.is_active
+        and obtener_rol(usuario) == "Cliente"
+    )
+
+    motivo_solicitud = ""
+
+    if es_cliente:
+
+        if not Cliente.objects.activos().filter(
+            usuario_id=usuario.pk
+        ).exists():
+
+            motivo_solicitud = (
+                "Tu cuenta no tiene un perfil "
+                "de cliente activo asociado."
+            )
+
+        elif not inmueble.ofertas_precargadas:
+
+            motivo_solicitud = (
+                "Este inmueble no tiene ofertas "
+                "comerciales activas."
+            )
+
     # --------------------------------------------------------
     # 5. Renderizar
     # --------------------------------------------------------
@@ -1238,6 +1277,11 @@ def detalle_inmueble(request, inmueble_id):
             "puede_editar": puede_editar,
             "puede_crear_oferta": puede_crear_oferta,
             "puede_eliminar": puede_eliminar,
+            "es_cliente": es_cliente,
+            "puede_solicitar_visita": (
+                es_cliente and not motivo_solicitud
+            ),
+            "motivo_solicitud": motivo_solicitud,
         }
     )
 
@@ -2201,6 +2245,14 @@ def listar_visitas(request):
         "estado", "todas"
     )
 
+    situacion = request.GET.get(
+        "situacion",
+        ""
+    )
+
+    if situacion not in dict(ESTADOS_VISITA):
+        situacion = ""
+
     visitas = (
         Visita.objects.activos()
         .select_related(
@@ -2208,6 +2260,11 @@ def listar_visitas(request):
             "id_inmueble"
         )
     )
+
+    if situacion:
+        visitas = visitas.filter(
+            estado=situacion
+        )
 
     if busqueda:
 
@@ -2226,7 +2283,8 @@ def listar_visitas(request):
         visitas = visitas.filter(
             fecha_hora__gte=ahora,
             id_cliente__activo=True,
-            id_inmueble__activo=True
+            id_inmueble__activo=True,
+            estado__in=ESTADOS_ABIERTOS
         )
 
     # Visitas históricas.
@@ -2242,7 +2300,8 @@ def listar_visitas(request):
     elif filtro == "no_disponibles":
 
         visitas = visitas.filter(
-            fecha_hora__gte=ahora
+            fecha_hora__gte=ahora,
+            estado__in=ESTADOS_ABIERTOS
         ).filter(
             Q(id_cliente__activo=False)
             | Q(id_inmueble__activo=False)
@@ -2277,6 +2336,8 @@ def listar_visitas(request):
             "visitas": pagina,
             "busqueda": busqueda,
             "filtro": filtro,
+            "situacion": situacion,
+            "estados_visita": ESTADOS_VISITA,
             "ahora": ahora,
 
             "puede_eliminar": (
@@ -2375,12 +2436,71 @@ def detalle_visita(request, visita_id):
         ).exists()
     )
 
+    opciones_estado = []
+
+    acciones_estado = {
+        "CONFIRMADA": (
+            "Confirmar visita",
+            "event_available",
+        ),
+
+        "REALIZADA": (
+            "Marcar como realizada",
+            "task_alt",
+        ),
+
+        "CANCELADA": (
+            "Cancelar visita",
+            "event_busy",
+        ),
+    }
+
+    for destino in TRANSICIONES_VISITA.get(
+        visita.estado,
+        ()
+    ):
+
+        etiqueta, icono = acciones_estado[destino]
+
+        motivo = motivo_cambio_estado(
+            visita,
+            destino
+        )
+
+        opciones_estado.append({
+            "destino": destino,
+            "etiqueta": etiqueta,
+            "icono": icono,
+            "motivo": motivo,
+        })
+
+    motivo_edicion = ""
+
+    if visita.estado not in ESTADOS_ABIERTOS:
+
+        motivo_edicion = (
+            "Las visitas realizadas o canceladas "
+            "no pueden editarse."
+        )
+
+    elif (
+        not visita.id_cliente.activo
+        or not visita.id_inmueble.activo
+    ):
+
+        motivo_edicion = (
+            "El cliente o el inmueble asociado "
+            "está desactivado."
+        )
+
     return render(
         request,
         "inmuebles/visitas/detalle.html",
         {
             "visita": visita,
             "ahora": timezone.now(),
+            "opciones_estado": opciones_estado,
+            "motivo_edicion": motivo_edicion,
             "puede_editar": request.user.has_perm(
                 "inmuebles.change_inmueble"
             ),
@@ -2407,6 +2527,35 @@ def editar_visita(request, visita_id):
         Visita.objects.activos(),
         pk=visita_id
     )
+
+    if visita.estado not in ESTADOS_ABIERTOS:
+
+        messages.error(
+            request,
+            "Las visitas realizadas o canceladas "
+            "no pueden editarse."
+        )
+
+        return redirect(
+            "inmuebles:detalle_visita",
+            visita_id=visita.pk
+        )
+
+    if (
+        not visita.id_cliente.activo
+        or not visita.id_inmueble.activo
+    ):
+
+        messages.error(
+            request,
+            "Primero debes recuperar las "
+            "dependencias de la visita."
+        )
+
+        return redirect(
+            "inmuebles:detalle_visita",
+            visita_id=visita.pk
+        )
 
     if request.method == "POST":
         formulario = VisitaForm(
@@ -3275,3 +3424,330 @@ def desactivar_ubicacion_view(
         "inmuebles:ubicaciones",
         tipo=tipo
     )
+
+# ============================================================
+# PORTAL DEL CLIENTE
+# ============================================================
+
+@rol_requerido("Cliente")
+@permission_required(
+    "inmuebles.view_inmueble",
+    raise_exception=True
+)
+@require_http_methods(["GET", "POST"])
+@never_cache
+def solicitar_visita_cliente(request, inmueble_id):
+
+    cliente = obtener_cliente_autenticado(
+        request.user
+    )
+
+    inmueble = get_object_or_404(
+        Inmueble.objects.activos(),
+        pk=inmueble_id
+    )
+
+    if not Oferta.objects.activos().filter(
+        id_inmueble_id=inmueble.pk
+    ).exists():
+
+        messages.error(
+            request,
+            "Este inmueble no dispone de "
+            "ofertas comerciales activas."
+        )
+
+        return redirect(
+            "inmuebles:detalle",
+            inmueble_id=inmueble.pk
+        )
+
+    formulario = SolicitarVisitaForm(
+        request.POST
+        if request.method == "POST"
+        else None
+    )
+
+    if request.method == "POST" and formulario.is_valid():
+
+        try:
+
+            visita = solicitar_visita(
+                usuario_id=request.user.pk,
+                inmueble_id=inmueble.pk,
+                fecha_hora=formulario.cleaned_data[
+                    "fecha_hora"
+                ],
+                comentario=formulario.cleaned_data[
+                    "comentario"
+                ]
+            )
+
+        except ValidationError as error:
+
+            formulario.add_error(
+                None,
+                " ".join(error.messages)
+            )
+
+        except DatabaseError:
+
+            formulario.add_error(
+                None,
+                "No fue posible registrar la solicitud."
+            )
+
+        else:
+
+            messages.success(
+                request,
+                "Tu solicitud fue registrada correctamente. "
+                "Espera la confirmación de la inmobiliaria."
+            )
+
+            return redirect(
+                "inmuebles:detalle_mi_visita",
+                visita_id=visita.pk
+            )
+
+    return render(
+        request,
+        "inmuebles/visitas/solicitar.html",
+        {
+            "cliente": cliente,
+            "inmueble": inmueble,
+            "formulario": formulario,
+        }
+    )
+    
+
+def consultar_visitas_cliente(usuario):
+
+    cliente = obtener_cliente_autenticado(usuario)
+
+    return (
+        Visita.objects.activos()
+        .filter(
+            id_cliente_id=cliente.pk,
+            id_cliente__usuario_id=usuario.pk,
+            id_cliente__activo=True
+        )
+        .select_related(
+            "id_cliente",
+            "id_inmueble"
+        )
+    )
+    
+
+@rol_requerido("Cliente")
+@permission_required(
+    "inmuebles.view_inmueble",
+    raise_exception=True
+)
+@require_GET
+@never_cache
+def mis_visitas(request):
+
+    visitas = consultar_visitas_cliente(
+        request.user
+    )
+
+    estado = request.GET.get(
+        "estado",
+        ""
+    )
+
+    estados_validos = dict(ESTADOS_VISITA)
+
+    if estado in estados_validos:
+
+        visitas = visitas.filter(
+            estado=estado
+        )
+
+    else:
+
+        estado = ""
+
+    visitas = visitas.order_by(
+        "-fecha_hora",
+        "-pk"
+    )
+
+    pagina = Paginator(
+        visitas,
+        10
+    ).get_page(
+        request.GET.get("page")
+    )
+
+    return render(
+        request,
+        "inmuebles/visitas/mis_visitas.html",
+        {
+            "visitas": pagina,
+            "estado": estado,
+            "estados": ESTADOS_VISITA,
+            "ahora": timezone.now(),
+        }
+    )
+    
+
+@rol_requerido("Cliente")
+@permission_required(
+    "inmuebles.view_inmueble",
+    raise_exception=True
+)
+@require_GET
+@never_cache
+def detalle_mi_visita(request, visita_id):
+
+    visita = get_object_or_404(
+        consultar_visitas_cliente(request.user),
+        pk=visita_id
+    )
+
+    motivo = motivo_cancelacion_cliente(
+        visita
+    )
+
+    return render(
+        request,
+        "inmuebles/visitas/mi_detalle.html",
+        {
+            "visita": visita,
+            "ahora": timezone.now(),
+
+            "puede_cancelar": not bool(motivo),
+
+            "motivo_cancelacion": motivo,
+        }
+    )
+    
+
+@rol_requerido("Cliente")
+@permission_required(
+    "inmuebles.view_inmueble",
+    raise_exception=True
+)
+@require_POST
+def cancelar_mi_visita(request, visita_id):
+
+    try:
+
+        cancelar_visita_cliente(
+            usuario_id=request.user.pk,
+            visita_id=visita_id
+        )
+
+    except Visita.DoesNotExist as error:
+
+        raise Http404(
+            "La visita solicitada no existe."
+        ) from error
+
+    except ValidationError as error:
+
+        messages.error(
+            request,
+            " ".join(error.messages)
+        )
+
+    except DatabaseError:
+
+        messages.error(
+            request,
+            "No fue posible cancelar la visita."
+        )
+
+    else:
+
+        messages.success(
+            request,
+            "Tu visita fue cancelada correctamente."
+        )
+
+    return redirect(
+        "inmuebles:detalle_mi_visita",
+        visita_id=visita_id
+    )
+    
+
+# ============================================================
+# CAMBIOS ADMINISTRATIVOS DE ESTADO DE VISITAS
+# ============================================================
+
+@login_required
+@permission_required(
+    "inmuebles.change_inmueble",
+    raise_exception=True
+)
+@require_POST
+def cambiar_estado_visita_view(request, visita_id):
+
+    verificar_personal_interno(
+        request.user
+    )
+
+    destino = request.POST.get(
+        "estado",
+        ""
+    )
+
+    if destino not in (
+        "CONFIRMADA",
+        "REALIZADA",
+        "CANCELADA",
+    ):
+
+        messages.error(
+            request,
+            "El estado solicitado no es válido."
+        )
+
+        return redirect(
+            "inmuebles:detalle_visita",
+            visita_id=visita_id
+        )
+
+    try:
+
+        visita = cambiar_estado_visita(
+            visita_id,
+            destino
+        )
+
+    except Visita.DoesNotExist as error:
+
+        raise Http404(
+            "La visita no existe."
+        ) from error
+
+    except ValidationError as error:
+
+        messages.error(
+            request,
+            " ".join(error.messages)
+        )
+
+    except DatabaseError:
+
+        messages.error(
+            request,
+            "No fue posible actualizar el estado."
+        )
+
+    else:
+
+        messages.success(
+            request,
+            f"La visita ahora está "
+            f"{visita.get_estado_display().lower()}."
+        )
+
+    return redirect(
+        "inmuebles:detalle_visita",
+        visita_id=visita_id
+    )
+    
+

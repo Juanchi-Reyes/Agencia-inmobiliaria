@@ -15,6 +15,7 @@ from apps.inmuebles.models import (
     Visita,
     TIPOS_INMUEBLE,
 )
+from apps.inmuebles.models import ESTADOS_VISITA
 
 from .models import Reporte, PERIODOS
 from .indicadores import TITULOS_INDICADORES
@@ -268,12 +269,25 @@ def construir_consultas(datos):
 
     return {
         "inmuebles": inmuebles,
+
         "ofertas": ofertas,
+
         "precios": ofertas_con_precio,
+
         "propietarios": propietarios,
+
         "clientes": clientes,
+
         "usuarios": usuarios,
-        "visitas": visitas,
+
+        "visitas_todas": visitas,
+
+        "visitas": visitas.filter(
+            estado__in=[
+                "CONFIRMADA",
+                "REALIZADA",
+            ]
+        ),
     }
 
 
@@ -587,6 +601,56 @@ def calcular_indicador(clave, consultas, datos):
     clientes = consultas["clientes"]
     usuarios = consultas["usuarios"]
     visitas = consultas["visitas"]
+    visitas_todas = consultas["visitas_todas"]
+
+    estados_indicadores = {
+        "visitas_pendientes": "PENDIENTE",
+        "visitas_confirmadas": "CONFIRMADA",
+        "visitas_realizadas": "REALIZADA",
+        "visitas_canceladas": "CANCELADA",
+    }
+
+    if clave in estados_indicadores:
+        cantidad = visitas_todas.filter(
+            estado=estados_indicadores[clave]
+        ).count()
+
+        return resultado_numero(
+            clave,
+            cantidad
+        )
+
+    if clave == "visitas_estado":
+        grupos = (
+            visitas_todas.order_by()
+            .values("estado")
+            .annotate(cantidad=Count("pk"))
+        )
+
+        cantidades = {
+            grupo["estado"]: grupo["cantidad"]
+            for grupo in grupos
+        }
+
+        filas = [
+            [
+                etiqueta,
+                cantidades.get(estado, 0)
+            ]
+            for estado, etiqueta in ESTADOS_VISITA
+        ]
+
+        filas.sort(
+            key=lambda fila: fila[1],
+            reverse=(datos["orden"] == "desc")
+        )
+
+        return resultado_tabla(
+            clave,
+            ["Estado", "Cantidad"],
+            filas,
+            grafico=True
+        )
 
     orden = datos["orden"]
     limite = datos["limite"]
@@ -925,6 +989,13 @@ def preparar_parametros(datos):
             "valores sin registrar."
         ),
     }
+    parametros["Criterio de visitas"] = (
+        "Los indicadores generales de visitas incluyen "
+        "visitas confirmadas y realizadas. Los indicadores "
+        "por estado incluyen todas las visitas activas "
+        "con dependencias activas. Las fechas corresponden "
+        "a la programación de las visitas."
+    )
 
     if datos.get("tipo_inmueble"):
 

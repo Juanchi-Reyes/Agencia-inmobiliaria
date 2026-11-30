@@ -35,6 +35,11 @@ INDICADORES = {
         ("visitas_inmueble", "Visitas por inmueble"),
         ("visitas_zona", "Visitas por zona"),
         ("top_inmuebles", "Ranking de inmuebles por visitas"),
+        ("visitas_pendientes", "Total de solicitudes pendientes"),
+        ("visitas_confirmadas", "Total de visitas confirmadas"),
+        ("visitas_realizadas", "Total de visitas realizadas"),
+        ("visitas_canceladas", "Total de visitas canceladas"),
+        ("visitas_estado", "Distribución de visitas por estado"),
     ],
 
     "Ofertas y precios": [

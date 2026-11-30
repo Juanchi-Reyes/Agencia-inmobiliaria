@@ -22,9 +22,10 @@ from django.db import (
 from django.http import Http404
 from django.shortcuts import render, redirect
 from django.urls import reverse_lazy, reverse
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
-from apps.inmuebles.models import Cliente, Inmueble, Propietario, Oficina, Zona
+from apps.inmuebles.models import Cliente, Inmueble, Propietario, Oficina, Visita, Zona
 
 from .decorators import rol_requerido
 from .forms import (
@@ -203,10 +204,14 @@ def panel_vendedor(request):
 
 
 @rol_requerido("Cliente")
+@require_GET
+@never_cache
 def panel_cliente(request):
+
     if Cliente.objects.desactivados().filter(
         usuario=request.user
     ).exists():
+
         raise PermissionDenied(
             "Tu perfil de cliente se encuentra "
             "desactivado."
@@ -215,12 +220,50 @@ def panel_cliente(request):
     cliente = Cliente.objects.activos().filter(
         usuario=request.user
     ).first()
+
+    visitas = Visita.objects.none()
+
+    if cliente is not None:
+
+        visitas = Visita.objects.activos().filter(
+            id_cliente_id=cliente.pk,
+            id_cliente__usuario_id=request.user.pk,
+            id_cliente__activo=True
+        )
+
     contexto = {
+
         "cliente": cliente,
+
         "total_inmuebles": (
-            Inmueble.objects.activos().count()
+            Inmueble.objects.activos()
+            .filter(oferta__activo=True)
+            .distinct()
+            .count()
         ),
+
+        "total_visitas": visitas.count(),
+
+        "visitas_pendientes": visitas.filter(
+            estado="PENDIENTE"
+        ).count(),
+
+        "visitas_confirmadas": visitas.filter(
+            estado="CONFIRMADA",
+            fecha_hora__gt=timezone.now(),
+            id_inmueble__activo=True
+        ).count(),
+
+        "visitas_realizadas": visitas.filter(
+            estado="REALIZADA"
+        ).count(),
+
+        "visitas_canceladas": visitas.filter(
+            estado="CANCELADA"
+        ).count(),
+
     }
+
     return render(
         request,
         "cuentas/panel_cliente.html",

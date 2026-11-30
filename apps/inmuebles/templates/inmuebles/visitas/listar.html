@@ -71,6 +71,34 @@
             </select>
         </div>
 
+        <div class="form-group">
+
+            <label for="situacion-visita">
+                Estado comercial
+            </label>
+
+            <select id="situacion-visita"
+                    name="situacion">
+
+                <option value="">
+                    Todos los estados
+                </option>
+
+                {% for valor, etiqueta in estados_visita %}
+
+                <option value="{{ valor }}"
+                    {% if situacion == valor %}selected{% endif %}>
+
+                    {{ etiqueta }}
+
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
         <button type="submit" class="boton boton-primario">
             <span class="material-symbols-outlined"
                   aria-hidden="true">search</span>
@@ -137,33 +165,7 @@
                     </td>
 
                     <td>
-
-                        {% if visita.fecha_hora < ahora %}
-
-                            <span class="estado-visita estado-visita-pasada">
-
-                                Pasada
-
-                            </span>
-
-                        {% elif not visita.id_cliente.activo or not visita.id_inmueble.activo %}
-
-                            <span class="estado-visita estado-visita-no-disponible">
-
-                                No disponible
-
-                            </span>
-
-                        {% else %}
-
-                            <span class="estado-visita estado-visita-proxima">
-
-                                Próxima
-
-                            </span>
-
-                        {% endif %}
-
+                        {% include "inmuebles/visitas/_estado.html" %}
                     </td>
 
                     <td>
@@ -178,13 +180,55 @@
                             </a>
 
                             {% if perms.inmuebles.change_inmueble %}
-                            <a href="{% url 'inmuebles:editar_visita' visita.pk %}"
-                               class="accion-ofertas"
-                               title="Editar visita"
-                               aria-label="Editar visita">
-                                <span class="material-symbols-outlined"
-                                      aria-hidden="true">edit</span>
-                            </a>
+
+                                {% if visita.estado == "REALIZADA" or visita.estado == "CANCELADA" %}
+
+                                <span class="accion-bloqueada"
+                                      tabindex="0"
+                                      title="Las visitas realizadas o canceladas no pueden editarse.">
+
+                                    <button type="button"
+                                            class="accion-ofertas accion-eliminar-deshabilitada"
+                                            disabled>
+
+                                        <span class="material-symbols-outlined"
+                                              aria-hidden="true">edit</span>
+
+                                    </button>
+
+                                </span>
+
+                                {% elif not visita.id_cliente.activo or not visita.id_inmueble.activo %}
+
+                                <span class="accion-bloqueada"
+                                      tabindex="0"
+                                      title="Primero debes recuperar el cliente o el inmueble asociado.">
+
+                                    <button type="button"
+                                            class="accion-ofertas accion-eliminar-deshabilitada"
+                                            disabled>
+
+                                        <span class="material-symbols-outlined"
+                                              aria-hidden="true">edit</span>
+
+                                    </button>
+
+                                </span>
+
+                                {% else %}
+
+                                <a href="{% url 'inmuebles:editar_visita' visita.pk %}"
+                                   class="accion-ofertas"
+                                   title="Editar visita"
+                                   aria-label="Editar visita">
+
+                                    <span class="material-symbols-outlined"
+                                          aria-hidden="true">edit</span>
+
+                                </a>
+
+                                {% endif %}
+
                             {% endif %}
 
                             {% if puede_eliminar %}
@@ -242,7 +286,7 @@
 
         {% if visitas.has_previous %}
         <a class="boton boton-secundario"
-           href="?q={{ busqueda|urlencode }}&estado={{ filtro }}&page={{ visitas.previous_page_number }}">
+           href="?q={{ busqueda|urlencode }}&estado={{ filtro }}&situacion={{ situacion|urlencode }}&page={{ visitas.previous_page_number }}">
             Anterior
         </a>
         {% endif %}
@@ -254,7 +298,7 @@
 
         {% if visitas.has_next %}
         <a class="boton boton-secundario"
-           href="?q={{ busqueda|urlencode }}&estado={{ filtro }}&page={{ visitas.next_page_number }}">
+           href="?q={{ busqueda|urlencode }}&estado={{ filtro }}&situacion={{ situacion|urlencode }}&page={{ visitas.next_page_number }}">
             Siguiente
         </a>
         {% endif %}
