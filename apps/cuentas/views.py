@@ -772,7 +772,18 @@ def nueva_password_recuperacion(request):
 # MÓDULO CENTRAL DE ELEMENTOS DESACTIVADOS
 # ============================================================
 
-def obtener_configuracion_desactivados(tipo):
+def obtener_configuracion_desactivados(request, tipo):
+
+    if (
+        tipo == "reportes"
+        and not request.user.has_perm(
+            "reportes.view_reporte"
+        )
+    ):
+
+        raise PermissionDenied(
+            "No tienes permiso para consultar reportes."
+        )
 
     try:
 
@@ -814,6 +825,16 @@ def panel_desactivados(request):
 
     categorias = resumen_desactivados()
 
+    if not request.user.has_perm(
+        "reportes.view_reporte"
+    ):
+
+        categorias = [
+            categoria
+            for categoria in categorias
+            if categoria["tipo"] != "reportes"
+        ]
+
     total = sum(
         categoria["cantidad"]
         for categoria in categorias
@@ -842,7 +863,10 @@ def panel_desactivados(request):
 def listar_desactivados(request, tipo):
 
     configuracion = (
-        obtener_configuracion_desactivados(tipo)
+        obtener_configuracion_desactivados(
+            request,
+            tipo
+        )
     )
 
     busqueda = request.GET.get(
@@ -909,7 +933,10 @@ def detalle_desactivado(
 ):
 
     configuracion = (
-        obtener_configuracion_desactivados(tipo)
+        obtener_configuracion_desactivados(
+            request,
+            tipo
+        )
     )
 
     clave = obtener_clave_desactivados(
@@ -959,7 +986,10 @@ def reactivar_elemento_view(
 ):
 
     configuracion = (
-        obtener_configuracion_desactivados(tipo)
+        obtener_configuracion_desactivados(
+            request,
+            tipo
+        )
     )
 
     obtener_clave_desactivados(

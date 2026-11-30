@@ -1,0 +1,302 @@
+{% extends "cuentas/base.html" %}
+
+{% block titulo %}
+Historial de reportes
+{% endblock %}
+
+{% block contenido %}
+
+<section class="visitas-page">
+
+    <div class="form-page-header">
+
+        <div>
+
+            <span class="eyebrow">
+                ADMINISTRACIÓN
+            </span>
+
+            <h1>Reportes y estadísticas</h1>
+
+            <p>
+                Consulta los informes generados
+                y sus documentos asociados.
+            </p>
+
+        </div>
+
+        {% if perms.reportes.add_reporte %}
+
+        <a href="{% url 'reportes:generar' %}"
+           class="boton boton-primario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">add_chart</span>
+
+            Generar reporte
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+    <!-- FILTROS DEL HISTORIAL -->
+
+    <form method="GET"
+          class="reportes-filtros-historial">
+
+        {{ formulario.non_field_errors }}
+
+        <div class="reportes-filtros-grid">
+
+            {% for campo in formulario %}
+
+            <div class="form-group">
+
+                {{ campo.label_tag }}
+
+                {{ campo }}
+
+                {{ campo.errors }}
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="reportes-acciones">
+
+            <button type="submit"
+                    class="boton boton-primario">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">search</span>
+
+                Buscar
+
+            </button>
+
+            <a href="{% url 'reportes:listado' %}"
+               class="boton boton-secundario">
+
+                Limpiar
+
+            </a>
+
+            <a href="{% url 'cuentas:panel_administrador' %}"
+               class="boton boton-secundario">
+
+                Volver al panel
+
+            </a>
+
+        </div>
+
+    </form>
+
+    <p>
+        Reportes encontrados:
+        <strong>{{ reportes.paginator.count }}</strong>
+    </p>
+
+    <!-- HISTORIAL -->
+
+    <div class="visitas-tabla-contenedor">
+
+        <table class="visitas-tabla">
+
+            <thead>
+
+                <tr>
+
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Responsable</th>
+                    <th>Fecha de generación</th>
+                    <th>Periodo</th>
+                    <th>Estado PDF</th>
+                    <th>Acciones</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for reporte in reportes %}
+
+                <tr>
+
+                    <td>{{ reporte.pk }}</td>
+
+                    <td>
+                        <strong>{{ reporte.nombre }}</strong>
+                    </td>
+
+                    <td>{{ reporte.responsable }}</td>
+
+                    <td>
+                        {{ reporte.fecha_generacion|date:"d/m/Y H:i" }}
+                    </td>
+
+                    <td>
+                        {{ reporte.get_periodo_display }}
+
+                        {% if reporte.fecha_inicio %}
+
+                        <small class="reportes-rango">
+                            {{ reporte.fecha_inicio|date:"d/m/Y" }}
+                            —
+                            {{ reporte.fecha_fin|date:"d/m/Y" }}
+                        </small>
+
+                        {% endif %}
+                    </td>
+
+                    <td>
+
+                        {% if reporte.tiene_pdf %}
+
+                        <span class="desactivados-disponible">
+                            Generado
+                        </span>
+
+                        {% else %}
+
+                        <span class="desactivados-bloqueado">
+                            Pendiente
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <div class="acciones-tabla">
+
+                            <a href="{% url 'reportes:resultado' reporte.pk %}"
+                               class="accion-detalle"
+                               title="Consultar reporte"
+                               aria-label="Consultar {{ reporte.nombre }}">
+
+                                <span class="material-symbols-outlined"
+                                      aria-hidden="true">visibility</span>
+
+                            </a>
+
+                            {% if reporte.tiene_pdf %}
+
+                            <a href="{% url 'reportes:ver_pdf' reporte.pk %}"
+                               class="accion-ofertas"
+                               target="_blank"
+                               rel="noopener"
+                               title="Visualizar PDF"
+                               aria-label="Visualizar PDF de {{ reporte.nombre }}">
+
+                                <span class="material-symbols-outlined"
+                                      aria-hidden="true">picture_as_pdf</span>
+
+                            </a>
+
+                            <a href="{% url 'reportes:descargar_pdf' reporte.pk %}"
+                               class="accion-reactivar-usuario"
+                               title="Descargar PDF"
+                               aria-label="Descargar PDF de {{ reporte.nombre }}">
+
+                                <span class="material-symbols-outlined"
+                                      aria-hidden="true">download</span>
+
+                            </a>
+
+                            {% elif perms.reportes.change_reporte %}
+
+                            <form method="POST"
+                                  action="{% url 'reportes:guardar_pdf' reporte.pk %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="accion-ofertas"
+                                        title="Generar PDF"
+                                        aria-label="Generar PDF de {{ reporte.nombre }}">
+
+                                    <span class="material-symbols-outlined"
+                                          aria-hidden="true">picture_as_pdf</span>
+
+                                </button>
+
+                            </form>
+
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="7"
+                        class="visitas-sin-datos">
+
+                        No se encontraron reportes.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- PAGINACIÓN -->
+
+    {% if reportes.has_other_pages %}
+
+    <nav class="visitas-paginacion">
+
+        {% if reportes.has_previous %}
+
+        <a href="{% querystring page=reportes.previous_page_number %}"
+           class="boton boton-secundario">
+
+            Anterior
+
+        </a>
+
+        {% endif %}
+
+        <span>
+            Página {{ reportes.number }}
+            de {{ reportes.paginator.num_pages }}
+        </span>
+
+        {% if reportes.has_next %}
+
+        <a href="{% querystring page=reportes.next_page_number %}"
+           class="boton boton-secundario">
+
+            Siguiente
+
+        </a>
+
+        {% endif %}
+
+    </nav>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
+

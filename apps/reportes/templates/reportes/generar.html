@@ -1,0 +1,132 @@
+{% extends "cuentas/base.html" %}
+
+{% block titulo %}
+Generar reporte
+{% endblock %}
+
+{% block contenido %}
+
+<section class="inmueble-form-page">
+
+    <div class="form-page-header">
+
+        <div>
+            <span class="eyebrow">
+                REPORTES Y ESTADÍSTICAS
+            </span>
+
+            <h1>Generar reporte</h1>
+
+            <p>
+                Selecciona los indicadores y filtros
+                que deseas incluir en el informe.
+            </p>
+        </div>
+
+        <a href="{% url 'reportes:listado' %}"
+           class="boton boton-secundario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">history</span>
+
+            Historial de reportes
+
+        </a>
+
+    </div>
+
+    <form method="POST"
+          class="inmueble-form">
+
+        {% csrf_token %}
+
+        {{ formulario.non_field_errors }}
+
+        <section class="form-section">
+
+            <h2>Información y parámetros</h2>
+
+            <p>
+                Los filtros son opcionales.
+                Selecciona un rango personalizado
+                si deseas introducir las fechas manualmente.
+            </p>
+
+            <div class="reportes-filtros-grid">
+
+                {% for campo in formulario %}
+
+                    {% if campo.name != "indicadores" %}
+
+                    <div class="form-group">
+
+                        {{ campo.label_tag }}
+
+                        {{ campo }}
+
+                        {{ campo.errors }}
+
+                    </div>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            </div>
+
+            <p class="reportes-nota">
+
+                Las fechas se aplican a las visitas
+                programadas y a la fecha de registro de usuarios.
+
+                Los demás indicadores muestran los
+                registros activos actuales.
+
+            </p>
+
+        </section>
+
+        <section class="form-section">
+
+            <h2>Indicadores disponibles</h2>
+
+            <p>
+                Selecciona al menos un indicador.
+            </p>
+
+            {{ formulario.indicadores.errors }}
+
+            <div class="reportes-indicadores">
+
+                {{ formulario.indicadores }}
+
+            </div>
+
+        </section>
+
+        <div class="form-actions">
+
+            <a href="{% url 'reportes:listado' %}"
+               class="boton boton-secundario">
+
+                Cancelar
+
+            </a>
+
+            <button type="submit"
+                    class="boton boton-primario">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">analytics</span>
+
+                Generar reporte
+
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

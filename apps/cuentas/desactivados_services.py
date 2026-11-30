@@ -53,6 +53,12 @@ from .servicios import (
     motivo_bloqueo_reactivacion,
 )
 
+from apps.reportes.models import Reporte
+
+from apps.reportes.services import (
+    reactivar_reporte,
+)
+
 Usuario = get_user_model()
 
 # ============================================================
@@ -299,6 +305,32 @@ CATEGORIAS = {
         ),
     },
 
+    "reportes": {
+        "modelo": Reporte,
+        "titulo": "Reportes",
+        "icono": "analytics",
+        "reactivar": reactivar_reporte,
+
+        "buscar": (
+            "nombre",
+            "responsable",
+        ),
+
+        "nombre": "nombre",
+        "resumen": "responsable",
+
+        "campos": (
+            ("Nombre", "nombre"),
+            ("Responsable", "responsable"),
+            ("Generado", "fecha_generacion"),
+            ("Periodo", "get_periodo_display"),
+            ("Fecha inicial", "fecha_inicio"),
+            ("Fecha final", "fecha_fin"),
+            ("PDF registrado", "tiene_pdf"),
+            ("Fecha PDF", "fecha_pdf"),
+        ),
+    },
+
 }
 
 # ============================================================
@@ -325,6 +357,10 @@ def permiso_reactivacion(tipo):
     if tipo == "usuarios":
 
         return "cuentas.change_usuario"
+
+    if tipo == "reportes":
+
+        return "reportes.change_reporte"
 
     return "inmuebles.change_inmueble"
 

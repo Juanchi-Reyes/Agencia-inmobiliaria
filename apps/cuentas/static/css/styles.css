@@ -3554,3 +3554,281 @@ input[name="codigo"]:focus-visible {
     }
 }
 
+/* ============================================================
+   MÓDULO DE REPORTES Y ESTADÍSTICAS
+   ============================================================ */
+
+.reportes-filtros-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(220px, 1fr));
+
+    gap: 18px;
+
+    margin: 20px 0;
+}
+
+.reportes-filtros-historial {
+
+    padding: 20px;
+
+    background: #ffffff;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.reportes-indicadores #id_indicadores {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(260px, 1fr));
+
+    gap: 16px;
+}
+
+.reportes-indicadores #id_indicadores > div {
+
+    padding: 16px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+
+    background: #f8fafc;
+}
+
+.reportes-indicadores label {
+
+    display: flex;
+    align-items: flex-start;
+
+    gap: 10px;
+
+    padding: 7px 0;
+
+    font-size: 14px;
+
+    cursor: pointer;
+}
+
+.reportes-indicadores input[type="checkbox"] {
+
+    width: 17px;
+    height: 17px;
+
+    flex-shrink: 0;
+
+    accent-color: #17365d;
+}
+
+.reportes-resultados-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(210px, 1fr));
+
+    gap: 18px;
+
+    margin: 24px 0;
+}
+
+.reportes-indicador {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 14px;
+
+    padding: 24px;
+
+    background: #ffffff;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+}
+
+.reportes-indicador .material-symbols-outlined {
+
+    font-size: 30px;
+    color: #17365d;
+}
+
+.reportes-indicador h3 {
+
+    margin: 0;
+
+    color: #64748b;
+    font-size: 14px;
+}
+
+.reportes-indicador strong {
+
+    font-size: clamp(22px, 3vw, 32px);
+
+    color: #0f172a;
+
+    overflow-wrap: anywhere;
+}
+
+.reportes-grafico {
+
+    padding: 20px;
+
+    margin: 20px 0;
+
+    background: #f8fafc;
+
+    border-radius: 10px;
+}
+
+.reportes-barra {
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(100px, 1fr) 2fr minmax(35px, auto);
+
+    align-items: center;
+
+    gap: 12px;
+
+    margin: 14px 0;
+
+    font-size: 13px;
+}
+
+.reportes-barra span {
+
+    overflow-wrap: anywhere;
+}
+
+.reportes-barra progress {
+
+    width: 100%;
+    height: 14px;
+
+    appearance: none;
+
+    border: none;
+    border-radius: 5px;
+
+    overflow: hidden;
+
+    background: #e2e8f0;
+    color: #17365d;
+}
+
+.reportes-barra progress::-webkit-progress-bar {
+
+    background: #e2e8f0;
+}
+
+.reportes-barra progress::-webkit-progress-value {
+
+    background: #17365d;
+    border-radius: 5px;
+}
+
+.reportes-barra progress::-moz-progress-bar {
+
+    background: #17365d;
+    border-radius: 5px;
+}
+
+.reportes-nota {
+
+    margin: 16px 0;
+
+    padding: 14px;
+
+    background: #f1f5f9;
+
+    border-radius: 8px;
+
+    color: #475569;
+    font-size: 13px;
+
+    line-height: 1.6;
+}
+
+.reportes-acciones {
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    gap: 10px;
+
+    margin: 20px 0;
+}
+
+.reportes-acciones form,
+.visitas-tabla .acciones-tabla form {
+
+    margin: 0;
+}
+
+.reportes-rango {
+
+    display: block;
+
+    color: #64748b;
+
+    margin-top: 5px;
+}
+
+.reportes-confirmacion {
+
+    padding: 16px;
+
+    background: #fff7f7;
+
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+}
+
+.reportes-confirmacion summary {
+
+    color: #b91c1c;
+
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.reportes-confirmacion p {
+
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+
+    .reportes-filtros-grid,
+    .reportes-resultados-grid,
+    .reportes-indicadores #id_indicadores {
+
+        grid-template-columns: 1fr;
+    }
+
+    .reportes-barra {
+
+        grid-template-columns: 1fr auto;
+    }
+
+    .reportes-barra progress {
+
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .reportes-barra strong {
+
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+

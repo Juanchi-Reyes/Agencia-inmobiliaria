@@ -3,6 +3,7 @@ from django.core.management.base import BaseCommand
 from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.auth import get_user_model
+from apps.reportes.models import Reporte
 
 from apps.inmuebles.models import Inmueble
 
@@ -58,10 +59,25 @@ class Command(BaseCommand):
             ],
         )
 
+        contenido_reporte = ContentType.objects.get_for_model(
+            Reporte
+        )
+
+        permisos_reporte = Permission.objects.filter(
+            content_type=contenido_reporte,
+            codename__in=[
+                "add_reporte",
+                "change_reporte",
+                "delete_reporte",
+                "view_reporte",
+            ],
+        )
+
         # Administrador: permisos completos
         administrador.permissions.set(
-            list(permisos_inmueble) +
-            list(permisos_usuario)
+            list(permisos_inmueble)
+            + list(permisos_usuario)
+            + list(permisos_reporte)
         )
 
         # Vendedor: consultar, registrar y modificar inmuebles

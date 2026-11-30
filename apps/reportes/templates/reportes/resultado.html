@@ -1,0 +1,340 @@
+{% extends "cuentas/base.html" %}
+{% load l10n %}
+
+{% block titulo %}
+{{ reporte.nombre }}
+{% endblock %}
+
+{% block contenido %}
+
+<section class="visitas-page">
+
+    <div class="form-page-header">
+
+        <div>
+
+            <span class="eyebrow">
+                REPORTE #{{ reporte.pk }}
+            </span>
+
+            <h1>{{ reporte.nombre }}</h1>
+
+            <p>
+                Generado el
+                {{ reporte.fecha_generacion|date:"d/m/Y H:i" }}
+                por {{ reporte.responsable }}.
+            </p>
+
+        </div>
+
+        <a href="{% url 'reportes:listado' %}"
+           class="boton boton-secundario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">history</span>
+
+            Historial
+
+        </a>
+
+    </div>
+
+    <!-- CONFIGURACIÓN ORIGINAL -->
+
+    <section class="detalle-bloque">
+
+        <div class="detalle-bloque-titulo">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">tune</span>
+
+            <h2>Parámetros del reporte</h2>
+
+        </div>
+
+        <div class="detalle-datos-grid">
+
+            {% for etiqueta, valor in reporte.parametros.items %}
+
+            <div class="detalle-dato">
+
+                <span>{{ etiqueta }}</span>
+
+                <strong>{{ valor }}</strong>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <!-- INDICADORES NUMÉRICOS -->
+
+    <div class="reportes-resultados-grid">
+
+        {% for resultado in reporte.resultados %}
+
+            {% if resultado.tipo == "numero" %}
+
+            <article class="reportes-indicador">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">analytics</span>
+
+                <h3>{{ resultado.titulo }}</h3>
+
+                <strong>{{ resultado.valor }}</strong>
+
+            </article>
+
+            {% endif %}
+
+        {% endfor %}
+
+    </div>
+
+    <!-- TABLAS Y GRÁFICOS -->
+
+    {% for resultado in reporte.resultados %}
+
+        {% if resultado.tipo == "tabla" %}
+
+        <section class="detalle-bloque">
+
+            <div class="detalle-bloque-titulo">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">bar_chart</span>
+
+                <h2>{{ resultado.titulo }}</h2>
+
+            </div>
+
+            {% if resultado.barras %}
+
+            <div class="reportes-grafico">
+
+                {% for barra in resultado.barras|slice:":20" %}
+
+                <div class="reportes-barra">
+
+                    <span>{{ barra.etiqueta }}</span>
+
+                    <progress
+                        value="{{ barra.valor|unlocalize }}"
+                        max="{{ barra.maximo|unlocalize }}"
+                        aria-label="{{ barra.etiqueta }}">
+                    </progress>
+
+                    <strong>{{ barra.valor }}</strong>
+
+                </div>
+
+                {% endfor %}
+
+                {% if resultado.barras|length > 20 %}
+
+                <p class="reportes-nota">
+
+                    Se muestran las primeras 20 barras.
+                    La tabla contiene todos los resultados.
+
+                </p>
+
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
+            <div class="visitas-tabla-contenedor">
+
+                <table class="visitas-tabla">
+
+                    <thead>
+
+                        <tr>
+
+                            {% for columna in resultado.columnas %}
+
+                            <th>{{ columna }}</th>
+
+                            {% endfor %}
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for fila in resultado.filas %}
+
+                        <tr>
+
+                            {% for valor in fila %}
+
+                            <td>{{ valor }}</td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="{{ resultado.columnas|length }}"
+                                class="visitas-sin-datos">
+
+                                No se encontraron resultados
+                                para este indicador.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+    {% endfor %}
+
+    <!-- DOCUMENTO PDF -->
+
+    <section class="detalle-bloque">
+
+        <div class="detalle-bloque-titulo">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">picture_as_pdf</span>
+
+            <h2>Documento PDF</h2>
+
+        </div>
+
+        {% if reporte.tiene_pdf %}
+
+            <p>
+                PDF registrado el
+                {{ reporte.fecha_pdf|date:"d/m/Y H:i" }}.
+            </p>
+
+        {% else %}
+
+            <p>
+                El reporte ya está guardado en el historial,
+                pero aún no tiene un documento PDF.
+            </p>
+
+        {% endif %}
+
+        <div class="reportes-acciones">
+
+            {% if perms.reportes.change_reporte %}
+
+            <form method="POST"
+                  action="{% url 'reportes:guardar_pdf' reporte.pk %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="boton boton-primario">
+
+                    <span class="material-symbols-outlined"
+                          aria-hidden="true">save</span>
+
+                    {% if reporte.tiene_pdf %}
+                        Verificar o recuperar PDF
+                    {% else %}
+                        Guardar PDF
+                    {% endif %}
+
+                </button>
+
+            </form>
+
+            {% endif %}
+
+            {% if reporte.tiene_pdf %}
+
+            <a href="{% url 'reportes:ver_pdf' reporte.pk %}"
+               target="_blank"
+               rel="noopener"
+               class="boton boton-secundario">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">visibility</span>
+
+                Visualizar PDF
+
+            </a>
+
+            <a href="{% url 'reportes:descargar_pdf' reporte.pk %}"
+               class="boton boton-secundario">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">download</span>
+
+                Descargar PDF
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <!-- ELIMINACIÓN LÓGICA -->
+
+    {% if perms.reportes.delete_reporte %}
+
+    <section class="detalle-bloque">
+
+        <h2>Acciones administrativas</h2>
+
+        <details class="reportes-confirmacion">
+
+            <summary>Desactivar reporte</summary>
+
+            <p>
+                El reporte desaparecerá del historial ordinario.
+                Sus resultados y su PDF permanecerán almacenados.
+            </p>
+
+            <form method="POST"
+                  action="{% url 'reportes:desactivar' reporte.pk %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="boton boton-peligro">
+
+                    <span class="material-symbols-outlined"
+                          aria-hidden="true">block</span>
+
+                    Confirmar desactivación
+
+                </button>
+
+            </form>
+
+        </details>
+
+    </section>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

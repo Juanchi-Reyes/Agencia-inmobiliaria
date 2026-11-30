@@ -42,6 +42,7 @@ INSTALLED_APPS = [
 
     "apps.cuentas.apps.CuentasConfig",
     "apps.inmuebles.apps.InmueblesConfig",
+    "apps.reportes.apps.ReportesConfig",
 ]
 
 MIDDLEWARE = [
@@ -142,3 +143,16 @@ AUTH_USER_MODEL = "cuentas.Usuario"
 
 LOGIN_URL = "cuentas:login"
 LOGIN_REDIRECT_URL = "cuentas:panel"
+
+# ============================================================
+# ALMACENAMIENTO PRIVADO DE REPORTES PDF
+# ============================================================
+
+REPORTES_ROOT = (
+    Path.home()
+    / ".local"
+    / "share"
+    / "agencia_inmobiliaria"
+    / "media_privada"
+)
+

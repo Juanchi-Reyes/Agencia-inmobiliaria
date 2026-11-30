@@ -70,6 +70,34 @@ Panel Administrador
     </div>
     {% endif %}
 
+    {% if perms.reportes.view_reporte %}
+    <div class="tarjeta">
+
+        <span class="material-symbols-outlined"
+              aria-hidden="true">
+            analytics
+        </span>
+
+        <h3>Reportes y estadísticas</h3>
+
+        <p>
+            Genera informes personalizados,
+            consulta estadísticas y exporta documentos PDF.
+        </p>
+
+        <a href="{% url 'reportes:listado' %}"
+           class="boton boton-primario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">bar_chart</span>
+
+            Gestionar reportes
+
+        </a>
+
+    </div>
+    {% endif %}
+
     <div class="tarjeta">
         <h3>Clientes</h3>
 
