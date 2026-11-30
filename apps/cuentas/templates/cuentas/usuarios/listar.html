@@ -56,15 +56,23 @@ Gestión de usuarios
 
         </a>
 
-        <a href="{% url 'cuentas:listar_usuarios' %}?estado=desactivados"
-           class="boton {% if estado == 'desactivados' %}boton-primario{% else %}boton-secundario{% endif %}">
+        {% if perms.inmuebles.view_inmueble %}
+
+        <a href="{% url 'cuentas:listar_desactivados' 'usuarios' %}"
+           class="boton boton-secundario">
 
             <span class="material-symbols-outlined"
-                  aria-hidden="true">person_off</span>
+                  aria-hidden="true">
+
+                person_off
+
+            </span>
 
             Desactivados ({{ total_desactivados }})
 
         </a>
+
+        {% endif %}
 
     </div>
 
@@ -156,117 +164,64 @@ Gestión de usuarios
 
                         <div class="acciones-tabla">
 
-                            {% if usuario.is_active %}
+                            {% if perms.cuentas.change_usuario and not usuario.is_superuser and not usuario.is_staff %}
 
-                                {% if perms.cuentas.change_usuario and not usuario.is_superuser and not usuario.is_staff %}
+                            <a href="{% url 'cuentas:editar_usuario' usuario.pk %}"
+                               class="accion-ofertas"
+                               title="Editar usuario"
+                               aria-label="Editar {{ usuario.username }}">
 
-                                <a href="{% url 'cuentas:editar_usuario' usuario.pk %}"
-                                   class="accion-ofertas"
-                                   title="Editar usuario"
-                                   aria-label="Editar {{ usuario.username }}">
+                                <span class="material-symbols-outlined"
+                                      aria-hidden="true">edit</span>
 
-                                    <span class="material-symbols-outlined"
-                                          aria-hidden="true">edit</span>
+                            </a>
 
-                                </a>
+                            {% endif %}
 
-                                {% endif %}
+                            {% if perms.cuentas.delete_usuario %}
 
-                                {% if perms.cuentas.delete_usuario %}
+                                {% if usuario.motivo_bloqueo %}
 
-                                    {% if usuario.motivo_bloqueo %}
+                                <span class="accion-bloqueada"
+                                      tabindex="0"
+                                      role="group"
+                                      title="{{ usuario.motivo_bloqueo }}"
+                                      aria-label="{{ usuario.motivo_bloqueo }}">
 
-                                    <span class="accion-bloqueada"
-                                          tabindex="0"
-                                          role="group"
-                                          title="{{ usuario.motivo_bloqueo }}"
-                                          aria-label="{{ usuario.motivo_bloqueo }}">
+                                    <button type="button"
+                                            class="accion-eliminar
+                                                   accion-eliminar-deshabilitada"
+                                            disabled
+                                            aria-label="Desactivación no permitida">
 
-                                        <button type="button"
-                                                class="accion-eliminar accion-eliminar-deshabilitada"
-                                                disabled
-                                                aria-label="Desactivación no permitida">
+                                        <span class="material-symbols-outlined"
+                                              aria-hidden="true">block</span>
 
-                                            <span class="material-symbols-outlined"
-                                                  aria-hidden="true">block</span>
+                                    </button>
 
-                                        </button>
+                                </span>
 
-                                    </span>
+                                {% else %}
 
-                                    {% else %}
+                                <form method="POST"
+                                      action="{% url 'cuentas:desactivar_usuario' usuario.pk %}"
+                                      class="form-accion"
+                                      data-accion="desactivar"
+                                      data-usuario="{{ usuario.username }}">
 
-                                    <form method="POST"
-                                          action="{% url 'cuentas:desactivar_usuario' usuario.pk %}"
-                                          class="form-accion"
-                                          data-accion="desactivar"
-                                          data-usuario="{{ usuario.username }}">
+                                    {% csrf_token %}
 
-                                        {% csrf_token %}
+                                    <button type="submit"
+                                            class="accion-eliminar"
+                                            title="Desactivar usuario"
+                                            aria-label="Desactivar {{ usuario.username }}">
 
-                                        <button type="submit"
-                                                class="accion-eliminar"
-                                                title="Desactivar usuario"
-                                                aria-label="Desactivar {{ usuario.username }}">
+                                        <span class="material-symbols-outlined"
+                                              aria-hidden="true">block</span>
 
-                                            <span class="material-symbols-outlined"
-                                                  aria-hidden="true">block</span>
+                                    </button>
 
-                                        </button>
-
-                                    </form>
-
-                                    {% endif %}
-
-                                {% endif %}
-
-                            {% else %}
-
-                                {% if perms.cuentas.change_usuario %}
-
-                                    {% if usuario.motivo_bloqueo %}
-
-                                    <span class="accion-bloqueada"
-                                          tabindex="0"
-                                          role="group"
-                                          title="{{ usuario.motivo_bloqueo }}"
-                                          aria-label="{{ usuario.motivo_bloqueo }}">
-
-                                        <button type="button"
-                                                class="accion-reactivar-usuario accion-eliminar-deshabilitada"
-                                                disabled
-                                                aria-label="Reactivación no permitida">
-
-                                            <span class="material-symbols-outlined"
-                                                  aria-hidden="true">restore</span>
-
-                                        </button>
-
-                                    </span>
-
-                                    {% else %}
-
-                                    <form method="POST"
-                                          action="{% url 'cuentas:reactivar_usuario' usuario.pk %}"
-                                          class="form-accion"
-                                          data-accion="reactivar"
-                                          data-usuario="{{ usuario.username }}">
-
-                                        {% csrf_token %}
-
-                                        <button type="submit"
-                                                class="accion-reactivar-usuario"
-                                                title="Reactivar usuario"
-                                                aria-label="Reactivar {{ usuario.username }}">
-
-                                            <span class="material-symbols-outlined"
-                                                  aria-hidden="true">restore</span>
-
-                                        </button>
-
-                                    </form>
-
-                                    {% endif %}
+                                </form>
 
                                 {% endif %}
 

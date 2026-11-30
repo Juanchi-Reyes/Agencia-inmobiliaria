@@ -1,0 +1,290 @@
+{% extends "cuentas/base.html" %}
+
+{% block titulo %}
+{{ configuracion.titulo }} desactivados
+{% endblock %}
+
+{% block contenido %}
+
+<section class="visitas-page">
+
+    <div class="form-page-header">
+
+        <div>
+
+            <span class="eyebrow">
+                ELEMENTOS DESACTIVADOS
+            </span>
+
+            <h1>{{ configuracion.titulo }}</h1>
+
+            <p>
+                Consulta los registros desactivados
+                de esta categoría.
+            </p>
+
+        </div>
+
+        <a href="{% url 'cuentas:panel_desactivados' %}"
+           class="boton boton-secundario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">arrow_back</span>
+
+            Volver a categorías
+
+        </a>
+
+    </div>
+
+    <!-- BUSCADOR -->
+
+    <form method="GET"
+          class="visitas-filtros">
+
+        <div class="form-group">
+
+            <label for="buscar-desactivados">
+                Buscar registro
+            </label>
+
+            <input type="search"
+                   id="buscar-desactivados"
+                   name="q"
+                   value="{{ busqueda }}"
+                   maxlength="200"
+                   placeholder="Nombre, referencia o identificador">
+
+        </div>
+
+        <button type="submit"
+                class="boton boton-primario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">search</span>
+
+            Buscar
+
+        </button>
+
+        <a href="{% url 'cuentas:listar_desactivados' tipo %}"
+           class="boton boton-secundario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">filter_alt_off</span>
+
+            Limpiar
+
+        </a>
+
+    </form>
+
+    <p class="desactivados-resultados">
+
+        Resultados encontrados:
+        <strong>{{ total_resultados }}</strong>
+
+    </p>
+
+    <!-- TABLA -->
+
+    <div class="visitas-tabla-contenedor">
+
+        <table class="visitas-tabla desactivados-tabla">
+
+            <thead>
+
+                <tr>
+
+                    <th>ID</th>
+                    <th>Registro</th>
+                    <th>Información</th>
+                    <th>Estado</th>
+                    <th>Disponibilidad</th>
+                    <th>Acciones</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for elemento in elementos %}
+
+                <tr>
+
+                    <td>{{ elemento.identificador }}</td>
+
+                    <td>
+
+                        <strong>{{ elemento.nombre }}</strong>
+
+                    </td>
+
+                    <td>
+
+                        {{ elemento.resumen|default:"—"|truncatechars:100 }}
+
+                    </td>
+
+                    <td>
+
+                        <span class="desactivados-estado">
+
+                            Desactivado
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        {% if elemento.puede_reactivar %}
+
+                            <span class="desactivados-disponible">
+
+                                Recuperable
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="desactivados-bloqueado"
+                                  title="{{ elemento.motivo_bloqueo }}">
+
+                                Bloqueado
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <div class="acciones-tabla">
+
+                            <!-- CONSULTAR DETALLE -->
+
+                            <a href="{% url 'cuentas:detalle_desactivado' tipo elemento.identificador %}"
+                               class="accion-detalle"
+                               title="Consultar detalle"
+                               aria-label="Consultar {{ elemento.nombre }}">
+
+                                <span class="material-symbols-outlined"
+                                      aria-hidden="true">visibility</span>
+
+                            </a>
+
+                            <!-- REACTIVAR -->
+
+                            {% if puede_reactivar %}
+
+                                {% if elemento.puede_reactivar %}
+
+                                <a href="{% url 'cuentas:detalle_desactivado' tipo elemento.identificador %}#recuperar"
+                                   class="accion-reactivar-usuario"
+                                   title="Reactivar registro"
+                                   aria-label="Reactivar {{ elemento.nombre }}">
+
+                                    <span class="material-symbols-outlined"
+                                          aria-hidden="true">restore</span>
+
+                                </a>
+
+                                {% else %}
+
+                                <span class="accion-bloqueada"
+                                      tabindex="0"
+                                      role="group"
+                                      title="{{ elemento.motivo_bloqueo }}"
+                                      aria-label="{{ elemento.motivo_bloqueo }}">
+
+                                    <button type="button"
+                                            class="accion-reactivar-usuario
+                                                   accion-eliminar-deshabilitada"
+                                            disabled
+                                            aria-label="Reactivación no permitida">
+
+                                        <span class="material-symbols-outlined"
+                                              aria-hidden="true">restore</span>
+
+                                    </button>
+
+                                </span>
+
+                                {% endif %}
+
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="6"
+                        class="visitas-sin-datos">
+
+                        No se encontraron registros
+                        desactivados en esta categoría.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- PAGINACIÓN -->
+
+    {% if pagina.has_other_pages %}
+
+    <nav class="visitas-paginacion"
+         aria-label="Paginación">
+
+        {% if pagina.has_previous %}
+
+        <a href="?q={{ busqueda|urlencode }}&page={{ pagina.previous_page_number }}"
+           class="boton boton-secundario">
+
+            Anterior
+
+        </a>
+
+        {% endif %}
+
+        <span>
+
+            Página {{ pagina.number }}
+            de {{ pagina.paginator.num_pages }}
+
+        </span>
+
+        {% if pagina.has_next %}
+
+        <a href="?q={{ busqueda|urlencode }}&page={{ pagina.next_page_number }}"
+           class="boton boton-secundario">
+
+            Siguiente
+
+        </a>
+
+        {% endif %}
+
+    </nav>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

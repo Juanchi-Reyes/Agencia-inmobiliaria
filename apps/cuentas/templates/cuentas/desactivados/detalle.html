@@ -1,0 +1,238 @@
+{% extends "cuentas/base.html" %}
+
+{% block titulo %}
+Detalle de elemento desactivado
+{% endblock %}
+
+{% block contenido %}
+
+<section class="detalle-inmueble-page">
+
+    <div class="detalle-navegacion">
+
+        <a href="{% url 'cuentas:listar_desactivados' tipo %}"
+           class="boton boton-secundario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">arrow_back</span>
+
+            Volver al listado
+
+        </a>
+
+    </div>
+
+    <!-- ENCABEZADO -->
+
+    <header class="detalle-encabezado">
+
+        <div>
+
+            <span class="detalle-referencia">
+
+                {{ configuracion.titulo|upper }}
+
+                · ID {{ elemento.identificador }}
+
+            </span>
+
+            <h1>{{ elemento.nombre }}</h1>
+
+            <span class="desactivados-estado">
+                Desactivado
+            </span>
+
+        </div>
+
+    </header>
+
+    <!-- INFORMACIÓN ORIGINAL -->
+
+    <section class="detalle-bloque">
+
+        <div class="detalle-bloque-titulo">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">
+
+                {{ configuracion.icono }}
+
+            </span>
+
+            <h2>Información del registro</h2>
+
+        </div>
+
+        <div class="detalle-datos-grid">
+
+            <div class="detalle-dato">
+
+                <span>Identificador original</span>
+
+                <strong>
+                    {{ elemento.identificador }}
+                </strong>
+
+            </div>
+
+            <div class="detalle-dato">
+
+                <span>Estado actual</span>
+
+                <strong>Desactivado</strong>
+
+            </div>
+
+            {% for campo in elemento.campos %}
+
+            <div class="detalle-dato">
+
+                <span>{{ campo.etiqueta }}</span>
+
+                <strong>{{ campo.valor }}</strong>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <!-- DISPONIBILIDAD DE RECUPERACIÓN -->
+
+    <section class="detalle-bloque"
+             id="recuperar">
+
+        <div class="detalle-bloque-titulo">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">restore</span>
+
+            <h2>Recuperación del registro</h2>
+
+        </div>
+
+        {% if elemento.puede_reactivar %}
+
+            <div class="desactivados-aviso-disponible">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">check_circle</span>
+
+                <div>
+
+                    <strong>
+                        Registro disponible para recuperación
+                    </strong>
+
+                    <p>
+                        Las validaciones preliminares
+                        permiten reactivar este elemento.
+                    </p>
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="desactivados-aviso-bloqueado">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">lock</span>
+
+                <div>
+
+                    <strong>
+                        Recuperación bloqueada
+                    </strong>
+
+                    <p>
+                        {{ elemento.motivo_bloqueo }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+        <p class="desactivados-confirmacion">
+
+            Al reactivar este registro se conservará
+            su identificador original, su información
+            y sus relaciones existentes.
+
+            Los demás registros no se reactivarán
+            automáticamente.
+
+        </p>
+
+        <div class="form-actions">
+
+            <a href="{% url 'cuentas:listar_desactivados' tipo %}"
+               class="boton boton-secundario">
+
+                Cancelar
+
+            </a>
+
+            {% if puede_reactivar %}
+
+                {% if elemento.puede_reactivar %}
+
+                <form method="POST"
+                      action="{% url 'cuentas:reactivar_elemento' tipo elemento.identificador %}"
+                      class="desactivados-form-reactivar">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="boton boton-primario">
+
+                        <span class="material-symbols-outlined"
+                              aria-hidden="true">restore</span>
+
+                        Confirmar reactivación
+
+                    </button>
+
+                </form>
+
+                {% else %}
+
+                <span class="accion-bloqueada"
+                      tabindex="0"
+                      role="group"
+                      title="{{ elemento.motivo_bloqueo }}"
+                      aria-label="{{ elemento.motivo_bloqueo }}">
+
+                    <button type="button"
+                            class="boton desactivados-boton-bloqueado"
+                            disabled>
+
+                        <span class="material-symbols-outlined"
+                              aria-hidden="true">lock</span>
+
+                        Reactivación bloqueada
+
+                    </button>
+
+                </span>
+
+                {% endif %}
+
+            {% else %}
+
+                <p>No tienes permiso para reactivar este registro.</p>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</section>
+
+{% endblock %}

@@ -9,9 +9,11 @@ from django.contrib.auth.forms import SetPasswordForm
 from django.contrib.auth.models import Group
 from django.contrib.auth.views import LoginView
 from django.core.exceptions import (
+    ObjectDoesNotExist,
     PermissionDenied,
     ValidationError,
 )
+from django.core.paginator import Paginator
 from django.db import (
     transaction,
     IntegrityError,
@@ -21,7 +23,7 @@ from django.http import Http404
 from django.shortcuts import render, redirect
 from django.urls import reverse_lazy, reverse
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from apps.inmuebles.models import Cliente, Inmueble, Propietario, Oficina, Zona
 
 from .decorators import rol_requerido
@@ -54,6 +56,17 @@ from .recuperacion_services import (
     obtener_estado,
     comprobar_codigo,
     cuentas_recuperables,
+)
+from .desactivados_services import (
+    obtener_categoria,
+    permiso_reactivacion,
+    resumen_desactivados,
+    buscar_desactivados,
+    interpretar_identificador,
+    obtener_queryset_detallado,
+    preparar_elemento,
+    preparar_detalle,
+    reactivar_elemento,
 )
 
 Usuario = get_user_model()
@@ -235,28 +248,27 @@ def cerrar_sesion(request):
     "cuentas.view_usuario",
     raise_exception=True
 )
+@require_GET
 def listar_usuarios(request):
 
-    estado = request.GET.get(
-        "estado", "activos"
-    )
+    # Compatibilidad con el listado anterior.
 
-    if estado not in (
-        "activos",
-        "desactivados"
-    ):
+    if request.GET.get("estado") == "desactivados":
 
-        estado = "activos"
+        return redirect(
+            "cuentas:listar_desactivados",
+            tipo="usuarios"
+        )
 
-    usuarios = (
+    usuarios = list(
+
         Usuario.objects.filter(
-            is_active=(estado == "activos")
+            is_active=True
         )
         .prefetch_related("groups")
         .order_by("id")
-    )
 
-    usuarios = list(usuarios)
+    )
 
     total_administradores = (
         administradores_activos().count()
@@ -264,36 +276,22 @@ def listar_usuarios(request):
 
     for usuario in usuarios:
 
-        if usuario.is_active:
-
-            usuario.motivo_bloqueo = (
-                motivo_bloqueo_desactivacion(
-                    usuario,
-                    request.user.pk,
-                    total_administradores
-                )
+        usuario.motivo_bloqueo = (
+            motivo_bloqueo_desactivacion(
+                usuario,
+                request.user.pk,
+                total_administradores
             )
-
-        else:
-
-            usuario.motivo_bloqueo = (
-                motivo_bloqueo_reactivacion(
-                    usuario
-                )
-            )
+        )
 
     return render(
         request,
         "cuentas/usuarios/listar.html",
         {
             "usuarios": usuarios,
-            "estado": estado,
+            "estado": "activos",
 
-            "total_activos": (
-                Usuario.objects.filter(
-                    is_active=True
-                ).count()
-            ),
+            "total_activos": len(usuarios),
 
             "total_desactivados": (
                 Usuario.objects.filter(
@@ -513,53 +511,11 @@ def desactivar_usuario(request, usuario_id):
     )
 
 
-@rol_requerido("Administrador")
-@permission_required(
-    "cuentas.change_usuario",
-    raise_exception=True
-)
-@require_POST
 def reactivar_usuario(request, usuario_id):
-
-    try:
-
-        usuario = reactivar_cuenta_usuario(
-            usuario_id,
-            request.user.pk
-        )
-
-    except Usuario.DoesNotExist:
-
-        messages.error(
-            request,
-            "La cuenta solicitada no existe."
-        )
-
-    except ValidationError as error:
-
-        messages.error(
-            request,
-            " ".join(error.messages)
-        )
-
-    except DatabaseError:
-
-        messages.error(
-            request,
-            "No fue posible reactivar el usuario."
-        )
-
-    else:
-
-        messages.success(
-            request,
-            f"El usuario {usuario.username} fue "
-            "reactivado correctamente."
-        )
-
-    return redirect(
-        reverse("cuentas:listar_usuarios")
-        + "?estado=desactivados"
+    return reactivar_elemento_view(
+        request,
+        tipo="usuarios",
+        identificador=str(usuario_id)
     )
 
 
@@ -811,4 +767,257 @@ def nueva_password_recuperacion(request):
             "formulario": formulario,
         }
     )
+
+# ============================================================
+# MÓDULO CENTRAL DE ELEMENTOS DESACTIVADOS
+# ============================================================
+
+def obtener_configuracion_desactivados(tipo):
+
+    try:
+
+        return obtener_categoria(tipo)
+
+    except ValidationError as error:
+
+        raise Http404(
+            "La categoría solicitada no existe."
+        ) from error
+
+
+def obtener_clave_desactivados(tipo, identificador):
+
+    try:
+
+        return interpretar_identificador(
+            tipo,
+            identificador
+        )
+
+    except ValidationError as error:
+
+        raise Http404(
+            "El identificador solicitado no es válido."
+        ) from error
+        
+
+@rol_requerido("Administrador")
+@permission_required(
+    (
+        "cuentas.view_usuario",
+        "inmuebles.view_inmueble",
+    ),
+    raise_exception=True
+)
+@require_GET
+def panel_desactivados(request):
+
+    categorias = resumen_desactivados()
+
+    total = sum(
+        categoria["cantidad"]
+        for categoria in categorias
+    )
+
+    return render(
+        request,
+        "cuentas/desactivados/panel.html",
+        {
+            "categorias": categorias,
+            "total": total,
+            "total_categorias": len(categorias),
+        }
+    )
+    
+
+@rol_requerido("Administrador")
+@permission_required(
+    (
+        "cuentas.view_usuario",
+        "inmuebles.view_inmueble",
+    ),
+    raise_exception=True
+)
+@require_GET
+def listar_desactivados(request, tipo):
+
+    configuracion = (
+        obtener_configuracion_desactivados(tipo)
+    )
+
+    busqueda = request.GET.get(
+        "q", ""
+    ).strip()[:200]
+
+    registros = buscar_desactivados(
+        tipo,
+        busqueda
+    )
+
+    paginador = Paginator(
+        registros,
+        10
+    )
+
+    pagina = paginador.get_page(
+        request.GET.get("page")
+    )
+
+    elementos = [
+
+        preparar_elemento(
+            tipo,
+            registro
+        )
+
+        for registro in pagina.object_list
+
+    ]
+
+    puede_reactivar = request.user.has_perm(
+        permiso_reactivacion(tipo)
+    )
+
+    return render(
+        request,
+        "cuentas/desactivados/listar.html",
+        {
+            "tipo": tipo,
+            "configuracion": configuracion,
+            "elementos": elementos,
+            "pagina": pagina,
+            "busqueda": busqueda,
+            "total_resultados": paginador.count,
+            "puede_reactivar": puede_reactivar,
+        }
+    )
+    
+
+@rol_requerido("Administrador")
+@permission_required(
+    (
+        "cuentas.view_usuario",
+        "inmuebles.view_inmueble",
+    ),
+    raise_exception=True
+)
+@require_GET
+def detalle_desactivado(
+    request,
+    tipo,
+    identificador
+):
+
+    configuracion = (
+        obtener_configuracion_desactivados(tipo)
+    )
+
+    clave = obtener_clave_desactivados(
+        tipo,
+        identificador
+    )
+
+    registro = get_object_or_404(
+        obtener_queryset_detallado(tipo),
+        pk=clave
+    )
+
+    elemento = preparar_detalle(
+        tipo,
+        registro
+    )
+
+    puede_reactivar = request.user.has_perm(
+        permiso_reactivacion(tipo)
+    )
+
+    return render(
+        request,
+        "cuentas/desactivados/detalle.html",
+        {
+            "tipo": tipo,
+            "configuracion": configuracion,
+            "elemento": elemento,
+            "puede_reactivar": puede_reactivar,
+        }
+    )
+    
+
+@rol_requerido("Administrador")
+@permission_required(
+    (
+        "cuentas.view_usuario",
+        "inmuebles.view_inmueble",
+    ),
+    raise_exception=True
+)
+@require_POST
+def reactivar_elemento_view(
+    request,
+    tipo,
+    identificador
+):
+
+    configuracion = (
+        obtener_configuracion_desactivados(tipo)
+    )
+
+    obtener_clave_desactivados(
+        tipo,
+        identificador
+    )
+
+    if not request.user.has_perm(
+        permiso_reactivacion(tipo)
+    ):
+
+        raise PermissionDenied(
+            "No tienes permiso para recuperar "
+            "este tipo de registro."
+        )
+
+    try:
+
+        reactivar_elemento(
+            tipo,
+            identificador,
+            request.user.pk
+        )
+
+    except ObjectDoesNotExist:
+
+        messages.error(
+            request,
+            "El registro solicitado no existe."
+        )
+
+    except ValidationError as error:
+
+        messages.error(
+            request,
+            " ".join(error.messages)
+        )
+
+    except DatabaseError:
+
+        messages.error(
+            request,
+            "No fue posible reactivar el registro. "
+            "Intenta nuevamente."
+        )
+
+    else:
+
+        messages.success(
+            request,
+            f"El registro {identificador} de la "
+            f"categoría {configuracion['titulo']} "
+            "fue reactivado correctamente."
+        )
+
+    return redirect(
+        "cuentas:listar_desactivados",
+        tipo=tipo
+    )
+    
 

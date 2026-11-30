@@ -103,5 +103,33 @@ path(
     views.reactivar_usuario,
     name="reactivar_usuario"
     ),
+
+# ============================================================
+# MÓDULO CENTRAL DE ELEMENTOS DESACTIVADOS
+# ============================================================
+
+path(
+    "desactivados/",
+    views.panel_desactivados,
+    name="panel_desactivados"
+),
+
+path(
+    "desactivados/<str:tipo>/",
+    views.listar_desactivados,
+    name="listar_desactivados"
+),
+
+path(
+    "desactivados/<str:tipo>/<str:identificador>/",
+    views.detalle_desactivado,
+    name="detalle_desactivado"
+),
+
+path(
+    "desactivados/<str:tipo>/<str:identificador>/reactivar/",
+    views.reactivar_elemento_view,
+    name="reactivar_elemento"
+),
 ]
 

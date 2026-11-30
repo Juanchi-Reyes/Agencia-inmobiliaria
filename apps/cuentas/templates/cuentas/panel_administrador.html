@@ -40,6 +40,36 @@ Panel Administrador
         </a>
     </div>
 
+    {% if perms.cuentas.view_usuario and perms.inmuebles.view_inmueble %}
+    <div class="tarjeta">
+
+        <span class="material-symbols-outlined"
+              aria-hidden="true">
+            inventory_2
+        </span>
+
+        <h3>Elementos desactivados</h3>
+
+        <p>
+            Consulta y recupera los registros
+            desactivados del sistema.
+        </p>
+
+        <a href="{% url 'cuentas:panel_desactivados' %}"
+           class="boton boton-primario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">
+                restore
+            </span>
+
+            Gestionar desactivados
+
+        </a>
+
+    </div>
+    {% endif %}
+
     <div class="tarjeta">
         <h3>Clientes</h3>
 

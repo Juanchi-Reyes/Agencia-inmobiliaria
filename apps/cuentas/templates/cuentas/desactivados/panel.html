@@ -1,0 +1,135 @@
+{% extends "cuentas/base.html" %}
+
+{% block titulo %}
+Elementos desactivados
+{% endblock %}
+
+{% block contenido %}
+
+<section class="visitas-page">
+
+    <div class="form-page-header">
+
+        <div>
+
+            <span class="eyebrow">
+                ADMINISTRACIÓN
+            </span>
+
+            <h1>Elementos desactivados</h1>
+
+            <p>
+                Consulta y recupera los registros
+                desactivados de la inmobiliaria.
+            </p>
+
+        </div>
+
+        <a href="{% url 'cuentas:panel_administrador' %}"
+           class="boton boton-secundario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">arrow_back</span>
+
+            Volver al panel
+
+        </a>
+
+    </div>
+
+    <!-- RESUMEN GENERAL -->
+
+    <div class="desactivados-resumen">
+
+        <div class="desactivados-indicador">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">inventory_2</span>
+
+            <div>
+
+                <p>Total de registros desactivados</p>
+
+                <strong>{{ total }}</strong>
+
+            </div>
+
+        </div>
+
+        <div class="desactivados-indicador">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">category</span>
+
+            <div>
+
+                <p>Categorías disponibles</p>
+
+                <strong>{{ total_categorias }}</strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="desactivados-informacion">
+
+        <span class="material-symbols-outlined"
+              aria-hidden="true">info</span>
+
+        <p>
+            Los elementos desactivados permanecen
+            almacenados en la base de datos.
+
+            Para recuperar un registro, sus dependencias
+            deberán estar activas cuando corresponda.
+        </p>
+
+    </div>
+
+    <h2>Seleccionar categoría</h2>
+
+    <!-- CATEGORÍAS -->
+
+    <div class="desactivados-grid">
+
+        {% for categoria in categorias %}
+
+        <a href="{% url 'cuentas:listar_desactivados' categoria.tipo %}"
+           class="desactivados-categoria">
+
+            <div class="desactivados-categoria-icono">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">
+
+                    {{ categoria.icono }}
+
+                </span>
+
+            </div>
+
+            <div class="desactivados-categoria-datos">
+
+                <h3>{{ categoria.titulo }}</h3>
+
+                <strong>{{ categoria.cantidad }}</strong>
+
+                <p>Registros desactivados</p>
+
+            </div>
+
+            <span class="material-symbols-outlined
+                         desactivados-flecha"
+                  aria-hidden="true">chevron_right</span>
+
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}
