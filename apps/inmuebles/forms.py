@@ -1,7 +1,9 @@
 
 from django import forms
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.utils import timezone
 from .models import Oferta
 
@@ -871,35 +873,59 @@ class VincularUsuarioClienteForm(forms.Form):
     )
 
     def __init__(self, *args, cliente=None, **kwargs):
+
         super().__init__(*args, **kwargs)
 
         Usuario = get_user_model()
 
-        # Solo cuentas del grupo Cliente.
+        usuario_actual_id = (
+            cliente.usuario_id
+            if cliente is not None
+            else None
+        )
+
+        # Solo cuentas del rol Cliente.
+
         usuarios = (
             Usuario.objects.filter(
                 groups__name="Cliente",
-                is_active=True,
                 is_staff=False,
                 is_superuser=False,
             )
             .exclude(
-                groups__name__in=[
-                    "Administrador",
-                    "Vendedor",
-                ]
+                groups__in=Group.objects.exclude(
+                    name="Cliente"
+                )
             )
         )
 
-        # Excluir cuentas vinculadas a otros clientes.
-        ocupados = Cliente.objects.exclude(
-            pk=cliente.pk if cliente else None
-        ).exclude(
-            usuario_id__isnull=True
-        ).values_list("usuario_id", flat=True)
+        # Permitir cuentas activas y conservar
+        # la cuenta vinculada actualmente.
+
+        usuarios = usuarios.filter(
+            Q(is_active=True)
+            | Q(pk=usuario_actual_id)
+        )
+
+        # Excluir cuentas ocupadas por otros clientes,
+        # incluso si esos clientes están desactivados.
+
+        ocupados = (
+            Cliente.objects
+            .exclude(
+                pk=cliente.pk if cliente else None
+            )
+            .exclude(usuario_id__isnull=True)
+            .values_list(
+                "usuario_id",
+                flat=True
+            )
+        )
 
         self.fields["usuario"].queryset = (
-            usuarios.exclude(pk__in=ocupados)
+            usuarios.exclude(
+                pk__in=ocupados
+            )
             .distinct()
             .order_by("username")
         )
@@ -907,11 +933,19 @@ class VincularUsuarioClienteForm(forms.Form):
         self.fields["usuario"].label_from_instance = (
             lambda usuario: (
                 f"{usuario.username} — {usuario.email}"
+                + (
+                    ""
+                    if usuario.is_active
+                    else " (Cuenta desactivada)"
+                )
             )
         )
 
-        if cliente and cliente.usuario_id:
-            self.initial["usuario"] = cliente.usuario_id
+        if usuario_actual_id is not None:
+
+            self.initial["usuario"] = (
+                usuario_actual_id
+            )
 
 # ============================================================
 # GESTIÓN DE OFICINAS Y ZONAS

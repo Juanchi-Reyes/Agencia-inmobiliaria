@@ -19,7 +19,7 @@ from django.db import (
 )
 from django.http import Http404
 from django.shortcuts import render, redirect
-from django.urls import reverse_lazy
+from django.urls import reverse_lazy, reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 from apps.inmuebles.models import Cliente, Inmueble, Propietario, Oficina, Zona
@@ -39,7 +39,11 @@ from django.contrib.auth.decorators import permission_required
 from django.shortcuts import get_object_or_404
 
 from .servicios import (
-    es_ultimo_administrador,
+    administradores_activos,
+    motivo_bloqueo_desactivacion,
+    motivo_bloqueo_reactivacion,
+    desactivar_cuenta_usuario,
+    reactivar_cuenta_usuario,
     actualizar_usuario_con_perfil,
 )
 from .recuperacion_services import (
@@ -49,6 +53,7 @@ from .recuperacion_services import (
     generar_codigo,
     obtener_estado,
     comprobar_codigo,
+    cuentas_recuperables,
 )
 
 Usuario = get_user_model()
@@ -147,7 +152,9 @@ def panel_administrador(request):
     total_clientes = Cliente.objects.activos().count()
     contexto = {
         "total_usuarios": (
-            request.user.__class__.objects.count()
+            Usuario.objects.filter(
+                is_active=True
+            ).count()
         ),
         "total_clientes": total_clientes,
         "total_inmuebles": Inmueble.objects.activos().count(),
@@ -223,29 +230,86 @@ def cerrar_sesion(request):
     return redirect("cuentas:login")
 
 
+@rol_requerido("Administrador")
 @permission_required(
     "cuentas.view_usuario",
     raise_exception=True
 )
 def listar_usuarios(request):
 
+    estado = request.GET.get(
+        "estado", "activos"
+    )
+
+    if estado not in (
+        "activos",
+        "desactivados"
+    ):
+
+        estado = "activos"
+
     usuarios = (
-        Usuario.objects
+        Usuario.objects.filter(
+            is_active=(estado == "activos")
+        )
         .prefetch_related("groups")
         .order_by("id")
     )
 
+    usuarios = list(usuarios)
+
+    total_administradores = (
+        administradores_activos().count()
+    )
+
+    for usuario in usuarios:
+
+        if usuario.is_active:
+
+            usuario.motivo_bloqueo = (
+                motivo_bloqueo_desactivacion(
+                    usuario,
+                    request.user.pk,
+                    total_administradores
+                )
+            )
+
+        else:
+
+            usuario.motivo_bloqueo = (
+                motivo_bloqueo_reactivacion(
+                    usuario
+                )
+            )
+
     return render(
         request,
         "cuentas/usuarios/listar.html",
-        {"usuarios": usuarios}
+        {
+            "usuarios": usuarios,
+            "estado": estado,
+
+            "total_activos": (
+                Usuario.objects.filter(
+                    is_active=True
+                ).count()
+            ),
+
+            "total_desactivados": (
+                Usuario.objects.filter(
+                    is_active=False
+                ).count()
+            ),
+        }
     )
 
 
+@rol_requerido("Administrador")
 @permission_required(
     "cuentas.add_usuario",
     raise_exception=True
 )
+@require_http_methods(["GET", "POST"])
 def crear_usuario(request):
 
     if request.method == "POST":
@@ -263,6 +327,7 @@ def crear_usuario(request):
 
                 usuario.is_staff = False
                 usuario.is_superuser = False
+                usuario.is_active = True
                 usuario.save()
 
                 rol = formulario.cleaned_data["rol"]
@@ -307,11 +372,12 @@ def crear_usuario(request):
     )
 
 
-@login_required
+@rol_requerido("Administrador")
 @permission_required(
     "cuentas.change_usuario",
     raise_exception=True
 )
+@require_http_methods(["GET", "POST"])
 def editar_usuario(request, usuario_id):
 
     usuario = get_object_or_404(
@@ -320,12 +386,11 @@ def editar_usuario(request, usuario_id):
         is_active=True
     )
 
-    if usuario.is_superuser:
+    if usuario.is_superuser or usuario.is_staff:
 
         messages.error(
             request,
-            "Las cuentas de superusuario no pueden "
-            "modificarse desde este módulo."
+            "Esta cuenta administrativa está protegida."
         )
 
         return redirect(
@@ -345,7 +410,8 @@ def editar_usuario(request, usuario_id):
 
                 actualizar_usuario_con_perfil(
                     usuario.pk,
-                    formulario
+                    formulario,
+                    request.user.pk
                 )
 
             except ValidationError as error:
@@ -356,15 +422,13 @@ def editar_usuario(request, usuario_id):
                 )
 
             except (
-                IntegrityError,
                 DatabaseError,
                 Usuario.DoesNotExist
             ):
 
                 formulario.add_error(
                     None,
-                    "No fue posible actualizar "
-                    "el usuario."
+                    "No fue posible actualizar el usuario."
                 )
 
             else:
@@ -380,12 +444,7 @@ def editar_usuario(request, usuario_id):
 
     else:
 
-        rol_actual = (
-            usuario.groups.values_list(
-                "name",
-                flat=True
-            ).first()
-        )
+        rol_actual = obtener_rol(usuario)
 
         formulario = EditarUsuarioAdminForm(
             instance=usuario,
@@ -404,6 +463,7 @@ def editar_usuario(request, usuario_id):
     )
 
 
+@rol_requerido("Administrador")
 @permission_required(
     "cuentas.delete_usuario",
     raise_exception=True
@@ -411,120 +471,95 @@ def editar_usuario(request, usuario_id):
 @require_POST
 def desactivar_usuario(request, usuario_id):
 
-    usuario = get_object_or_404(
-        Usuario,
-        pk=usuario_id
-    )
+    try:
 
-    if usuario.pk == request.user.pk:
+        usuario = desactivar_cuenta_usuario(
+            usuario_id,
+            request.user.pk
+        )
+
+    except Usuario.DoesNotExist:
+
         messages.error(
             request,
-            "No puedes desactivar tu propia cuenta."
+            "La cuenta solicitada no existe."
         )
 
-        return redirect(
-            "cuentas:listar_usuarios"
-        )
+    except ValidationError as error:
 
-    if usuario.is_superuser:
         messages.error(
             request,
-            "No se puede desactivar un superusuario desde este módulo."
+            " ".join(error.messages)
         )
 
-        return redirect(
-            "cuentas:listar_usuarios"
-        )
+    except DatabaseError:
 
-    if es_ultimo_administrador(usuario):
         messages.error(
             request,
-            "No puedes desactivar el último administrador activo."
+            "No fue posible desactivar el usuario."
         )
-        return redirect("cuentas:listar_usuarios")
 
-    usuario.is_active = False
-    usuario.save(update_fields=["is_active"])
+    else:
 
-    messages.success(
-        request,
-        "Usuario desactivado correctamente."
-    )
+        messages.success(
+            request,
+            f"El usuario {usuario.username} fue "
+            "desactivado correctamente. "
+            "Su información permanece almacenada."
+        )
 
     return redirect(
         "cuentas:listar_usuarios"
     )
 
 
-@login_required
+@rol_requerido("Administrador")
 @permission_required(
     "cuentas.change_usuario",
     raise_exception=True
 )
 @require_POST
-@transaction.atomic
 def reactivar_usuario(request, usuario_id):
 
-    usuario = get_object_or_404(
-        Usuario.objects.select_for_update(),
-        pk=usuario_id
-    )
+    try:
 
-    if usuario.is_superuser:
+        usuario = reactivar_cuenta_usuario(
+            usuario_id,
+            request.user.pk
+        )
+
+    except Usuario.DoesNotExist:
 
         messages.error(
             request,
-            "No puedes modificar superusuarios "
-            "desde este módulo."
+            "La cuenta solicitada no existe."
         )
 
-        return redirect(
-            "cuentas:listar_usuarios"
-        )
-
-    cliente_desactivado = (
-        Cliente.objects.desactivados()
-        .filter(usuario_id=usuario.pk)
-        .exists()
-    )
-
-    if cliente_desactivado:
+    except ValidationError as error:
 
         messages.error(
             request,
-            "No puedes reactivar esta cuenta porque "
-            "su perfil de cliente está desactivado. "
-            "Primero debes reactivar el cliente."
+            " ".join(error.messages)
         )
 
-        return redirect(
-            "cuentas:listar_usuarios"
-        )
+    except DatabaseError:
 
-    if usuario.is_active:
-
-        messages.info(
+        messages.error(
             request,
-            "Esta cuenta ya se encuentra activa."
+            "No fue posible reactivar el usuario."
         )
 
-        return redirect(
-            "cuentas:listar_usuarios"
+    else:
+
+        messages.success(
+            request,
+            f"El usuario {usuario.username} fue "
+            "reactivado correctamente."
         )
-
-    usuario.is_active = True
-
-    usuario.save(
-        update_fields=["is_active"]
-    )
-
-    messages.success(
-        request,
-        "Usuario reactivado correctamente."
-    )
 
     return redirect(
-        "cuentas:listar_usuarios"
+        reverse("cuentas:listar_usuarios")
+        + "?estado=desactivados"
     )
 
 
@@ -594,23 +629,21 @@ def solicitar_recuperacion(request):
 
         else:
             # Primero buscar por nombre de usuario.
-            usuario = Usuario.objects.filter(
-                username__iexact=identificador,
-                is_active=True,
+            usuario = cuentas_recuperables().filter(
+                username__iexact=identificador
             ).first()
 
             # Si no existe, buscar por correo.
             if usuario is None:
-                usuario = Usuario.objects.filter(
-                    email__iexact=identificador,
-                    is_active=True,
+                usuario = cuentas_recuperables().filter(
+                    email__iexact=identificador
                 ).first()
 
             if usuario is None:
                 formulario.add_error(
                     "identificador",
-                    "No se encontró una cuenta activa "
-                    "con esos datos."
+                    "La cuenta no está disponible para "
+                    "la recuperación de demostración."
                 )
 
             else:
@@ -714,18 +747,24 @@ def verificar_recuperacion(request):
 @never_cache
 @solo_recuperacion_local
 @require_http_methods(["GET", "POST"])
+@transaction.atomic
 def nueva_password_recuperacion(request):
 
     if request.user.is_authenticated:
+
         return redirect("cuentas:panel")
 
-    estado, usuario = obtener_estado(request)
+    estado, usuario = obtener_estado(
+        request,
+        bloquear=(request.method == "POST")
+    )
 
     if estado is None:
+
         messages.error(
             request,
-            "La recuperación expiró. "
-            "Debes solicitar otro código."
+            "La recuperación expiró o la cuenta "
+            "ya no está disponible."
         )
 
         return redirect(
@@ -733,12 +772,11 @@ def nueva_password_recuperacion(request):
         )
 
     if not estado.get("verificado"):
+
         return redirect(
             "cuentas:recuperacion_verificar"
         )
 
-    # Formulario oficial de Django:
-    # valida coincidencia y seguridad de contraseñas.
     formulario = SetPasswordForm(
         usuario,
         request.POST or None
@@ -746,10 +784,14 @@ def nueva_password_recuperacion(request):
 
     if request.method == "POST" and formulario.is_valid():
 
-        # Hash y guardado gestionados por Django.
-        formulario.save()
+        usuario = formulario.save(
+            commit=False
+        )
 
-        # Invalida la recuperación utilizada.
+        usuario.save(
+            update_fields=["password"]
+        )
+
         limpiar_recuperacion(request)
 
         messages.success(
@@ -758,7 +800,9 @@ def nueva_password_recuperacion(request):
             "correctamente. Inicia sesión."
         )
 
-        return redirect("cuentas:login")
+        return redirect(
+            "cuentas:login"
+        )
 
     return render(
         request,

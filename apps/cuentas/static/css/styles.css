@@ -3147,3 +3147,82 @@ input[name="codigo"]:focus-visible {
 
     border-radius: 9px;
 }
+
+/* ============================================================
+   GESTIÓN DE USUARIOS Y ESTADOS DE ACTIVACIÓN
+   ============================================================ */
+
+.usuarios-tabla .form-accion {
+    display: inline-flex;
+    margin: 0;
+}
+
+.usuarios-tabla small {
+    display: block;
+    margin-top: 4px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Botón de reactivación */
+
+.accion-reactivar-usuario {
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 38px;
+    height: 38px;
+
+    padding: 0;
+    border: none;
+    border-radius: 9px;
+
+    background: #dcfce7;
+    color: #15803d;
+
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.accion-reactivar-usuario:hover {
+
+    background: #bbf7d0;
+    color: #166534;
+
+    transform: translateY(-1px);
+}
+
+.accion-reactivar-usuario .material-symbols-outlined {
+
+    font-size: 21px;
+}
+
+/* Botones bloqueados */
+
+.usuarios-tabla .accion-eliminar-deshabilitada,
+.usuarios-tabla .accion-eliminar-deshabilitada:hover {
+
+    background: #475569;
+    color: #e2e8f0;
+
+    opacity: 0.85;
+
+    cursor: not-allowed;
+    transform: none;
+
+    pointer-events: none;
+}
+
+.usuarios-tabla .accion-eliminar-deshabilitada
+.material-symbols-outlined {
+
+    color: #e2e8f0;
+}
+
+.usuarios-tabla .accion-bloqueada {
+
+    cursor: not-allowed;
+}
+

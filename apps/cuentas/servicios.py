@@ -1,70 +1,277 @@
-
 from django.contrib.auth import get_user_model
-from django.db import models
-
 from django.contrib.auth.models import Group
-from django.core.exceptions import ValidationError
+
+from django.core.exceptions import (
+    ValidationError,
+    PermissionDenied,
+)
+
 from django.db import transaction
+from django.db.models import Q
 
 from apps.inmuebles.models import Cliente
+
 
 Usuario = get_user_model()
 
 
-def es_ultimo_administrador(usuario):
-    """
-    Comprueba si es el último administrador
-    activo de la aplicación.
+# ============================================================
+# VALIDACIONES AUXILIARES
+# ============================================================
 
-    Se consideran administradores:
-    - Superusuarios activos.
-    - Usuarios activos del grupo Administrador.
-    """
+def administradores_activos():
 
-    if not usuario.is_active:
-        return False
-
-    administradores = (
+    return (
         Usuario.objects.filter(is_active=True)
         .filter(
-            models.Q(is_superuser=True)
-            | models.Q(groups__name="Administrador")
+            Q(is_superuser=True)
+            | Q(groups__name="Administrador")
         )
         .distinct()
     )
 
-    es_administrador = (
-        usuario.is_superuser
-        or usuario.groups.filter(
-            name="Administrador"
-        ).exists()
-    )
+
+def es_administrador(usuario):
 
     return (
-        es_administrador
-        and administradores.count() <= 1
+        usuario.is_superuser
+        or any(
+            grupo.name == "Administrador"
+            for grupo in usuario.groups.all()
+        )
     )
 
-@transaction.atomic
-def actualizar_usuario_con_perfil(
-    usuario_id,
-    formulario
-):
+
+def es_ultimo_administrador(usuario):
+
+    if not usuario.is_active:
+        return False
+
+    return (
+        es_administrador(usuario)
+        and administradores_activos().count() <= 1
+    )
+
+
+def bloquear_gestion_administradores():
     """
-    Actualiza una cuenta y protege su relación
-    con el perfil comercial del cliente.
+    Serializa las operaciones que pueden modificar
+    el conjunto de administradores activos.
+
+    Debe ejecutarse dentro de una transacción.
     """
 
-    usuario = (
+    try:
+
+        return (
+            Group.objects
+            .select_for_update()
+            .get(name="Administrador")
+        )
+
+    except Group.DoesNotExist:
+
+        raise ValidationError(
+            "El grupo Administrador no está configurado."
+        )
+
+
+def validar_administrador_operacion(
+    administrador_id
+):
+
+    administrador = Usuario.objects.filter(
+        pk=administrador_id,
+        is_active=True
+    ).first()
+
+    if (
+        administrador is None
+        or not es_administrador(administrador)
+    ):
+
+        raise PermissionDenied(
+            "No tienes autorización para administrar cuentas."
+        )
+
+
+def obtener_usuario_bloqueado(usuario_id):
+
+    return (
         Usuario.objects
         .select_for_update()
         .get(pk=usuario_id)
     )
 
+
+def motivo_bloqueo_desactivacion(
+    usuario,
+    administrador_id,
+    total_administradores=None
+):
+    """
+    Retorna el motivo por el cual una cuenta
+    no puede desactivarse.
+
+    Una cadena vacía indica que la operación
+    está permitida.
+    """
+
+    if not usuario.is_active:
+
+        return "La cuenta ya está desactivada."
+
+    if usuario.pk == administrador_id:
+
+        return "No puedes desactivar tu propia cuenta."
+
     if usuario.is_superuser:
 
+        return "No se puede desactivar un superusuario."
+
+    if usuario.is_staff:
+
+        return "Esta cuenta tiene acceso administrativo protegido."
+
+    if total_administradores is None:
+
+        total_administradores = (
+            administradores_activos().count()
+        )
+
+    if (
+        es_administrador(usuario)
+        and total_administradores <= 1
+    ):
+
+        return "No puedes desactivar el último administrador activo."
+
+    return ""
+
+
+def motivo_bloqueo_reactivacion(usuario):
+
+    if usuario.is_active:
+
+        return "La cuenta ya se encuentra activa."
+
+    if usuario.is_superuser or usuario.is_staff:
+
+        return "Esta cuenta administrativa está protegida."
+
+    if Cliente.objects.desactivados().filter(
+        usuario_id=usuario.pk
+    ).exists():
+
+        return (
+            "Primero debes reactivar el perfil de cliente."
+        )
+
+    return ""
+
+
+# ============================================================
+# DESACTIVAR USUARIO
+# ============================================================
+
+@transaction.atomic
+def desactivar_cuenta_usuario(
+    usuario_id,
+    administrador_id
+):
+
+    bloquear_gestion_administradores()
+
+    validar_administrador_operacion(
+        administrador_id
+    )
+
+    usuario = obtener_usuario_bloqueado(
+        usuario_id
+    )
+
+    motivo = motivo_bloqueo_desactivacion(
+        usuario,
+        administrador_id
+    )
+
+    if motivo:
+
+        raise ValidationError(motivo)
+
+    usuario.is_active = False
+
+    usuario.save(
+        update_fields=["is_active"]
+    )
+
+    return usuario
+
+
+# ============================================================
+# REACTIVAR USUARIO
+# ============================================================
+
+@transaction.atomic
+def reactivar_cuenta_usuario(
+    usuario_id,
+    administrador_id=None
+):
+
+    bloquear_gestion_administradores()
+
+    if administrador_id is not None:
+
+        validar_administrador_operacion(
+            administrador_id
+        )
+
+    usuario = obtener_usuario_bloqueado(
+        usuario_id
+    )
+
+    motivo = motivo_bloqueo_reactivacion(
+        usuario
+    )
+
+    if motivo:
+
+        raise ValidationError(motivo)
+
+    usuario.is_active = True
+
+    usuario.save(
+        update_fields=["is_active"]
+    )
+
+    return usuario
+
+
+# ============================================================
+# ACTUALIZAR USUARIO Y PERFIL COMERCIAL
+# ============================================================
+
+@transaction.atomic
+def actualizar_usuario_con_perfil(
+    usuario_id,
+    formulario,
+    administrador_id
+):
+
+    bloquear_gestion_administradores()
+
+    validar_administrador_operacion(
+        administrador_id
+    )
+
+    usuario = obtener_usuario_bloqueado(
+        usuario_id
+    )
+
+    if usuario.is_superuser or usuario.is_staff:
+
         raise ValidationError(
-            "No puedes modificar un superusuario."
+            "Esta cuenta administrativa está protegida."
         )
 
     if not usuario.is_active:
@@ -74,6 +281,25 @@ def actualizar_usuario_con_perfil(
         )
 
     nuevo_rol = formulario.cleaned_data["rol"]
+
+    if nuevo_rol not in (
+        "Administrador",
+        "Vendedor",
+        "Cliente"
+    ):
+
+        raise ValidationError(
+            "El rol seleccionado no es válido."
+        )
+
+    if (
+        usuario.pk == administrador_id
+        and nuevo_rol != "Administrador"
+    ):
+
+        raise ValidationError(
+            "No puedes retirar tu propio rol de Administrador."
+        )
 
     cliente = (
         Cliente.objects
@@ -94,7 +320,7 @@ def actualizar_usuario_con_perfil(
 
             raise ValidationError(
                 "Primero debes desvincular la cuenta "
-                "de su perfil de cliente antes de "
+                "de su perfil comercial antes de "
                 "cambiar su rol."
             )
 
@@ -106,6 +332,38 @@ def actualizar_usuario_con_perfil(
         raise ValidationError(
             "No puedes retirar el rol del último "
             "administrador activo."
+        )
+
+    nombre_completo = (
+        f"{formulario.cleaned_data['first_name']} "
+        f"{formulario.cleaned_data['last_name']}"
+    ).strip()
+
+    if nuevo_rol == "Cliente":
+
+        if not nombre_completo:
+
+            raise ValidationError(
+                "El cliente debe tener un nombre."
+            )
+
+        if len(nombre_completo) > 150:
+
+            raise ValidationError(
+                "El nombre completo del cliente "
+                "no puede superar los 150 caracteres."
+            )
+
+    try:
+
+        grupo = Group.objects.get(
+            name=nuevo_rol
+        )
+
+    except Group.DoesNotExist:
+
+        raise ValidationError(
+            "El grupo correspondiente al rol no existe."
         )
 
     usuario.first_name = formulario.cleaned_data[
@@ -126,18 +384,9 @@ def actualizar_usuario_con_perfil(
         "email",
     ])
 
-    grupo = Group.objects.get(
-        name=nuevo_rol
-    )
-
     usuario.groups.set([grupo])
 
     if nuevo_rol == "Cliente":
-
-        nombre_completo = (
-            f"{usuario.first_name} "
-            f"{usuario.last_name}"
-        ).strip()
 
         if cliente is None:
 
@@ -156,3 +405,4 @@ def actualizar_usuario_con_perfil(
             )
 
     return usuario
+

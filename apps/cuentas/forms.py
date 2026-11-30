@@ -12,6 +12,29 @@ ROLES = [
     ("Administrador", "Administrador"),
 ]
 
+
+def validar_nombre_perfil(formulario, datos):
+    nombre = datos.get("first_name", "").strip()
+    apellido = datos.get("last_name", "").strip()
+    if not nombre:
+        formulario.add_error(
+            "first_name",
+            "El nombre es obligatorio."
+        )
+    if not apellido:
+        formulario.add_error(
+            "last_name",
+            "El apellido es obligatorio."
+        )
+    if len(f"{nombre} {apellido}".strip()) > 150:
+        formulario.add_error(
+            "last_name",
+            "El nombre completo no puede superar "
+            "los 150 caracteres."
+        )
+    return datos
+
+
 class RegistroUsuarioForm(UserCreationForm):
 
     first_name = forms.CharField(
@@ -55,6 +78,13 @@ class RegistroUsuarioForm(UserCreationForm):
             "password1",
             "password2",
         ]
+
+    def clean(self):
+        datos = super().clean()
+        return validar_nombre_perfil(
+            self,
+            datos
+        )
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
@@ -112,22 +142,11 @@ class CrearUsuarioAdminForm(UserCreationForm):
 
     def clean(self):
         datos = super().clean()
-
-        rol = datos.get("rol")
-
-        if rol == "Cliente":
-            if not datos.get("first_name"):
-                self.add_error(
-                    "first_name",
-                    "El nombre es obligatorio."
-                )
-
-            if not datos.get("last_name"):
-                self.add_error(
-                    "last_name",
-                    "El apellido es obligatorio."
-                )
-
+        if datos.get("rol") == "Cliente":
+            validar_nombre_perfil(
+                self,
+                datos
+            )
         return datos
 
 
@@ -160,6 +179,15 @@ class EditarUsuarioAdminForm(forms.ModelForm):
             )
 
         return email
+
+    def clean(self):
+        datos = super().clean()
+        if datos.get("rol") == "Cliente":
+            validar_nombre_perfil(
+                self,
+                datos
+            )
+        return datos
 
 
 # ============================================================

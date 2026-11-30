@@ -48,6 +48,14 @@
                     {{ error }}
                 </span>
                 {% endfor %}
+
+                {% if cliente.usuario and not cliente.usuario.is_active %}
+                <p class="detalle-sin-datos">
+                    La cuenta actualmente vinculada está desactivada.
+                    Puedes conservar la vinculación, sustituirla
+                    o retirarla de manera voluntaria.
+                </p>
+                {% endif %}
             </div>
 
             <p class="detalle-sin-datos">

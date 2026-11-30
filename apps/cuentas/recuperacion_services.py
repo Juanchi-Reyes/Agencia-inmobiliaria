@@ -17,6 +17,9 @@ from django.contrib.auth.hashers import (
     check_password,
 )
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+
+from apps.inmuebles.models import Cliente
 
 
 CLAVE_RECUPERACION = "recuperacion_demo"
@@ -26,6 +29,37 @@ CLAVE_ULTIMA_SOLICITUD = "recuperacion_demo_ultima_solicitud"
 DURACION_SEGUNDOS = 600
 MAX_INTENTOS = 5
 ESPERA_NUEVA_SOLICITUD = 60
+
+
+def cuentas_recuperables():
+    """
+    Cuentas permitidas en la recuperación
+    académica de demostración.
+    """
+
+    Usuario = get_user_model()
+
+    perfiles_desactivados = (
+        Cliente.objects.desactivados()
+        .exclude(usuario_id__isnull=True)
+        .values_list("usuario_id", flat=True)
+    )
+
+    return (
+        Usuario.objects.filter(
+            is_active=True,
+            is_staff=False,
+            is_superuser=False,
+            groups__name="Cliente",
+        )
+        .exclude(
+            groups__in=Group.objects.exclude(
+                name="Cliente"
+            )
+        )
+        .exclude(pk__in=perfiles_desactivados)
+        .distinct()
+    )
 
 
 def limpiar_recuperacion(request):
@@ -88,15 +122,12 @@ def generar_codigo(request, usuario):
     return codigo
 
 
-def obtener_estado(request):
+def obtener_estado(request, bloquear=False):
     """
-    Recupera la solicitud y valida:
+    Comprueba la vigencia de una recuperación.
 
-    - existencia;
-    - vencimiento;
-    - existencia de la cuenta;
-    - cuenta activa;
-    - contraseña original sin cambios.
+    Si bloquear=True, debe ejecutarse dentro
+    de una transacción.
     """
 
     estado = request.session.get(
@@ -104,6 +135,7 @@ def obtener_estado(request):
     )
 
     if not isinstance(estado, dict):
+
         return None, None
 
     creado_en = estado.get("creado_en", 0)
@@ -112,28 +144,49 @@ def obtener_estado(request):
         creado_en > time.time()
         or time.time() - creado_en > DURACION_SEGUNDOS
     ):
+
         limpiar_recuperacion(request)
+
         return None, None
 
     Usuario = get_user_model()
 
-    usuario = Usuario.objects.filter(
+    usuarios = Usuario.objects.all()
+
+    if bloquear:
+
+        usuarios = usuarios.select_for_update()
+
+    usuario = usuarios.filter(
         pk=estado.get("usuario_id"),
-        is_active=True,
+        is_active=True
     ).first()
 
     if usuario is None:
+
         limpiar_recuperacion(request)
+
+        return None, None
+
+    if not cuentas_recuperables().filter(
+        pk=usuario.pk
+    ).exists():
+
+        limpiar_recuperacion(request)
+
         return None, None
 
     if (
         estado.get("hash_autenticacion")
         != usuario.get_session_auth_hash()
     ):
+
         limpiar_recuperacion(request)
+
         return None, None
 
     return estado, usuario
+
 
 
 def comprobar_codigo(request, codigo):

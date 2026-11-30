@@ -105,31 +105,39 @@ def actualizar_cliente(cliente_id, formulario):
 @transaction.atomic
 def vincular_usuario(cliente_id, usuario):
 
-    if usuario is not None:
+    nuevo_usuario_id = (
+        usuario.pk
+        if usuario is not None
+        else None
+    )
 
-        # Bloquear primero el usuario.
-        try:
+    usuario_anterior_id = (
+        Cliente.objects
+        .values_list("usuario_id", flat=True)
+        .get(pk=cliente_id)
+    )
 
-            usuario = (
-                Usuario.objects
-                .select_for_update()
-                .get(pk=usuario.pk)
-            )
+    usuarios_ids = {
+        identificador
+        for identificador in (
+            nuevo_usuario_id,
+            usuario_anterior_id
+        )
+        if identificador is not None
+    }
 
-        except Usuario.DoesNotExist:
+    # Bloquear las cuentas en un orden consistente.
 
-            raise ValidationError(
-                "La cuenta seleccionada ya no existe."
-            )
+    usuarios = {
+        cuenta.pk: cuenta
 
-        validar_cuenta_cliente(usuario)
-
-        if not usuario.is_active:
-
-            raise ValidationError(
-                "No puedes vincular una cuenta "
-                "de usuario desactivada."
-            )
+        for cuenta in (
+            Usuario.objects
+            .select_for_update()
+            .filter(pk__in=usuarios_ids)
+            .order_by("pk")
+        )
+    }
 
     cliente = obtener_cliente_bloqueado(
         cliente_id
@@ -142,29 +150,73 @@ def vincular_usuario(cliente_id, usuario):
             "cliente desactivado."
         )
 
-    if usuario is not None:
+    if cliente.usuario_id != usuario_anterior_id:
 
-        ocupado = (
-            Cliente.objects
-            .filter(usuario=usuario)
-            .exclude(pk=cliente.pk)
-            .exists()
+        raise ValidationError(
+            "La vinculación cambió durante la operación. "
+            "Intenta nuevamente."
         )
 
-        if ocupado:
+    # Si no cambió la cuenta, conservar la vinculación.
 
-            raise ValidationError(
-                "Esta cuenta ya está vinculada "
-                "a otro cliente, activo o desactivado."
-            )
+    if nuevo_usuario_id == usuario_anterior_id:
 
-    cliente.usuario = usuario
+        return cliente
+
+    # Desvinculación voluntaria.
+
+    if nuevo_usuario_id is None:
+
+        cliente.usuario = None
+
+        cliente.save(
+            update_fields=["usuario"]
+        )
+
+        return cliente
+
+    nuevo_usuario = usuarios.get(
+        nuevo_usuario_id
+    )
+
+    if nuevo_usuario is None:
+
+        raise ValidationError(
+            "La cuenta seleccionada no existe."
+        )
+
+    validar_cuenta_cliente(
+        nuevo_usuario
+    )
+
+    if not nuevo_usuario.is_active:
+
+        raise ValidationError(
+            "No puedes vincular una cuenta desactivada."
+        )
+
+    ocupado = (
+        Cliente.objects
+        .filter(usuario_id=nuevo_usuario.pk)
+        .exclude(pk=cliente.pk)
+        .exists()
+    )
+
+    if ocupado:
+
+        raise ValidationError(
+            "Esta cuenta ya está vinculada "
+            "a otro cliente."
+        )
+
+    cliente.usuario = nuevo_usuario
 
     cliente.save(
         update_fields=["usuario"]
     )
 
     return cliente
+
 
 
 # ============================================================

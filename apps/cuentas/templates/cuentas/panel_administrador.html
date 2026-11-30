@@ -17,19 +17,26 @@ Panel Administrador
 <div class="tarjetas">
 
     <div class="tarjeta">
-        <h3>Usuarios registrados</h3>
+        <h3>Usuarios activos</h3>
 
         <p class="numero">
             {{ total_usuarios }}
         </p>
 
         <p>
-            Cuentas registradas en el sistema.
+            Cuentas habilitadas para acceder al sistema.
         </p>
 
-        <a class="boton"
+        <a class="boton boton-primario"
            href="{% url 'cuentas:listar_usuarios' %}">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">
+                manage_accounts
+            </span>
+
             Gestionar usuarios
+
         </a>
     </div>
 
