@@ -1,6 +1,6 @@
 # 🏠 Sistema de Gestión Inmobiliaria
 
-### Proyecto académico — Aplicaciones en Internet
+### MVP 1.0 — Proyecto académico de Aplicaciones en Internet
 
 **Universidad Distrital Francisco José de Caldas**  
 **Facultad Tecnológica**  
@@ -10,9 +10,14 @@
 ![Django](https://img.shields.io/badge/Django-6.1.3-darkgreen?logo=django)
 ![MariaDB](https://img.shields.io/badge/MariaDB-11.8.6-brown?logo=mariadb)
 ![JavaScript](https://img.shields.io/badge/JavaScript-Frontend-yellow?logo=javascript)
-![Estado](https://img.shields.io/badge/Estado-En%20desarrollo-orange)
+![ReportLab](https://img.shields.io/badge/ReportLab-PDF-red)
+![Pillow](https://img.shields.io/badge/Pillow-Imagenes-blue)
+![Version](https://img.shields.io/badge/Version-MVP%201.0-blue)
+![Estado](https://img.shields.io/badge/Estado-MVP%20completado-brightgreen)
 
 **Repositorio:** [Juanchi-Reyes/Agencia-inmobiliaria](https://github.com/Juanchi-Reyes/Agencia-inmobiliaria)
+
+**Última actualización:** 1 de diciembre de 2026.
 
 ---
 
@@ -26,115 +31,152 @@
 6. [Base de datos](#6-base-de-datos)
 7. [Roles y permisos](#7-roles-y-permisos)
 8. [Módulos implementados](#8-módulos-implementados)
-9. [Módulos pendientes y mejoras](#9-módulos-pendientes-y-mejoras)
+9. [Estado funcional del MVP](#9-estado-funcional-del-mvp)
 10. [Instalación y configuración](#10-instalación-y-configuración)
-11. [Ejecución del sistema](#11-ejecución-del-sistema)
+11. [Ejecución y actualización del sistema](#11-ejecución-y-actualización-del-sistema)
 12. [Pruebas y validaciones](#12-pruebas-y-validaciones)
-13. [Reglas de desarrollo](#13-reglas-de-desarrollo)
-14. [Plan de trabajo](#14-plan-de-trabajo)
+13. [Reglas de desarrollo y seguridad](#13-reglas-de-desarrollo-y-seguridad)
+14. [Almacenamiento y respaldos](#14-almacenamiento-y-respaldos)
 15. [Equipo de desarrollo](#15-equipo-de-desarrollo)
-16. [Estado general y alcance](#16-estado-general-y-alcance)
+16. [Estado general y proyección](#16-estado-general-y-proyección)
 
 ---
 
 ## 1. Descripción del proyecto
 
-El **Sistema de Gestión Inmobiliaria** es una aplicación web desarrollada con Django y MariaDB cuyo propósito es centralizar y automatizar los procesos administrativos y comerciales de una agencia inmobiliaria.
+El **Sistema de Gestión Inmobiliaria** es una aplicación web desarrollada con Python, Django y MariaDB, cuyo propósito es centralizar y automatizar los procesos administrativos y comerciales de una agencia inmobiliaria.
 
-El sistema permite administrar información relacionada con inmuebles, propietarios, clientes, usuarios, ofertas comerciales y visitas, mediante una interfaz web organizada según los permisos y responsabilidades de cada usuario.
+El sistema permite gestionar información relacionada con inmuebles, propietarios, clientes, usuarios, ofertas comerciales, oficinas, zonas, visitas, fotografías y reportes estadísticos.
 
-La aplicación contempla tres perfiles principales:
+La plataforma dispone de un catálogo público de propiedades, un portal para clientes registrados y paneles de administración diferenciados según los roles y permisos de cada usuario.
 
-- **Administrador:** encargado de la administración general del sistema.
-- **Vendedor:** responsable de la gestión comercial de inmuebles, propietarios, clientes y visitas.
-- **Cliente:** usuario que consulta inmuebles disponibles, podrá solicitar visitas y consultar sus solicitudes.
+### Perfiles principales
 
-El proyecto utiliza una arquitectura web basada en el patrón **Model-View-Template (MVT)** de Django y una base de datos relacional que garantiza la integridad de la información mediante claves primarias, claves foráneas y restricciones.
+- **Administrador:** responsable de la administración general del sistema, usuarios, catálogos, reportes y recuperación de registros.
+- **Vendedor:** responsable de la gestión comercial de propiedades, propietarios, clientes, ofertas, fotografías y visitas.
+- **Cliente:** usuario que consulta propiedades, realiza búsquedas avanzadas, solicita visitas, descarga fichas PDF y administra su información personal.
+
+Los visitantes no autenticados también pueden consultar el catálogo público de inmuebles y sus fotografías.
 
 ### Problema que busca resolver
 
-Una agencia inmobiliaria necesita mantener organizada la información de sus propiedades, propietarios, clientes, ofertas y visitas.
+Una agencia inmobiliaria necesita mantener organizada y actualizada la información de sus propiedades, propietarios, clientes y operaciones comerciales.
 
 Cuando estos procesos se realizan manualmente o mediante herramientas independientes, pueden presentarse dificultades como:
 
 - Duplicidad y desorganización de registros.
-- Dificultad para consultar la disponibilidad y características de los inmuebles.
-- Falta de centralización de la información comercial.
-- Problemas para coordinar visitas.
+- Falta de centralización de información.
+- Dificultad para consultar propiedades disponibles.
+- Problemas de coordinación y seguimiento de visitas.
+- Pérdida de información histórica.
 - Ausencia de controles diferenciados según el personal.
-- Dificultad para generar estadísticas de la operación.
+- Dificultad para generar estadísticas comerciales.
+- Falta de documentación de las visitas programadas.
 
-El sistema propone integrar estas actividades en una única plataforma web, facilitando la consulta, administración y seguimiento de la información inmobiliaria.
+La aplicación integra estas actividades en una única plataforma web, facilitando la gestión, consulta y seguimiento de la información inmobiliaria.
 
-### Alcance
+### Alcance del MVP
 
-El proyecto es de carácter **académico** y se encuentra en desarrollo.
+El proyecto constituye un **Producto Mínimo Viable (MVP)** de carácter académico, con los módulos funcionales establecidos durante el desarrollo.
 
-Su objetivo es construir una aplicación funcional que permita demostrar conocimientos de desarrollo web, programación orientada a objetos, bases de datos relacionales, arquitectura de software, autenticación, autorización y operaciones CRUD.
+El sistema permite demostrar conocimientos relacionados con:
 
-No se contempla inicialmente la implementación de pagos electrónicos, firma digital de contratos ni procesamiento de transacciones bancarias.
+- Desarrollo de aplicaciones web.
+- Programación orientada a objetos.
+- Arquitectura de software.
+- Bases de datos relacionales.
+- Operaciones CRUD con eliminación lógica.
+- Autenticación y autorización.
+- Gestión de archivos multimedia.
+- Generación de documentos PDF.
+- Consultas dinámicas y estadísticas.
+- Validación de datos y pruebas de software.
+
+No contempla dentro del alcance actual pagos electrónicos, transacciones bancarias, firma digital de contratos ni formalización jurídica de compraventas o arrendamientos.
 
 ---
 
 ## 2. Objetivos
 
-### Objetivo general
+### 2.1. Objetivo general
 
-Desarrollar un sistema de información web para una agencia inmobiliaria, utilizando Django y MariaDB, que permita centralizar la gestión de inmuebles, propietarios, clientes, ofertas comerciales y visitas, mediante funcionalidades diferenciadas por roles de usuario.
+Desarrollar un sistema de información web para una agencia inmobiliaria, utilizando Django y MariaDB, que permita centralizar y automatizar la gestión de inmuebles, propietarios, clientes, usuarios, ofertas comerciales y visitas, mediante funcionalidades diferenciadas por roles de usuario.
 
-### Objetivos específicos
+### 2.2. Objetivos específicos
 
-1. **Diseñar e implementar** una base de datos relacional que permita almacenar y relacionar la información administrativa y comercial de la inmobiliaria, garantizando su integridad y consistencia.
+1. Diseñar e implementar una base de datos relacional que garantice la integridad y consistencia de la información administrativa y comercial.
 
-2. **Desarrollar** un sistema de autenticación y autorización que controle el acceso a las funcionalidades según los roles Administrador, Vendedor y Cliente.
+2. Implementar mecanismos de autenticación y autorización mediante los roles Administrador, Vendedor y Cliente.
 
-3. **Implementar** módulos de gestión de inmuebles, propietarios, clientes y ofertas comerciales que permitan registrar, consultar, modificar y, cuando corresponda, eliminar información.
+3. Desarrollar módulos de registro, consulta, actualización y eliminación lógica de las principales entidades del sistema.
 
-4. **Desarrollar** un módulo de visitas que permita registrar, consultar y administrar las solicitudes de los clientes.
+4. Implementar un centro administrativo de recuperación de registros desactivados.
 
-5. **Incorporar** herramientas de búsqueda y filtrado de inmuebles para facilitar la consulta de propiedades según diferentes criterios.
+5. Desarrollar un catálogo inmobiliario público con filtros avanzados, ordenamiento y paginación.
 
-6. **Implementar** reportes y estadísticas que permitan visualizar información relevante sobre la operación de la agencia.
+6. Implementar un portal de clientes que permita solicitar, consultar y cancelar visitas autorizadas.
 
-7. **Diseñar** una interfaz web responsiva y consistente que facilite la interacción de los diferentes tipos de usuarios.
+7. Generar automáticamente fichas PDF asociadas a las visitas confirmadas.
+
+8. Desarrollar un módulo parametrizable de reportes y estadísticas con exportación a PDF.
+
+9. Incorporar almacenamiento y gestión de fotografías de inmuebles.
+
+10. Permitir que los usuarios administren sus datos personales y contraseñas.
+
+11. Diseñar una interfaz web responsiva, consistente y diferenciada por roles.
+
+12. Aplicar validaciones, restricciones de integridad y pruebas que favorezcan la calidad del sistema.
 
 ---
 
 ## 3. Tecnologías utilizadas
 
-### Backend
+### 3.1. Backend
 
-| Tecnología | Descripción |
+| Tecnología | Versión / Descripción |
 |---|---|
-| Python 3.14.4 | Lenguaje principal de programación |
-| Django 6.1.3 | Framework para desarrollo web |
-| Django ORM | Acceso y manipulación de datos mediante modelos |
+| Python | 3.14.4 |
+| Django | 6.1.3 |
+| Django ORM | Consultas y manipulación de datos |
 | Django Authentication | Autenticación, sesiones y permisos |
-| Django Forms | Formularios y validaciones |
-| Django Templates | Generación dinámica de páginas HTML |
+| Django Forms | Formularios y validación de entradas |
+| Django Templates | Generación dinámica de interfaces |
+| ReportLab | 5.1.2 — Generación de documentos PDF |
+| Pillow | 13.0.0 — Procesamiento de imágenes |
+| python-dotenv | 1.2.4 — Variables de entorno |
+| mysqlclient | 2.3.0 — Conexión con MariaDB |
 
-### Frontend
+Las versiones de las dependencias de Python se encuentran definidas en `requirements.txt`.
+
+### 3.2. Frontend
 
 | Tecnología | Descripción |
 |---|---|
 | HTML5 | Estructura de las páginas |
 | CSS3 | Diseño visual y responsivo |
 | JavaScript | Interactividad del lado del cliente |
-| Google Material Symbols | Iconografía de la interfaz |
+| Google Material Symbols | Iconografía |
 | Django Template Language | Integración de datos del backend en HTML |
 
-### Base de datos
+El sistema utiliza un único archivo CSS externo principal.
+
+No requiere Node.js ni un framework JavaScript adicional para su funcionamiento.
+
+### 3.3. Base de datos
 
 | Tecnología | Descripción |
 |---|---|
 | MariaDB | Sistema gestor de bases de datos relacional |
-| SQL | Definición y consulta de datos |
-| InnoDB | Motor de almacenamiento |
-| Django ORM | Interacción entre Python y MariaDB |
+| SQL | Definición y manipulación de datos |
+| InnoDB | Motor de almacenamiento transaccional |
+| Django ORM | Acceso a datos desde Python |
+| JSON | Almacenamiento estructurado de resultados de reportes |
+| MEDIUMBLOB | Almacenamiento binario de fichas PDF de visitas |
 
-El desarrollo local se ha realizado con MariaDB 11.8.6. El esquema SQL también se diseñó considerando compatibilidad con MySQL moderno.
+El entorno de desarrollo de referencia utiliza **MariaDB 11.8.6**.
 
-### Herramientas de desarrollo
+### 3.4. Herramientas de desarrollo
 
 - Visual Studio Code.
 - Git.
@@ -142,123 +184,136 @@ El desarrollo local se ha realizado con MariaDB 11.8.6. El esquema SQL también 
 - Ubuntu Linux.
 - Terminal de Linux.
 - Entornos virtuales de Python.
-- XAMPP/LAMPP, utilizado durante etapas de configuración.
 - MariaDB como servicio del sistema operativo.
+- Django Development Server.
 
-### Entorno de desarrollo
+XAMPP/LAMPP fue utilizado durante las etapas iniciales de configuración, pero no constituye un requisito para ejecutar la versión actual.
 
-El proyecto se ha trabajado principalmente en:
+### 3.5. Entorno de ejecución
 
-- Sistema operativo: Ubuntu Linux.
-- Servidor web de desarrollo: Django.
-- Base de datos: MariaDB.
-- Puerto habitual de Django: `8000`.
-- Puerto habitual de MariaDB: `3306`.
+| Componente | Configuración habitual |
+|---|---|
+| Servidor web | Django Development Server |
+| Dirección local | 127.0.0.1 |
+| Puerto web | 8000 |
+| Servidor de base de datos | MariaDB |
+| Puerto de base de datos | 3306 |
+| Base de datos | inmobiliaria |
+| Zona horaria | America/Bogota |
+| Moneda comercial | Peso colombiano (COP) |
 
 ---
 
 ## 4. Arquitectura del sistema
 
-El proyecto utiliza el patrón arquitectónico **MVT (Model-View-Template)**, característico de Django.
+El proyecto utiliza el patrón arquitectónico **MVT (Model-View-Template)** de Django, complementado con una capa de servicios para organizar la lógica de negocio.
 
-### Model — Modelo
+### 4.1. Model — Modelo
 
 Representa las entidades y relaciones de la base de datos.
 
-Los modelos permiten consultar, registrar, actualizar y eliminar información mediante el ORM de Django.
+Sus responsabilidades incluyen:
 
-Ejemplos:
+- Representación de registros.
+- Definición de relaciones.
+- Consultas mediante el ORM.
+- Persistencia de información.
+- Gestión de estados de activación.
 
-- Usuario.
-- Cliente.
-- Propietario.
-- Inmueble.
-- Oferta.
-- Visita.
-- Oficina.
-- Zona.
+### 4.2. View — Vista
 
-### View — Vista
+Procesa las solicitudes HTTP realizadas por los usuarios.
 
-Contiene la lógica que procesa las solicitudes HTTP.
+Sus responsabilidades incluyen:
 
-Las vistas reciben las peticiones, comprueban permisos, procesan formularios, ejecutan operaciones y devuelven respuestas.
+- Recepción de solicitudes GET y POST.
+- Comprobación de autenticación.
+- Validación de roles y permisos.
+- Procesamiento de formularios.
+- Invocación de servicios.
+- Generación de respuestas HTML y archivos.
 
-Ejemplos:
+### 4.3. Template — Plantilla
 
-- Registrar un inmueble.
-- Editar un propietario.
-- Iniciar sesión.
-- Consultar ofertas.
-- Verificar un código de recuperación.
-- Listar visitas.
+Representa la interfaz presentada al usuario.
 
-### Template — Plantilla
+Utiliza Django Template Language para mostrar información dinámica, formularios, mensajes, tablas, galerías y paneles administrativos.
 
-Representa la interfaz HTML presentada al usuario.
+### 4.4. Forms — Formularios
 
-Las plantillas reciben información de las vistas y la muestran mediante Django Template Language.
+Centralizan la recepción y validación de información introducida por los usuarios.
 
-### URL Routing
+Permiten validar:
 
-Los archivos `urls.py` relacionan las direcciones del sistema con sus vistas correspondientes.
+- Campos obligatorios.
+- Formatos de datos.
+- Rangos numéricos.
+- Contraseñas.
+- Fechas.
+- Teléfonos.
+- Relaciones entre entidades.
+- Parámetros de búsqueda.
+- Archivos cargados.
 
-### Services — Servicios
+### 4.5. Services — Servicios
 
-El proyecto utiliza archivos de servicios para separar las operaciones de negocio de las vistas.
+Contienen las operaciones y reglas de negocio del sistema.
 
-Su propósito es:
+Sus objetivos son:
 
-- Centralizar procesos.
+- Separar responsabilidades.
 - Evitar duplicación de código.
 - Organizar operaciones complejas.
+- Centralizar validaciones.
 - Gestionar transacciones.
-- Facilitar el mantenimiento y las pruebas.
+- Facilitar el mantenimiento.
 
-### Flujo general de una solicitud
+### 4.6. Aplicaciones Django
 
-```text
-Usuario
-   |
-   v
-Navegador web
-   |
-   v
-URL solicitada
-   |
-   v
-urls.py
-   |
-   v
-views.py
-   |
-   +------> forms.py
-   |          |
-   |          v
-   |      Validaciones
-   |
-   +------> services.py
-   |          |
-   |          v
-   |       models.py
-   |          |
-   |          v
-   |       MariaDB
-   |
-   v
-Template HTML
-   |
-   v
-Respuesta al navegador
+| Aplicación | Responsabilidad |
+|---|---|
+| `cuentas` | Usuarios, autenticación, roles, perfiles y recuperación de registros |
+| `inmuebles` | Gestión inmobiliaria, ofertas, clientes, propietarios, ubicaciones, visitas e imágenes |
+| `reportes` | Generación, almacenamiento y consulta de reportes estadísticos |
+
+### 4.7. Flujo arquitectónico
+
+```mermaid
+flowchart TD
+    A[Usuario] --> B[Navegador web]
+    B --> C[URL Routing]
+    C --> D[Vistas Django]
+    D --> E[Formularios y validaciones]
+    E --> F[Servicios de negocio]
+    D --> F
+    F --> G[Modelos Django ORM]
+    G --> H[(MariaDB)]
+    F --> I[Almacenamiento multimedia]
+    F --> J[Generación de PDF]
+    D --> K[Templates HTML]
+    K --> B
+    J --> B
+    I --> B
 ```
 
-El proyecto no requiere que todas sus operaciones utilicen AJAX. La mayoría de los formularios pueden procesarse mediante solicitudes HTTP tradicionales, mientras que JavaScript se utiliza para mejorar la interacción de la interfaz.
+### 4.8. Integración de tecnologías
+
+El sistema utiliza solicitudes HTTP tradicionales para sus operaciones principales.
+
+JavaScript complementa la interacción mediante:
+
+- Formularios dinámicos.
+- Confirmación de operaciones.
+- Visualización de contraseñas.
+- Selección de fotografías.
+- Navegación de galerías.
+- Interacción con componentes visuales.
+
+La lógica de negocio y las validaciones definitivas se ejecutan en el backend.
 
 ---
 
 ## 5. Estructura del proyecto
-
-La estructura general del repositorio se organiza de la siguiente manera:
 
 ```text
 Agencia-inmobiliaria/
@@ -269,27 +324,76 @@ Agencia-inmobiliaria/
 │   │   ├── management/
 │   │   │   └── commands/
 │   │   │       └── crear_roles.py
-│   │   │
 │   │   ├── migrations/
 │   │   ├── static/
+│   │   │   ├── css/
+│   │   │   │   └── styles.css
+│   │   │   └── cuentas/
+│   │   │       └── js/
 │   │   ├── templates/
+│   │   │   └── cuentas/
+│   │   │       ├── componentes/
+│   │   │       ├── desactivados/
+│   │   │       ├── perfil/
+│   │   │       ├── recuperacion/
+│   │   │       └── usuarios/
 │   │   ├── models.py
 │   │   ├── views.py
 │   │   ├── urls.py
 │   │   ├── forms.py
 │   │   ├── roles.py
 │   │   ├── decorators.py
-│   │   └── servicios.py
+│   │   ├── servicios.py
+│   │   ├── validaciones.py
+│   │   ├── desactivados_services.py
+│   │   ├── recuperacion_services.py
+│   │   └── tests.py
 │   │
-│   └── inmuebles/
+│   ├── inmuebles/
+│   │   ├── management/
+│   │   │   └── commands/
+│   │   │       └── generar_fichas_visitas.py
+│   │   ├── migrations/
+│   │   ├── templates/
+│   │   │   └── inmuebles/
+│   │   │       ├── atributos/
+│   │   │       ├── clientes/
+│   │   │       ├── gestion/
+│   │   │       ├── imagenes/
+│   │   │       ├── ofertas/
+│   │   │       ├── propietarios/
+│   │   │       ├── ubicaciones/
+│   │   │       └── visitas/
+│   │   ├── templatetags/
+│   │   ├── models.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── forms.py
+│   │   ├── services.py
+│   │   ├── soft_delete.py
+│   │   ├── atributos_services.py
+│   │   ├── busqueda_services.py
+│   │   ├── clientes_services.py
+│   │   ├── fichas_visitas_services.py
+│   │   ├── imagenes_services.py
+│   │   ├── ofertas_services.py
+│   │   ├── propietarios_services.py
+│   │   ├── ubicaciones_services.py
+│   │   ├── visitas_services.py
+│   │   └── tests.py
+│   │
+│   └── reportes/
 │       ├── migrations/
 │       ├── templates/
+│       │   └── reportes/
 │       ├── models.py
 │       ├── views.py
 │       ├── urls.py
 │       ├── forms.py
+│       ├── indicadores.py
 │       ├── services.py
-│       └── ofertas_services.py
+│       ├── pdf_services.py
+│       └── tests.py
 │
 ├── config/
 │   ├── settings.py
@@ -297,31 +401,50 @@ Agencia-inmobiliaria/
 │   ├── asgi.py
 │   └── wsgi.py
 │
+├── db_esquema/
+│   ├── schema.sql
+│   ├── post_migracion.sql
+│   ├── datos_prueba.sql
+│   ├── actualizacion_001_eliminacion_logica.sql
+│   ├── actualizacion_002_eliminacion_logica_ofertas.sql
+│   ├── actualizacion_003_eliminacion_logica_propietarios.sql
+│   ├── actualizacion_004_eliminacion_logica_clientes.sql
+│   ├── actualizacion_005_eliminacion_logica_visitas.sql
+│   ├── actualizacion_006_eliminacion_logica_atributos.sql
+│   ├── actualizacion_007_eliminacion_logica_ubicaciones.sql
+│   ├── actualizacion_008_estados_visitas.sql
+│   ├── actualizacion_009_fichas_visitas.sql
+│   └── actualizacion_010_imagenes_inmuebles.sql
+│
+├── Mockups Inmoviliaria/
+├── GUIA_INSTALACION_AGENCIA_INMOBILIARIA.md
 ├── manage.py
 ├── requirements.txt
+├── .gitignore
 └── README.md
 ```
 
-> Esta estructura presenta los principales archivos de la aplicación. Pueden existir otros directorios, archivos de servicios, recursos estáticos, scripts SQL y documentación complementaria.
+> La estructura anterior representa los principales componentes del repositorio. Se omiten algunos archivos auxiliares para facilitar su lectura.
 
-### Responsabilidad de los archivos principales
+### 5.1. Responsabilidad de los principales servicios
 
 | Archivo | Responsabilidad |
 |---|---|
-| `manage.py` | Ejecutar comandos administrativos de Django |
-| `config/settings.py` | Configuración general del proyecto |
-| `config/urls.py` | Enrutamiento principal |
-| `models.py` | Representación de entidades |
-| `views.py` | Procesamiento de solicitudes |
-| `forms.py` | Formularios y validaciones |
-| `urls.py` | Definición de endpoints |
-| `services.py` | Lógica de negocio |
-| `ofertas_services.py` | Operaciones comerciales de ofertas |
-| `roles.py` | Identificación de roles |
-| `decorators.py` | Restricciones de acceso |
-| `templates/` | Interfaces HTML |
-| `static/` | Archivos CSS y JavaScript |
-| `crear_roles.py` | Configuración de grupos y permisos |
+| `soft_delete.py` | Implementación reutilizable de eliminación lógica |
+| `services.py` | Operaciones generales de negocio |
+| `ofertas_services.py` | Gestión de ofertas comerciales |
+| `propietarios_services.py` | Gestión de propietarios |
+| `clientes_services.py` | Gestión de clientes y vinculación de cuentas |
+| `atributos_services.py` | Características y estancias |
+| `ubicaciones_services.py` | Gestión de oficinas y zonas |
+| `visitas_services.py` | Solicitudes y estados de visitas |
+| `busqueda_services.py` | Consultas y filtros avanzados |
+| `imagenes_services.py` | Validación, almacenamiento y gestión de fotografías |
+| `fichas_visitas_services.py` | Generación de fichas PDF |
+| `desactivados_services.py` | Consulta y recuperación de registros |
+| `recuperacion_services.py` | Recuperación académica de contraseñas |
+| `indicadores.py` | Definición de indicadores estadísticos |
+| `pdf_services.py` | Generación de reportes PDF |
 
 ---
 
@@ -333,65 +456,99 @@ La base de datos principal se denomina:
 inmobiliaria
 ```
 
-Se utiliza un modelo relacional con tablas especializadas para representar los distintos tipos de inmuebles.
+Utiliza un modelo relacional, claves primarias, claves foráneas, restricciones de integridad y tablas especializadas para los diferentes tipos de inmuebles.
 
-### 6.1. Tablas principales
+### 6.1. Tablas del esquema inmobiliario
 
-El esquema inmobiliario contiene las siguientes 16 tablas:
+El archivo `db_esquema/schema.sql` contiene 18 tablas comerciales administradas mediante SQL.
 
-| Tabla | Descripción |
-|---|---|
-| `oficina` | Oficinas de la inmobiliaria |
-| `zona` | Zonas geográficas |
-| `propietario` | Propietarios de inmuebles |
-| `cliente` | Información comercial de clientes |
-| `inmueble` | Información general de las propiedades |
-| `oferta` | Ofertas de venta y alquiler |
-| `vivienda` | Clasificación de inmuebles residenciales |
-| `piso` | Información específica de pisos |
-| `casa` | Información específica de casas |
-| `villa` | Información específica de villas |
-| `local` | Información específica de locales |
-| `estancia` | Catálogo de estancias |
-| `vivienda_estancia` | Relación entre viviendas y estancias |
-| `caracteristica` | Catálogo de características |
-| `inmueble_caracteristica` | Características asociadas a inmuebles |
-| `visita` | Registro de visitas a propiedades |
+| N.º | Tabla | Descripción |
+|---:|---|---|
+| 1 | `oficina` | Oficinas de la inmobiliaria |
+| 2 | `zona` | Zonas geográficas |
+| 3 | `propietario` | Propietarios registrados |
+| 4 | `cliente` | Perfiles comerciales de clientes |
+| 5 | `inmueble` | Información general de propiedades |
+| 6 | `oferta` | Modalidades comerciales y precios |
+| 7 | `vivienda` | Clasificación de inmuebles residenciales |
+| 8 | `piso` | Información específica de pisos |
+| 9 | `casa` | Información específica de casas |
+| 10 | `villa` | Información específica de villas |
+| 11 | `local` | Información específica de locales comerciales |
+| 12 | `estancia` | Catálogo de estancias |
+| 13 | `vivienda_estancia` | Estancias asignadas a viviendas |
+| 14 | `caracteristica` | Catálogo de características |
+| 15 | `inmueble_caracteristica` | Características asignadas a inmuebles |
+| 16 | `visita` | Solicitudes y visitas comerciales |
+| 17 | `visita_ficha` | Documentos PDF asociados a visitas |
+| 18 | `inmueble_imagen` | Rutas y metadatos de fotografías |
 
-Adicionalmente, Django utiliza sus propias tablas para autenticación, permisos, grupos, sesiones y migraciones.
+### 6.2. Tablas administradas mediante Django
 
-### 6.2. Tipos de inmuebles
+Además del esquema anterior, Django administra sus propias tablas mediante migraciones.
+
+Entre ellas:
+
+- `cuentas_usuario`.
+- `reporte`.
+- Grupos.
+- Permisos.
+- Sesiones.
+- Tipos de contenido.
+- Relaciones entre usuarios, grupos y permisos.
+- Historial de migraciones.
+- Registros de administración de Django.
+
+Por lo tanto, las 18 tablas de `schema.sql` no representan la totalidad de las tablas de la base de datos final.
+
+### 6.3. Relaciones principales
+
+```mermaid
+erDiagram
+    PROPIETARIO ||--o{ INMUEBLE : posee
+    OFICINA ||--o{ INMUEBLE : gestiona
+    ZONA o|--o{ INMUEBLE : ubica
+    INMUEBLE ||--o{ OFERTA : dispone
+    INMUEBLE ||--o{ VISITA : recibe
+    CLIENTE ||--o{ VISITA : solicita
+    CUENTAS_USUARIO o|--o| CLIENTE : vincula
+    INMUEBLE ||--o{ INMUEBLE_IMAGEN : contiene
+    VISITA ||--o| VISITA_FICHA : genera
+    INMUEBLE ||--o{ INMUEBLE_CARACTERISTICA : posee
+    CARACTERISTICA ||--o{ INMUEBLE_CARACTERISTICA : clasifica
+    VIVIENDA ||--o{ VIVIENDA_ESTANCIA : contiene
+    ESTANCIA ||--o{ VIVIENDA_ESTANCIA : clasifica
+    CUENTAS_USUARIO ||--o{ REPORTE : genera
+```
+
+> Diagrama conceptual de las relaciones principales. No sustituye la definición completa del esquema SQL.
+
+### 6.4. Tipos de inmuebles
 
 El sistema contempla cuatro tipos:
 
-**Piso (`PISO`)**
+| Tipo | Identificador | Descripción |
+|---|---|---|
+| Piso | `PISO` | Inmueble residencial |
+| Casa | `CASA` | Vivienda independiente |
+| Villa | `VILLA` | Vivienda con información adicional de parcela y urbanización |
+| Local | `LOCAL` | Inmueble destinado a actividades comerciales |
 
-Inmueble residencial que puede clasificarse según su estado.
+Los tipos especializados conservan sus atributos particulares y su relación con la tabla general `inmueble`.
 
-**Casa (`CASA`)**
+### 6.5. Ofertas comerciales
 
-Inmueble residencial con sus correspondientes características y estancias.
+Un inmueble puede disponer de:
 
-**Villa (`VILLA`)**
+- Oferta de venta.
+- Oferta de alquiler.
+- Ambas modalidades simultáneamente.
 
-Inmueble residencial con información adicional, como superficie de parcela y urbanización.
+Cada oferta puede tener un precio establecido o un precio a convenir.
 
-**Local (`LOCAL`)**
+El sistema impide duplicar una misma modalidad para un inmueble.
 
-Inmueble comercial con atributos como número de puertas, acondicionamiento y distribución diáfana.
-
-### 6.3. Ofertas comerciales
-
-Un inmueble puede contar con ofertas de:
-
-- Venta.
-- Alquiler.
-
-El modelo permite registrar modalidades comerciales con precios y condiciones diferenciadas.
-
-La base de datos impide duplicar una misma modalidad para el mismo inmueble.
-
-### 6.4. Integridad referencial
+### 6.6. Integridad referencial
 
 El esquema utiliza:
 
@@ -399,1632 +556,970 @@ El esquema utiliza:
 - Claves foráneas.
 - Restricciones `UNIQUE`.
 - Restricciones `CHECK`.
-- Relaciones uno a muchos.
 - Relaciones uno a uno.
-- Tablas intermedias para relaciones muchos a muchos.
-- Restricciones de eliminación y actualización.
+- Relaciones uno a muchos.
+- Relaciones muchos a muchos.
+- Índices.
+- Columnas generadas.
+- Transacciones mediante InnoDB.
 
-### 6.5. Administración del esquema
+La tabla `inmueble_imagen` utiliza una columna generada denominada `principal_activa`, cuya restricción de unicidad impide registrar dos fotografías principales activas para un mismo inmueble.
 
-Parte del esquema inmobiliario fue creado mediante scripts SQL.
+La clave foránea correspondiente utiliza `ON UPDATE RESTRICT` para mantener compatibilidad con la columna generada en MariaDB.
 
-Varios modelos utilizan:
+### 6.7. Administración del esquema
+
+Los modelos comerciales utilizan:
 
 ```python
 class Meta:
     managed = False
 ```
 
-Esto significa que Django puede consultar y modificar registros mediante dichos modelos, pero no administra automáticamente la creación y modificación estructural de esas tablas.
+Django puede consultar y modificar sus registros, pero no administra automáticamente la estructura de estas tablas.
 
-Por lo tanto, los cambios de estructura en estas entidades deben coordinarse con los scripts SQL correspondientes.
+Por esta razón, el proyecto combina dos mecanismos de administración:
+
+| Componente | Mecanismo |
+|---|---|
+| Tablas inmobiliarias | Scripts SQL |
+| Usuarios y autenticación | Migraciones Django |
+| Reportes | Migraciones Django |
+| Relación Usuario-Cliente | Script de posmigración |
+
+### 6.8. Historial de actualizaciones SQL
+
+| Script | Funcionalidad incorporada |
+|---|---|
+| 001 | Eliminación lógica de inmuebles |
+| 002 | Eliminación lógica de ofertas |
+| 003 | Eliminación lógica de propietarios |
+| 004 | Eliminación lógica de clientes |
+| 005 | Eliminación lógica de visitas |
+| 006 | Eliminación lógica de atributos |
+| 007 | Eliminación lógica de oficinas y zonas |
+| 008 | Estados comerciales de visitas |
+| 009 | Fichas PDF de visitas |
+| 010 | Almacenamiento y gestión de imágenes |
+
+Las modificaciones estructurales de estos diez scripts se encuentran incorporadas en el `schema.sql` actualizado.
+
+Los scripts numerados se conservan para documentar la evolución de la base de datos y actualizar instalaciones anteriores.
+
+> Una instalación nueva no debe ejecutar los diez scripts de actualización después de importar el esquema consolidado.
 
 ---
 
 ## 7. Roles y permisos
 
-El sistema contempla tres grupos de usuarios.
+La aplicación utiliza grupos y permisos de Django, complementados con validaciones de roles y reglas de negocio en el backend.
 
 ### 7.1. Administrador
 
-Responsable de la administración general de la plataforma.
+Responsable de la administración general del sistema.
 
-Funciones contempladas:
+Puede:
 
-- Gestionar usuarios.
-- Asignar roles.
-- Activar y desactivar cuentas.
+- Gestionar usuarios y asignar roles.
 - Gestionar inmuebles.
-- Gestionar propietarios.
-- Gestionar clientes.
+- Administrar propietarios y clientes.
+- Vincular cuentas con perfiles comerciales.
 - Gestionar ofertas.
 - Administrar visitas.
 - Administrar oficinas y zonas.
-- Consultar reportes y estadísticas.
-
-Algunas de estas funcionalidades se encuentran pendientes de implementación o integración.
+- Administrar catálogos de características y estancias.
+- Gestionar fotografías.
+- Generar reportes estadísticos.
+- Consultar y recuperar elementos desactivados.
+- Administrar su cuenta personal.
 
 ### 7.2. Vendedor
 
-Responsable de las actividades comerciales.
+Responsable de la gestión comercial.
 
-**Permisos esperados al finalizar el proyecto:**
+Puede:
 
-- Consultar inmuebles.
-- Registrar inmuebles.
-- Modificar inmuebles.
-- Consultar propietarios.
-- Registrar propietarios.
-- Modificar propietarios.
-- Consultar clientes.
-- Registrar clientes.
-- Modificar clientes.
-- Registrar visitas.
-- Consultar visitas.
-- Modificar visitas.
-- Eliminar visitas.
-- Consultar información comercial.
+- Registrar, consultar y editar inmuebles.
+- Registrar, consultar y editar propietarios.
+- Registrar, consultar y editar clientes.
+- Gestionar ofertas comerciales.
+- Gestionar características y estancias asignadas.
+- Gestionar fotografías.
+- Registrar y editar visitas abiertas.
+- Confirmar, cancelar y marcar visitas como realizadas.
+- Consultar fichas PDF autorizadas.
+- Administrar su cuenta personal.
 
-**Restricciones:**
+No puede administrar usuarios, roles, oficinas, zonas, reportes ni el centro de elementos desactivados.
 
-- No eliminar inmuebles.
-- No eliminar clientes.
-- No administrar usuarios del sistema.
-- No modificar roles o permisos.
-- No acceder a configuraciones administrativas restringidas.
-
-La eliminación de propietarios también deberá reservarse al administrador.
+Tampoco puede desactivar inmuebles, propietarios, clientes o visitas.
 
 ### 7.3. Cliente
 
-Usuario interesado en consultar propiedades.
+Usuario registrado interesado en las propiedades.
 
-Funciones contempladas:
+Puede:
 
-- Registrarse.
-- Iniciar sesión.
 - Consultar el catálogo.
-- Consultar detalles de inmuebles.
-- Recuperar su contraseña mediante el mecanismo académico.
-- Solicitar visitas a inmuebles.
-- Consultar el estado de sus solicitudes.
-- Consultar su información personal.
+- Utilizar la búsqueda avanzada.
+- Consultar fotografías y galerías.
+- Consultar ofertas comerciales.
+- Solicitar visitas.
+- Consultar sus propias visitas.
+- Cancelar visitas propias cuando las reglas de negocio lo permitan.
+- Descargar sus fichas PDF disponibles.
+- Actualizar sus datos personales.
+- Cambiar su contraseña.
 
-Las solicitudes de visitas y el portal ampliado del cliente están pendientes.
+### 7.4. Visitante
 
-### 7.4. Matriz de permisos objetivo
+Usuario no autenticado.
 
-| Funcionalidad | Administrador | Vendedor | Cliente |
-|---|---|---|---|
-| Consultar inmuebles | Sí | Sí | Sí |
-| Crear inmuebles | Sí | Sí | No |
-| Editar inmuebles | Sí | Sí | No |
-| Eliminar inmuebles | Sí | No | No |
-| Gestionar usuarios | Sí | No | No |
-| Consultar clientes | Sí | Sí | Solo su información |
-| Crear clientes | Sí | Sí | Mediante registro |
-| Editar clientes | Sí | Sí | Solo su información autorizada |
-| Eliminar clientes | Sí | No | No |
-| Consultar propietarios | Sí | Sí | No |
-| Crear propietarios | Sí | Sí | No |
-| Editar propietarios | Sí | Sí | No |
-| Eliminar propietarios | Sí | No | No |
-| Gestionar oficinas y zonas | Sí | No | No |
-| Crear visitas | Sí | Sí | Solicitar |
-| Consultar visitas | Sí | Sí | Solo las propias |
-| Editar visitas | Sí | Sí | No |
-| Eliminar visitas | Sí | Sí | No |
-| Consultar reportes | Sí | Según autorización | No |
-| Consultar su propia cuenta | Sí | Sí | Sí |
-| Editar sus datos personales | Sí | Sí | Sí |
-| Cambiar su contraseña | Sí | Sí | Sí |
-| Modificar su propio rol | No | No | No |
+Puede consultar:
 
-**Nota:** esta matriz representa el comportamiento esperado al finalizar el desarrollo. Actualmente existen permisos y funcionalidades pendientes de corregir, especialmente en el rol Vendedor.
+- Página de inicio.
+- Catálogo inmobiliario.
+- Búsqueda avanzada.
+- Información pública de los inmuebles.
+- Fotografías activas.
+- Ofertas comerciales.
+
+Debe registrarse e iniciar sesión para solicitar visitas.
+
+### 7.5. Matriz de permisos
+
+| Funcionalidad | Administrador | Vendedor | Cliente | Visitante |
+|---|:---:|:---:|:---:|:---:|
+| Consultar catálogo | Sí | Sí | Sí | Sí |
+| Búsqueda avanzada | Sí | Sí | Sí | Sí |
+| Consultar fotografías | Sí | Sí | Sí | Sí |
+| Crear y editar inmuebles | Sí | Sí | No | No |
+| Desactivar inmuebles | Sí | No | No | No |
+| Gestionar propietarios | Sí | Sí | No | No |
+| Desactivar propietarios | Sí | No | No | No |
+| Gestionar clientes | Sí | Sí | No | No |
+| Desactivar clientes | Sí | No | No | No |
+| Vincular cuentas de clientes | Sí | No | No | No |
+| Gestionar ofertas | Sí | Sí | No | No |
+| Desactivar ofertas | Sí | Sí | No | No |
+| Gestionar atributos asignados | Sí | Sí | No | No |
+| Administrar catálogos generales | Sí | No | No | No |
+| Gestionar fotografías | Sí | Sí | No | No |
+| Administrar oficinas y zonas | Sí | No | No | No |
+| Registrar visitas | Sí | Sí | Solicitar | No |
+| Consultar visitas | Sí | Sí | Propias | No |
+| Confirmar visitas | Sí | Sí | No | No |
+| Cancelar visitas | Sí | Sí | Propias | No |
+| Marcar visitas como realizadas | Sí | Sí | No | No |
+| Desactivar visitas | Sí | No | No | No |
+| Descargar fichas PDF | Sí | Sí | Propias | No |
+| Generar reportes | Sí | No | No | No |
+| Gestionar usuarios | Sí | No | No | No |
+| Recuperar registros desactivados | Sí | No | No | No |
+| Consultar y editar Mi cuenta | Sí | Sí | Sí | No |
+| Cambiar contraseña propia | Sí | Sí | Sí | No |
+| Modificar rol desde Mi cuenta | No | No | No | No |
+
+Las operaciones se encuentran sujetas a las validaciones de estado, integridad, autorización y disponibilidad correspondientes.
+
+### 7.6. Configuración de permisos Django
+
+Los grupos y permisos se configuran mediante:
+
+```bash
+python manage.py crear_roles
+```
+
+| Grupo | Permisos generales |
+|---|---|
+| Administrador | Permisos de usuarios, inmuebles y reportes |
+| Vendedor | `view_inmueble`, `add_inmueble`, `change_inmueble` |
+| Cliente | `view_inmueble` |
+
+Las operaciones específicas se complementan con validaciones de roles y reglas de negocio.
+
+El permiso denominado `delete_inmueble` se utiliza como autorización para operaciones restringidas de desactivación. No implica necesariamente eliminación física del registro.
 
 ---
 
 ## 8. Módulos implementados
 
-En esta sección se documentan los componentes que ya tienen una implementación en el proyecto.
-
 ### 8.1. Autenticación y gestión de sesiones
 
-**Estado: Implementado**
+**Estado: Implementado.**
 
-Funcionalidades:
-
-- Inicio de sesión mediante credenciales.
-- Registro de usuarios.
-- Cierre de sesión.
+- Registro público de usuarios.
+- Inicio de sesión.
+- Cierre de sesión mediante POST.
 - Autenticación con Django.
-- Redirección según el rol.
+- Almacenamiento de contraseñas mediante hash.
+- Redirección automática según el rol.
 - Protección de vistas.
 - Manejo de sesiones.
-- Validaciones de formularios.
+- Validación de credenciales.
+- Restricción de cuentas desactivadas.
 
 ### 8.2. Recuperación de contraseña
 
-**Estado: Implementado; pendiente de validación final**
+**Estado: Implementado para demostración académica.**
 
-Se desarrolló un mecanismo académico de recuperación que utiliza un código temporal mostrado en el navegador.
-
-Flujo:
-
-1. El usuario selecciona la opción de recuperar contraseña.
-2. Identifica su cuenta.
-3. El sistema genera un código de seis dígitos.
-4. Se muestra el código de demostración.
-5. El usuario introduce el código.
-6. Django comprueba su validez.
-7. Se permite establecer una nueva contraseña.
-8. El usuario regresa al inicio de sesión.
+El sistema dispone de un mecanismo de recuperación mediante códigos temporales.
 
 Características:
 
-- Código numérico aleatorio.
+- Código numérico aleatorio de seis dígitos.
 - Vigencia de diez minutos.
-- Límite de cinco intentos.
-- Validación de contraseñas mediante Django.
-- Almacenamiento de contraseñas mediante hash.
-- Invalidación de códigos utilizados.
+- Máximo de cinco intentos.
+- Espera de sesenta segundos entre solicitudes según la sesión.
+- Comprobación del código mediante hash.
+- Invalidación del código utilizado.
+- Invalidación de solicitudes anteriores ante cambios de correo o contraseña.
+- Validación de la nueva contraseña mediante Django.
 
-**Advertencia:** este mecanismo no verifica la identidad real del titular, ya que el código se muestra al solicitante. Debe utilizarse únicamente en desarrollo local y no publicarse como sistema de recuperación de producción.
+> **Advertencia de seguridad:** el código se muestra directamente al solicitante en el navegador. Este mecanismo no verifica la identidad real del titular de la cuenta y solamente debe utilizarse en un entorno académico controlado. No es apto para producción.
 
 ### 8.3. Gestión de usuarios
 
-**Estado: Implementado con mejoras pendientes**
+**Estado: Implementado.**
 
-Funcionalidades:
-
-- Listado de usuarios.
+- Listado administrativo.
 - Creación de usuarios.
-- Edición de usuarios.
+- Edición de información.
 - Asignación de grupos.
 - Desactivación de cuentas.
 - Reactivación de cuentas.
-- Restricciones para proteger cuentas administrativas.
+- Protección de cuentas administrativas.
+- Validación de correos electrónicos.
+- Validación y normalización de teléfonos.
+- Asociación con perfiles comerciales.
 
-**Pendiente:** corregir la captura y sincronización del teléfono al crear o editar usuarios asociados al rol Cliente.
+### 8.4. Paneles diferenciados por rol
 
-### 8.4. Paneles por rol
+**Estado: Implementado.**
 
-**Estado: Implementado parcialmente**
+#### Panel del administrador
 
-Existen paneles diferenciados para:
+Permite acceder a:
 
-- Administrador.
-- Vendedor.
-- Cliente.
+- Usuarios.
+- Inmuebles.
+- Propietarios.
+- Clientes.
+- Visitas.
+- Oficinas.
+- Zonas.
+- Catálogos de atributos.
+- Reportes y estadísticas.
+- Elementos desactivados.
+- Mi cuenta.
 
-El administrador dispone de indicadores generales relacionados con usuarios, clientes, inmuebles y propietarios.
+Incluye contadores, tarjetas estandarizadas, iconografía y botones consistentes.
 
-El vendedor cuenta con un panel propio, pero todavía requiere integración y corrección de accesos a determinadas funcionalidades.
+#### Panel del vendedor
 
-El cliente cuenta con un panel inicial, pendiente de ampliación.
+Permite acceder a los módulos de gestión comercial, incluyendo inmuebles, propietarios, clientes, visitas y perfil personal.
+
+#### Panel del cliente
+
+Permite acceder al catálogo, consultar información personal, administrar solicitudes de visitas y visualizar un resumen de sus estados.
 
 ### 8.5. Catálogo público de inmuebles
 
-**Estado: Implementado**
+**Estado: Implementado.**
 
-Permite:
-
-- Consultar inmuebles registrados.
-- Visualizar propiedades.
-- Consultar información general.
-- Acceder al detalle de inmuebles.
-- Consultar modalidades comerciales disponibles.
-
-**Pendiente:** incorporar búsqueda avanzada, filtros combinados e imágenes de propiedades.
-
-### 8.6. Gestión de inmuebles
-
-**Estado: Implementado con ajustes pendientes**
-
-Incluye:
-
-- Listado administrativo.
-- Registro de inmuebles.
-- Edición de inmuebles.
-- Eliminación autorizada.
-- Validación de formularios.
-- Identificación mediante referencia.
+- Listado público de propiedades activas.
 - Clasificación por tipo.
-- Asociación con propietarios.
-- Asociación con oficinas y zonas.
-- Registro de información específica según el tipo.
+- Visualización de fotografía principal.
+- Información de superficie y ubicación.
+- Consulta de precios de venta y alquiler.
+- Visualización de ofertas a convenir.
+- Detalle individual de propiedades.
+- Consulta de características y estancias.
+- Galería de fotografías.
+- Acceso a solicitud de visitas.
 
-El sistema utiliza servicios para centralizar operaciones de creación, actualización y eliminación.
+Cuando un inmueble no dispone de fotografías, se conserva su icono representativo.
 
-**Pendiente:** garantizar el acceso correcto del vendedor a todas las operaciones autorizadas y restringir la eliminación exclusivamente al administrador.
+### 8.6. Búsqueda avanzada de inmuebles
 
-### 8.7. Gestión de propietarios
+**Estado: Implementado.**
 
-**Estado: Implementado con ajustes pendientes**
+Permite utilizar los siguientes filtros:
 
-Incluye rutas y vistas para:
-
-- Listar propietarios.
-- Registrar propietarios.
-- Consultar detalles.
-- Editar propietarios.
-- Eliminar propietarios mediante autorización.
-
-**Pendiente:** corregir el acceso del vendedor para permitir consulta, creación y edición, sin eliminación.
-
-### 8.8. Gestión de ofertas comerciales
-
-**Estado: Implementado**
-
-Permite gestionar las ofertas asociadas a los inmuebles.
-
-Funcionalidades:
-
-- Consultar ofertas.
-- Registrar ofertas.
-- Editar ofertas.
-- Eliminar ofertas autorizadas.
-- Asociar ofertas a inmuebles.
-- Diferenciar venta y alquiler.
-- Registrar precios y condiciones comerciales.
-
-La lógica principal está separada en servicios especializados.
-
-### 8.9. Gestión de características y estancias
-
-**Estado: Implementado**
-
-El proyecto cuenta con funcionalidades para administrar los atributos de los inmuebles.
-
-Incluye:
-
-- Asociación de características.
-- Modificación de características asignadas.
-- Eliminación de asociaciones.
-- Asociación de estancias.
-- Registro de cantidades.
-- Modificación de estancias.
-- Catálogos generales de atributos.
-
-### 8.10. Gestión de visitas
-
-**Estado: Implementación parcial; requiere revisión y ampliación**
-
-La base de datos dispone de la entidad `visita` y el proyecto contiene rutas para operaciones relacionadas con visitas.
-
-Las funcionalidades contempladas incluyen:
-
-- Listar visitas.
-- Registrar visitas.
-- Consultar detalles.
-- Administrar información de las visitas.
-
-**Pendiente:** completar y verificar el CRUD, especialmente para el vendedor, e integrar las solicitudes realizadas desde el portal del cliente.
-
----
-
-## 9. Módulos pendientes y mejoras
-
-Esta sección constituye la hoja de ruta para completar el sistema.
-
-### 9.1. Portal del Cliente y solicitud de visitas
-
-**Estado: Pendiente**
-
-**Prioridad: Alta**
-
-Se ampliará el panel del cliente para ofrecer funcionalidades comerciales.
-
-Requerimientos:
-
-- Mostrar información del cliente autenticado.
-- Consultar propiedades disponibles.
-- Acceder al detalle de cada inmueble.
-- Solicitar una visita desde el detalle.
-- Seleccionar fecha y hora.
-- Registrar observaciones.
-- Asociar la solicitud con el cliente y el inmueble.
-- Consultar las visitas solicitadas.
-- Mostrar el estado de las solicitudes.
-- Impedir que un cliente consulte las visitas de otro.
-
-Se evaluará ampliar la tabla `visita` para incorporar estados como:
-
-- Pendiente.
-- Confirmada.
-- Realizada.
-- Cancelada.
-
-La incorporación de estados requiere una modificación controlada del esquema SQL.
-
-### 9.2. Gestión de oficinas y zonas
-
-**Estado: Pendiente**
-
-**Prioridad: Media**
-
-Se desarrollarán interfaces administrativas para las tablas `oficina` y `zona`.
-
-#### Oficinas
-
-- Listar oficinas.
-- Registrar oficinas.
-- Consultar detalles.
-- Modificar información.
-- Eliminar oficinas cuando no existan restricciones de integridad.
-- Asociar oficinas con inmuebles.
-
-#### Zonas
-
-- Listar zonas.
-- Registrar zonas.
-- Consultar detalles.
-- Editar zonas.
-- Eliminar zonas cuando sea permitido.
-- Asociar zonas con inmuebles.
-
-Estas operaciones estarán reservadas al administrador.
-
-### 9.3. Búsqueda avanzada de inmuebles
-
-**Estado: Pendiente**
-
-**Prioridad: Alta**
-
-Se implementará un sistema de filtros para facilitar la búsqueda de propiedades.
-
-Criterios propuestos:
-
+- Búsqueda general.
 - Referencia.
-- Tipo de inmueble.
 - Dirección.
+- Tipo de inmueble.
 - Zona.
 - Modalidad comercial.
 - Precio mínimo.
 - Precio máximo.
 - Superficie mínima.
 - Superficie máxima.
-- Características.
-- Estancias.
+- Características requeridas.
+- Estancias requeridas.
+- Tipo de estancia para consultar cantidades.
+- Cantidad mínima de estancias.
+
+Los filtros pueden combinarse simultáneamente.
+
+Características técnicas:
+
+- Validación de rangos.
+- Consultas dinámicas mediante Django ORM.
+- Uso de subconsultas `Exists`.
+- Exclusión de registros desactivados.
+- Coincidencia de todas las características seleccionadas.
+- Coincidencia de modalidad y precio sobre una misma oferta.
+- Ordenamiento configurable.
+- Paginación de nueve inmuebles por página.
+- Conservación de filtros mediante parámetros GET.
+- Contador total de resultados.
+- Mensajes diferenciados para búsquedas inválidas y sin coincidencias.
+
+El ordenamiento por precio requiere seleccionar una modalidad comercial para evitar comparar precios totales de venta con valores mensuales de alquiler.
+
+### 8.7. Gestión de inmuebles
 
-Se contempla:
+**Estado: Implementado.**
+
+- Registro de propiedades.
+- Consulta administrativa.
+- Edición de inmuebles.
+- Clasificación por tipo.
+- Asociación con propietarios.
+- Asociación con oficinas.
+- Asociación con zonas.
+- Gestión de ofertas.
+- Gestión de atributos.
+- Gestión de fotografías.
+- Desactivación autorizada.
+- Recuperación administrativa.
+
+### 8.8. Gestión de ofertas comerciales
+
+**Estado: Implementado.**
+
+- Registro de ofertas de venta.
+- Registro de ofertas de alquiler.
+- Actualización de precios.
+- Configuración de precios a convenir.
+- Consulta de ofertas activas.
+- Validación de modalidades duplicadas.
+- Eliminación lógica.
+- Recuperación de ofertas.
+- Integración con el catálogo y los reportes.
+
+### 8.9. Gestión de propietarios
+
+**Estado: Implementado.**
+
+- Registro de propietarios.
+- Consulta y búsqueda.
+- Edición de información.
+- Visualización de inmuebles asociados.
+- Validación de dependencias.
+- Desactivación administrativa.
+- Recuperación de registros.
+
+El sistema impide desactivar propietarios cuando existen dependencias activas que requieren conservar su disponibilidad.
+
+### 8.10. Gestión de clientes
+
+**Estado: Implementado.**
+
+- Registro de clientes comerciales.
+- Consulta y edición.
+- Vinculación con cuentas de usuario.
+- Desvinculación administrativa.
+- Validación de relaciones uno a uno.
+- Sincronización de nombres.
+- Gestión de teléfonos.
+- Consulta de visitas asociadas.
+- Desactivación y recuperación.
+
+Para clientes vinculados, la cuenta de usuario conserva su información de identidad y el perfil comercial almacena el teléfono correspondiente.
+
+Los vendedores no pueden modificar arbitrariamente la identidad de una cuenta vinculada ni administrar su vinculación.
+
+### 8.11. Gestión de oficinas y zonas
+
+**Estado: Implementado.**
+
+- Registro de oficinas.
+- Registro de zonas.
+- Consulta de información.
+- Edición de registros.
+- Asociación con inmuebles.
+- Validaciones de dependencias.
+- Desactivación lógica.
+- Recuperación administrativa.
+
+Las operaciones se encuentran restringidas al administrador.
+
+### 8.12. Gestión de características y estancias
 
-- Combinar varios filtros.
-- Limpiar filtros.
-- Ordenar resultados.
-- Mostrar el número de coincidencias.
-- Presentar un mensaje cuando no existan resultados.
-- Incorporar paginación.
+**Estado: Implementado.**
 
-Los filtros deberán realizarse mediante consultas al backend y no depender exclusivamente de JavaScript.
+- Administración de catálogos generales.
+- Registro de características.
+- Registro de estancias.
+- Asignación de características a inmuebles.
+- Asignación de estancias a viviendas.
+- Registro de cantidades.
+- Edición de asignaciones.
+- Desactivación y recuperación.
+- Integración con la búsqueda avanzada.
+- Integración con fichas PDF de visitas.
 
-### 9.4. Módulo de generación de reportes y estadísticas
+### 8.13. Portal del cliente y gestión de visitas
 
-**Estado: Pendiente**
+**Estado: Implementado.**
 
-**Prioridad: Alta**
+El sistema permite que los clientes soliciten visitas a propiedades con ofertas comerciales activas.
 
-Se desarrollará un módulo administrativo de generación de reportes y estadísticas parametrizables que permita consultar, analizar y consolidar la información almacenada en la base de datos del sistema inmobiliario.
+Los administradores y vendedores pueden gestionar las solicitudes y registrar directamente visitas confirmadas.
 
-El módulo estará disponible exclusivamente para el rol Administrador.
-
-A diferencia de un panel de estadísticas estáticas, este módulo permitirá seleccionar diferentes indicadores, parámetros, filtros y periodos de tiempo para generar informes personalizados de acuerdo con las necesidades del administrador.
-
-#### Objetivos del módulo
-
-- Facilitar el análisis de la información inmobiliaria.
-- Generar reportes personalizados.
-- Consultar indicadores administrativos y comerciales.
-- Presentar estadísticas mediante tarjetas, tablas y gráficos.
-- Generar documentos PDF.
-- Conservar un historial de reportes.
-- Excluir los registros desactivados de los nuevos reportes.
-- Facilitar la toma de decisiones administrativas.
-
-#### Indicadores y estadísticas disponibles
-
-El administrador podrá seleccionar uno o varios indicadores para incluirlos dentro de un mismo reporte.
-
-**Estadísticas de inmuebles:**
-
-- Total de inmuebles registrados y activos.
-- Total de inmuebles por tipo.
-- Total de pisos.
-- Total de casas.
-- Total de villas.
-- Total de locales comerciales.
-- Total de inmuebles en venta.
-- Total de inmuebles en alquiler.
-- Distribución de inmuebles por zona.
-- Distribución de inmuebles por oficina.
-- Inmuebles con mayor número de visitas.
-
-**Estadísticas de propietarios y clientes:**
-
-- Total de propietarios activos.
-- Total de clientes activos.
-- Total de inmuebles por propietario.
-- Total de visitas por cliente.
-- Clientes con mayor número de visitas.
-- Propietarios con mayor número de inmuebles.
-
-**Estadísticas de usuarios:**
-
-- Total de usuarios activos.
-- Distribución de usuarios por rol.
-- Total de administradores.
-- Total de vendedores.
-- Total de usuarios con rol Cliente.
-
-**Estadísticas de visitas:**
-
-- Total de visitas.
-- Visitas por periodo.
-- Visitas por inmueble.
-- Visitas por cliente.
-- Visitas por zona.
-- Visitas por estado, cuando se implemente dicha funcionalidad.
-- Inmuebles más visitados.
-
-**Estadísticas comerciales:**
-
-- Total de ofertas de venta.
-- Total de ofertas de alquiler.
-- Promedio de precios de venta.
-- Promedio de precios de alquiler.
-- Precio máximo y mínimo por modalidad.
-- Promedio de precios por tipo de inmueble.
-- Promedio de precios por zona.
-- Inmuebles con mayores precios de oferta.
-- Inmuebles con menores precios de oferta.
-
-#### Parámetros y filtros de generación
-
-El administrador podrá configurar diferentes parámetros para personalizar la información que desea consultar.
-
-| Parámetro | Descripción |
-|---|---|
-| Nombre del reporte | Título personalizado del informe |
-| Tipo de inmueble | Piso, Casa, Villa o Local |
-| Modalidad comercial | Venta o Alquiler |
-| Zona | Filtrar por ubicación geográfica |
-| Oficina | Filtrar por oficina inmobiliaria |
-| Propietario | Consultar información de un propietario |
-| Cliente | Consultar información de un cliente |
-| Usuario | Filtrar por un usuario asociado, cuando corresponda |
-| Nombre | Buscar registros por nombre |
-| Referencia | Buscar inmuebles por referencia |
-| Fecha inicial | Inicio del periodo consultado |
-| Fecha final | Final del periodo consultado |
-| Periodicidad | Semanal, quincenal, mensual o personalizada |
-| Precio mínimo | Valor mínimo de las ofertas |
-| Precio máximo | Valor máximo de las ofertas |
-| Ordenamiento | Ascendente o descendente |
-| Límite de resultados | Cantidad máxima de registros |
-| Top 5 | Cinco primeros resultados según el indicador |
-| Top 10 | Diez primeros resultados según el indicador |
-| Top 20 | Veinte primeros resultados según el indicador |
-
-Los filtros podrán combinarse dentro de un mismo reporte.
-
-Los parámetros temporales se aplicarán únicamente a las entidades que dispongan de campos de fecha relacionados con la información consultada.
-
-#### Vista de configuración del reporte
-
-Se desarrollará una interfaz denominada **Generar reporte**.
-
-Desde esta vista, el administrador podrá:
-
-1. Asignar un nombre al reporte.
-2. Seleccionar los indicadores que desea consultar.
-3. Seleccionar uno o varios filtros.
-4. Definir el periodo de consulta.
-5. Configurar el ordenamiento de los resultados.
-6. Establecer un límite de resultados, cuando corresponda.
-7. Seleccionar la opción Generar reporte.
-
-No será obligatorio seleccionar todos los indicadores ni todos los filtros disponibles.
-
-El administrador podrá generar reportes generales o específicos según sus necesidades.
-
-#### Vista de resultados del reporte
-
-Después de seleccionar los parámetros, el sistema redirigirá al administrador a una vista que presentará el reporte generado.
-
-Esta vista deberá mostrar:
-
-- Nombre del reporte.
-- Identificador del reporte.
-- Fecha y hora de generación.
-- Administrador responsable.
-- Periodo consultado.
-- Parámetros seleccionados.
-- Filtros aplicados.
-- Indicadores solicitados.
-- Resultados de las consultas.
-- Totales y promedios.
-- Tablas de información.
-- Tarjetas estadísticas.
-- Gráficos estadísticos cuando corresponda.
-
-Únicamente se mostrarán los indicadores seleccionados durante la configuración del reporte.
-
-#### Representación gráfica
-
-Se contempla utilizar diferentes recursos visuales dependiendo del tipo de información:
-
-- Tarjetas con indicadores numéricos.
-- Tablas estadísticas.
-- Gráficos de barras.
-- Gráficos circulares.
-- Gráficos de líneas.
-- Rankings de resultados.
-- Comparaciones entre categorías.
-
-Los gráficos deberán generarse dinámicamente a partir de la información obtenida de MariaDB.
-
-#### Ejemplo de reporte personalizado
-
-**Nombre:** Informe mensual de actividad inmobiliaria.
-
-**Periodo:** Mensual.
-
-**Indicadores seleccionados:**
-
-- Total de inmuebles.
-- Inmuebles por tipo.
-- Inmuebles en venta.
-- Inmuebles en alquiler.
-- Total de visitas durante el periodo.
-- Top 10 de inmuebles más visitados.
-- Promedio de precios de venta.
-- Distribución de inmuebles por zona.
-
-El sistema deberá presentar un informe que contenga exclusivamente la información seleccionada.
-
-#### Generación de archivos PDF
-
-En la parte inferior de la vista de resultados se incorporará un botón denominado **Guardar PDF**.
-
-Esta funcionalidad permitirá:
-
-- Generar un documento PDF.
-- Incluir el nombre del reporte.
-- Incluir la fecha de generación.
-- Incluir el administrador responsable.
-- Incorporar los parámetros y filtros utilizados.
-- Incorporar las estadísticas seleccionadas.
-- Incorporar tablas y gráficos cuando corresponda.
-- Guardar el archivo en el sistema.
-- Asociar el archivo con su reporte.
-- Visualizar el documento generado.
-- Descargar el documento PDF.
-
-El reporte podrá existir independientemente de que tenga o no un archivo PDF asociado.
-
-#### Almacenamiento de archivos PDF
-
-Se propone almacenar los documentos generados en el sistema de archivos del servidor.
-
-Estructura propuesta:
-
-    media/
-    ├── inmuebles/
-    └── reportes/
-        ├── reporte_001.pdf
-        ├── reporte_002.pdf
-        └── reporte_003.pdf
-
-MariaDB almacenará la referencia o ruta correspondiente al archivo PDF, evitando almacenar directamente el contenido binario del documento.
-
-#### Historial y listado de reportes
-
-Se desarrollará una vista administrativa denominada **Listado de reportes**.
-
-En esta sección se podrán consultar todos los reportes generados, independientemente de si disponen de un archivo PDF.
-
-El listado deberá mostrar:
-
-| Campo | Descripción |
-|---|---|
-| ID | Identificador del reporte |
-| Nombre | Nombre asignado al informe |
-| Usuario | Administrador que generó el reporte |
-| Fecha | Fecha y hora de generación |
-| Periodo | Periodo de información consultado |
-| Estado PDF | Generado o pendiente de generación |
-| Acciones | Consultar, generar, visualizar o descargar PDF |
-
-#### Reportes con PDF generado
-
-Cuando un reporte tenga un archivo PDF asociado, el administrador podrá:
-
-- Consultar el reporte original.
-- Visualizar el archivo PDF.
-- Descargar el archivo PDF.
-
-#### Reportes sin PDF generado
-
-Cuando un reporte todavía no tenga un archivo PDF asociado, el administrador podrá:
-
-- Consultar el reporte original.
-- Seleccionar la opción Generar PDF.
-- Guardar el documento.
-- Visualizar y descargar el archivo posteriormente.
-
-#### Búsqueda de reportes
-
-El listado permitirá buscar y filtrar reportes mediante:
-
-- Nombre del reporte.
-- Administrador responsable.
-- Fecha de generación.
-- Rango de fechas.
-- Periodo consultado.
-- Estado de generación del PDF.
-
-#### Flujo general del módulo
-
-    Panel del Administrador
-            |
-            v
-    Módulo de Reportes
-            |
-            v
-    Configuración de parámetros
-            |
-            v
-    Selección de indicadores y filtros
-            |
-            v
-    Generar reporte
-            |
-            v
-    Consultas a MariaDB
-            |
-            v
-    Vista de resultados
-            |
-            +----> Guardar PDF
-            |           |
-            |           v
-            |      Archivo PDF
-            |           |
-            v           v
-    Historial de reportes
-            |
-            v
-    Consultar, generar o descargar PDF
-
-#### Estructura técnica propuesta
-
-Se evaluará la creación de una aplicación Django independiente denominada reportes.
-
-    apps/
-    └── reportes/
-        ├── migrations/
-        ├── templates/
-        │   └── reportes/
-        │       ├── generar.html
-        │       ├── resultado.html
-        │       ├── listado.html
-        │       └── pdf.html
-        ├── models.py
-        ├── views.py
-        ├── urls.py
-        ├── forms.py
-        ├── services.py
-        ├── pdf_services.py
-        ├── tests.py
-        └── apps.py
-
-Responsabilidades propuestas:
-
-| Archivo | Responsabilidad |
-|---|---|
-| models.py | Definición de las entidades de reportes |
-| views.py | Procesamiento de solicitudes HTTP |
-| urls.py | Definición de endpoints |
-| forms.py | Configuración y validación de parámetros |
-| services.py | Consultas, filtros y cálculos estadísticos |
-| pdf_services.py | Generación y almacenamiento de documentos PDF |
-| templates/ | Interfaces de configuración, resultados y listado |
-| tests.py | Pruebas funcionales del módulo |
-
-La implementación deberá respetar el patrón MVT y la separación de responsabilidades existente en el proyecto.
-
-#### Persistencia de reportes
-
-Se propone incorporar una entidad denominada Reporte que permita almacenar:
-
-- Identificador del reporte.
-- Nombre.
-- Usuario responsable.
-- Fecha y hora de generación.
-- Indicadores seleccionados.
-- Parámetros utilizados.
-- Filtros aplicados.
-- Resultados obtenidos.
-- Ruta del archivo PDF, cuando exista.
-- Fecha de generación del PDF.
-- Estado de activación del reporte.
-
-Se evaluará el almacenamiento de parámetros y resultados mediante campos JSON.
-
-Se propone conservar una instantánea de los resultados obtenidos al generar el reporte, de manera que un PDF generado posteriormente reproduzca la información original.
-
-#### Reglas de negocio
-
-- Solo el administrador podrá acceder al módulo.
-- Los nuevos reportes únicamente incluirán registros activos.
-- Los registros desactivados mediante eliminación lógica no deberán aparecer en los resultados.
-- Las estadísticas deberán respetar el estado de las entidades relacionadas.
-- Los registros desactivados no deberán contabilizarse en totales, promedios ni rankings.
-- Los resultados deberán corresponder a los parámetros seleccionados.
-- No se deberán generar conteos duplicados.
-- Los precios de venta y alquiler deberán analizarse por separado.
-- Se deberán validar los rangos de fechas.
-- Se deberán validar los filtros recibidos desde el frontend.
-- Un reporte podrá existir sin un PDF asociado.
-- Los reportes históricos conservarán los resultados obtenidos al momento de su generación.
-- La generación posterior del PDF no deberá modificar los resultados originales.
-- Los documentos PDF deberán tener acceso restringido.
-
-#### Pruebas y validaciones
-
-- [ ] Generar un reporte con un único indicador.
-- [ ] Generar un reporte con múltiples indicadores.
-- [ ] Aplicar filtros combinados.
-- [ ] Generar reportes semanales.
-- [ ] Generar reportes quincenales.
-- [ ] Generar reportes mensuales.
-- [ ] Generar reportes por rango de fechas.
-- [ ] Generar rankings Top 10.
-- [ ] Verificar los cálculos estadísticos.
-- [ ] Excluir registros desactivados.
-- [ ] Validar consultas sin resultados.
-- [ ] Guardar reportes sin PDF.
-- [ ] Generar archivos PDF.
-- [ ] Consultar el historial de reportes.
-- [ ] Generar posteriormente un PDF pendiente.
-- [ ] Descargar documentos PDF.
-- [ ] Verificar los permisos del administrador.
-- [ ] Restringir el acceso de vendedores y clientes.
-
-#### Resultado esperado
-
-El administrador podrá generar reportes personalizados mediante la selección de indicadores, filtros y parámetros, consultar sus resultados mediante una interfaz estadística, almacenar los reportes generados y exportarlos a documentos PDF.
-
-El sistema conservará un historial de reportes y excluirá los registros desactivados de las nuevas consultas estadísticas.
-
-
-### 9.5. Estandarización de botones e interfaz
-
-**Estado: Pendiente**
-
-**Prioridad: Media**
-
-Se revisará la interfaz para mantener una presentación consistente.
-
-Actividades:
-
-- Unificar botones de crear.
-- Unificar botones de editar.
-- Unificar botones de eliminar.
-- Unificar botones de consultar.
-- Unificar botones de guardar.
-- Unificar botones de cancelar.
-- Mantener tamaños y espacios consistentes.
-- Estandarizar iconos.
-- Incorporar confirmaciones en acciones destructivas.
-- Revisar el diseño responsivo.
-- Mejorar los mensajes de validación.
-- Mantener coherencia entre paneles.
-
-Los estilos se centralizarán en un único archivo CSS externo.
-
-### 9.6. Corrección del registro de clientes y usuarios
-
-**Estado: Pendiente de corrección**
-
-**Prioridad: Alta**
-
-Se identificó una inconsistencia en la creación de clientes desde la administración.
-
-Actualmente, el registro público permite capturar el teléfono, pero el formulario administrativo de creación de usuarios no solicita adecuadamente ese dato al crear una cuenta con rol Cliente.
-
-#### Correcciones necesarias
-
-- Incorporar el campo teléfono en el formulario administrativo.
-- Validar el formato y la longitud.
-- Guardar el teléfono en el perfil comercial.
-- Mantener sincronizados los datos correspondientes.
-- Permitir editar el teléfono.
-- Evitar perfiles incompletos.
-- Revisar las relaciones entre Usuario y Cliente.
-- Validar la creación y edición de usuarios con rol Cliente.
-
-#### Funcionalidades del vendedor
-
-El vendedor deberá poder:
-
-- Consultar clientes.
-- Registrar clientes.
-- Editar clientes.
-
-No deberá poder eliminar clientes ni administrar los roles de los usuarios.
-
-### 9.7. Gestión de inmuebles para vendedores
-
-**Estado: Pendiente de corrección y validación**
-
-**Prioridad: Alta**
-
-Se corregirán los accesos y permisos del rol Vendedor.
-
-El vendedor deberá poder:
-
-- Listar inmuebles.
-- Consultar detalles.
-- Registrar inmuebles.
-- Editar inmuebles.
-- Gestionar sus atributos autorizados.
-- Consultar las ofertas relacionadas.
-
-**Restricción obligatoria:** no podrá eliminar inmuebles.
-
-Los controles deben aplicarse tanto en la interfaz como en el backend.
-
-Ocultar un botón no constituye una restricción suficiente.
-
-### 9.8. Gestión completa de visitas para vendedores
-
-**Estado: Pendiente de completar y validar**
-
-**Prioridad: Alta**
-
-Se implementará el CRUD completo de visitas para el vendedor.
-
-Funcionalidades:
-
-- Registrar visitas.
-- Consultar visitas.
-- Consultar detalles.
-- Editar fecha y hora.
-- Modificar observaciones.
-- Eliminar visitas.
-- Asociar clientes e inmuebles.
-- Validar la existencia de las entidades relacionadas.
-- Evitar registros con datos inválidos.
-
-La eliminación de visitas deberá ejecutarse únicamente mediante solicitudes autorizadas y con confirmación.
-
-### 9.9. Corrección de permisos y navegación del vendedor
-
-**Estado: Pendiente**
-
-**Prioridad: Alta**
-
-Se identificaron problemas de acceso a las funciones de inmuebles y propietarios desde el panel del vendedor.
-
-Actividades:
-
-- Revisar los permisos del grupo Vendedor.
-- Revisar los decoradores de las vistas.
-- Revisar las condiciones de acceso.
-- Corregir enlaces del panel.
-- Habilitar la gestión autorizada de inmuebles.
-- Habilitar la gestión autorizada de propietarios.
-- Evitar errores HTTP 403 en operaciones permitidas.
-- Mantener los errores HTTP 403 en operaciones restringidas.
-- Verificar que las reglas se apliquen a solicitudes directas por URL.
-
-### 9.10. Almacenamiento de imágenes de inmuebles
-
-**Estado: Pendiente**
-
-**Prioridad: Alta**
-
-Se incorporará soporte para imágenes asociadas a los inmuebles.
-
-#### Requerimientos
-
-- Permitir subir imágenes desde formularios.
-- Almacenar los archivos en el sistema de archivos.
-- Guardar en MariaDB únicamente la ruta o referencia del archivo.
-- Asociar cada imagen con un inmueble.
-- Mostrar imágenes en el catálogo.
-- Mostrar imágenes en el detalle.
-- Permitir actualizar imágenes.
-- Permitir eliminar imágenes.
-- Validar formatos y tamaños.
-
-#### Diseño propuesto
-
-Se podrá incorporar una tabla específica:
-
-```sql
-CREATE TABLE inmueble_imagen (
-    id_imagen INT AUTO_INCREMENT PRIMARY KEY,
-    id_inmueble INT NOT NULL,
-    ruta_imagen VARCHAR(255) NOT NULL,
-    es_principal BOOLEAN NOT NULL DEFAULT FALSE,
-
-    CONSTRAINT fk_imagen_inmueble
-        FOREIGN KEY (id_inmueble)
-        REFERENCES inmueble(id_inmueble)
-        ON DELETE CASCADE
-);
-```
-
-Este esquema es una propuesta y todavía no forma parte de la estructura implementada.
-
-Los archivos podrán almacenarse en un directorio como:
-
-```text
-media/
-└── inmuebles/
-    ├── propiedad_001/
-    ├── propiedad_002/
-    └── propiedad_003/
-```
-
-Se deberá configurar el manejo de archivos multimedia de Django mediante `MEDIA_ROOT` y `MEDIA_URL`.
-
-
-### 9.11. Mi cuenta — Perfil de usuario
-
-**Estado: Pendiente**
-
-**Prioridad: Alta**
-
-Se implementará un módulo de gestión del perfil personal, disponible para todos los usuarios autenticados, independientemente de su rol.
-
-El objetivo es permitir que cada usuario pueda consultar y actualizar su información personal sin necesidad de solicitar la intervención de un administrador.
-
-#### Acceso al módulo
-
-Se incorporará un icono de cuenta en el `header` principal de la aplicación, utilizando Google Material Symbols.
-
-El icono estará visible para los usuarios autenticados de los tres roles:
-
-- Administrador.
-- Vendedor.
-- Cliente.
-
-Al seleccionar el icono, se mostrará un menú con las siguientes opciones:
-
-- **Mi cuenta:** acceder al perfil personal.
-- **Cerrar sesión:** finalizar la sesión actual.
-
-El icono y sus opciones deberán conservar una apariencia consistente en los diferentes paneles.
-
-#### Información del perfil
-
-La sección **Mi cuenta** mostrará los datos disponibles del usuario autenticado:
-
-- Nombre.
-- Apellidos, si se almacenan por separado.
-- Nombre de usuario.
-- Correo electrónico.
-- Número de teléfono.
-- Rol asignado.
-- Estado de la cuenta.
-- Fecha de registro, si está disponible.
-
-La información deberá obtenerse directamente de la base de datos, utilizando la sesión del usuario autenticado.
-
-#### Consulta de información
-
-El usuario podrá visualizar sus datos personales mediante una interfaz organizada y de fácil comprensión.
-
-El sistema deberá:
-
-- Identificar automáticamente al usuario autenticado.
-- Mostrar únicamente la información correspondiente a su cuenta.
-- Presentar los datos de manera clara.
-- Permitir acceder al formulario de edición.
-- Mantener el diseño visual utilizado en el resto de la aplicación.
-
-#### Actualización de datos personales
-
-Se incorporará un formulario que permita modificar los datos personales autorizados.
-
-**Campos editables propuestos:**
-
-- Nombre.
-- Apellidos.
-- Correo electrónico.
-- Número de teléfono.
-
-El formulario deberá cargar automáticamente la información existente y permitir guardar los cambios.
-
-**Campos restringidos:**
-
-- Identificador del usuario.
-- Rol asignado.
-- Permisos.
-- Estado de activación.
-- Información administrativa del sistema.
-
-Estos campos no podrán modificarse desde el perfil personal.
-
-#### Cambio de contraseña
-
-Se incorporará una opción para cambiar la contraseña desde la cuenta del usuario.
-
-El procedimiento deberá:
-
-1. Solicitar la contraseña actual.
-2. Validar que corresponda al usuario autenticado.
-3. Solicitar una nueva contraseña.
-4. Solicitar la confirmación de la nueva contraseña.
-5. Verificar que ambas contraseñas coincidan.
-6. Aplicar las validaciones de seguridad de Django.
-7. Guardar la nueva contraseña mediante hash.
-8. Mostrar un mensaje de confirmación.
-
-El cambio de contraseña deberá realizarse mediante los mecanismos de autenticación de Django.
-
-#### Relación entre Usuario y Cliente
-
-Cuando el usuario autenticado pertenezca al rol Cliente, el módulo deberá mantener la consistencia entre su cuenta y su registro comercial.
-
-En particular:
-
-- El nombre deberá mantenerse sincronizado cuando corresponda.
-- El número de teléfono deberá actualizarse en el registro de cliente.
-- La actualización deberá respetar la relación entre ambas entidades.
-- Se deberán evitar registros duplicados.
-- Los cambios deberán realizarse mediante operaciones controladas.
-
-Para los usuarios Administrador y Vendedor, se utilizará la información disponible en sus respectivos registros, sin crear perfiles comerciales innecesarios.
-
-#### Validaciones y seguridad
-
-El módulo deberá cumplir las siguientes condiciones:
-
-- Requerir una sesión activa.
-- Impedir el acceso a perfiles de otros usuarios mediante modificación de URL.
-- Validar los campos obligatorios.
-- Validar el formato del correo electrónico.
-- Validar el formato y longitud del teléfono.
-- Evitar conflictos con nombres de usuario o correos que deban ser únicos.
-- Utilizar protección CSRF.
-- Mostrar mensajes de error y confirmación.
-- No permitir modificar roles ni permisos desde el perfil.
-- Utilizar las herramientas de Django para el cambio de contraseña.
-
-#### Interfaz propuesta
-
-Se desarrollarán las siguientes vistas:
-
-**1. Mi cuenta**
-
-Página que presenta la información del usuario autenticado.
-
-**2. Editar perfil**
-
-Formulario para modificar los datos personales permitidos.
-
-**3. Cambiar contraseña**
-
-Formulario para actualizar la contraseña mediante validación de la contraseña actual.
-
-#### Resultado esperado
-
-Al finalizar este módulo, cualquier usuario autenticado podrá acceder a su perfil desde el icono de cuenta ubicado en el `header`, consultar sus datos personales, actualizar su información y cambiar su contraseña de forma segura, sin alterar sus permisos o rol dentro del sistema.
-
----
-
-### 9.12. Eliminación lógica y gestión de estados en los CRUD
-
-**Estado: Pendiente**
-
-**Prioridad: Alta**
-
-Se modificará el funcionamiento de las operaciones de eliminación de todos los módulos CRUD del sistema.
-
-Actualmente, determinadas operaciones pueden eliminar físicamente registros de la base de datos.
-
-Se implementará un mecanismo de eliminación lógica, conocido como Soft Delete, mediante el cual los registros permanecerán almacenados en MariaDB, pero cambiarán su estado de activación.
-
-#### Objetivos
-
-- Evitar la pérdida permanente de información.
-- Conservar el historial de registros.
-- Mantener la integridad referencial.
-- Evitar eliminaciones accidentales.
-- Facilitar la recuperación de información.
-- Centralizar la administración de registros desactivados.
-
-#### Estados de los registros
+#### Estados comerciales
 
 | Estado | Descripción |
 |---|---|
-| Activo | Registro disponible para las operaciones habituales |
-| Desactivado | Registro almacenado, pero excluido de las operaciones habituales |
-
-El estado de activación será independiente de los estados comerciales o funcionales propios de cada entidad.
-
-Por ejemplo, una visita podrá estar cancelada sin encontrarse necesariamente desactivada.
-
-#### Entidades involucradas
-
-La modificación deberá aplicarse a los CRUD correspondientes a:
-
-- Usuarios.
-- Clientes.
-- Propietarios.
-- Inmuebles.
-- Ofertas comerciales.
-- Visitas.
-- Oficinas.
-- Zonas.
-- Características.
-- Estancias.
-- Imágenes de inmuebles.
-- Reportes.
-- Demás entidades administrables del sistema.
-
-Se evaluarán las tablas dependientes e intermedias para evitar incorporar campos de estado redundantes.
-
-#### Funcionamiento de la eliminación lógica
-
-Cuando un usuario autorizado seleccione la opción de eliminar o desactivar un registro:
-
-1. El sistema mostrará una ventana de confirmación.
-2. Se verificará la existencia del registro.
-3. Se comprobarán los permisos del usuario.
-4. Se validarán las relaciones y dependencias.
-5. Se actualizará el estado del registro a Desactivado.
-6. El registro permanecerá almacenado en MariaDB.
-7. El registro desaparecerá del listado correspondiente.
-8. Se mostrará un mensaje de confirmación.
-9. El registro podrá consultarse desde el módulo de elementos desactivados.
-
-#### Modificaciones en la base de datos
-
-Se evaluará incorporar un campo de activación en las entidades que todavía no dispongan de uno.
-
-Ejemplo de definición SQL:
-
-    activo BOOLEAN NOT NULL DEFAULT TRUE
-
-Ejemplo de eliminación lógica:
-
-    UPDATE inmueble
-    SET activo = FALSE
-    WHERE id_inmueble = 1;
-
-Ejemplo de consulta de registros activos:
-
-    SELECT *
-    FROM inmueble
-    WHERE activo = TRUE;
-
-Ejemplo de consulta de registros desactivados:
-
-    SELECT *
-    FROM inmueble
-    WHERE activo = FALSE;
-
-Para los usuarios se reutilizará el campo is_active proporcionado por el sistema de autenticación de Django.
-
-Los registros existentes deberán conservarse como activos durante la actualización del esquema.
-
-#### Modificaciones en Django
-
-Se deberán revisar y actualizar:
-
-- models.py.
-- views.py.
-- services.py.
-- forms.py.
-- urls.py.
-- Templates HTML.
-- Decoradores de autorización.
-- Permisos de usuarios.
-- Consultas realizadas mediante Django ORM.
-- Scripts de inicialización de MariaDB.
-
-Se sustituirán las operaciones de eliminación física de entidades de negocio por actualizaciones de estado.
-
-Ejemplo conceptual mediante Django ORM:
-
-    inmueble.activo = False
-    inmueble.save(update_fields=["activo"])
-
-Las consultas operativas deberán incorporar el filtro correspondiente al estado activo.
-
-Ejemplo:
-
-    Inmueble.objects.filter(activo=True)
-
-Se evaluará centralizar este comportamiento mediante servicios o gestores de modelos reutilizables para evitar duplicación de código.
-
-#### Modificaciones en los listados
-
-Los registros desactivados no deberán aparecer en:
-
-- Catálogo público de inmuebles.
-- Listados administrativos habituales.
-- Listados del vendedor.
-- Búsquedas avanzadas.
-- Formularios de selección.
-- Nuevas ofertas comerciales.
-- Nuevas solicitudes de visitas.
-- Indicadores estadísticos.
-- Nuevos reportes.
-- Rankings de resultados.
-
-Únicamente podrán consultarse desde las interfaces administrativas autorizadas o cuando sea necesario preservar información histórica.
-
-#### Integridad referencial
-
-Se deberán revisar las relaciones entre:
-
-- Usuario y Cliente.
-- Cliente y Visita.
-- Inmueble y Visita.
-- Inmueble y Propietario.
-- Inmueble y Oferta.
-- Inmueble y Oficina.
-- Inmueble y Zona.
-- Inmueble e Imágenes.
-- Inmueble y sus tablas especializadas.
-
-La desactivación de una entidad no deberá eliminar físicamente sus registros relacionados.
-
-Se deberán definir reglas de negocio para determinar cuándo una desactivación debe bloquearse o afectar la disponibilidad de otros registros relacionados.
-
-No se realizarán desactivaciones en cascada sin una regla de negocio previamente definida.
-
-Cuando corresponda, se utilizarán transacciones para garantizar la consistencia de las operaciones.
-
-#### Gestión de usuarios desactivados
-
-Cuando se desactive un usuario:
-
-- No podrá iniciar sesión.
-- No podrá continuar utilizando funcionalidades protegidas.
-- No podrá realizar operaciones dentro del sistema.
-- Su información permanecerá almacenada.
-- Sus relaciones históricas deberán conservarse.
-- Podrá ser reactivado por un administrador autorizado.
-
-Se deberá mantener la consistencia entre el usuario y su perfil de Cliente, cuando exista dicha asociación.
-
-#### Permisos
-
-Se conservarán las restricciones establecidas para cada rol.
-
-| Operación | Administrador | Vendedor | Cliente |
-|---|---|---|---|
-| Desactivar usuarios | Sí | No | No |
-| Desactivar inmuebles | Sí | No | No |
-| Desactivar propietarios | Sí | No | No |
-| Desactivar clientes | Sí | No | No |
-| Desactivar visitas | Sí | Sí | No |
-| Desactivar oficinas | Sí | No | No |
-| Desactivar zonas | Sí | No | No |
-| Consultar elementos desactivados | Sí | No | No |
-| Reactivar registros | Sí | No | No |
-
-Los permisos de las demás entidades deberán definirse según las responsabilidades de cada rol.
-
-#### Interfaz de usuario
-
-Se deberán actualizar los botones de eliminación existentes.
-
-Se propone reemplazar la denominación Eliminar por Desactivar para representar correctamente la operación realizada.
-
-La interfaz deberá incorporar:
-
-- Botones de desactivación.
-- Ventanas de confirmación.
-- Mensajes de éxito.
-- Mensajes de error.
-- Indicadores de estado.
-- Iconos de Google Material Symbols.
-- Estilos centralizados en el archivo CSS principal.
-
-#### Validaciones y pruebas
-
-- [ ] Desactivar un inmueble.
-- [ ] Desactivar un propietario.
-- [ ] Desactivar un cliente.
-- [ ] Desactivar un usuario.
-- [ ] Desactivar una visita.
-- [ ] Desactivar una oferta.
-- [ ] Verificar la conservación del registro en MariaDB.
-- [ ] Verificar que los registros desactivados no aparezcan en los listados.
-- [ ] Verificar que no aparezcan en las búsquedas.
-- [ ] Verificar que no aparezcan en los formularios de selección.
-- [ ] Verificar que no aparezcan en nuevos reportes.
-- [ ] Verificar la integridad referencial.
-- [ ] Comprobar restricciones por rol.
-- [ ] Impedir el acceso operativo no autorizado mediante URL.
-- [ ] Validar la desactivación de usuarios autenticados.
-- [ ] Verificar las relaciones entre entidades.
-
-#### Consideraciones técnicas
-
-Debido a que varias tablas inmobiliarias utilizan managed = False, será necesario actualizar tanto los modelos de Django como los scripts SQL correspondientes.
-
-Se deberá realizar un respaldo de la base de datos antes de aplicar modificaciones estructurales.
-
-#### Resultado esperado
-
-Las operaciones de eliminación de los CRUD de negocio dejarán de eliminar físicamente los registros de MariaDB.
-
-El sistema utilizará estados de activación para controlar la disponibilidad de la información, conservar los datos históricos y permitir su posterior recuperación.
-
-### 9.13. Módulo de elementos desactivados
-
-**Estado: Pendiente**
-
-**Prioridad: Alta**
-
-Se desarrollará un módulo administrativo centralizado que permita consultar y gestionar los registros que hayan sido desactivados mediante el mecanismo de eliminación lógica.
-
-Este módulo estará disponible exclusivamente para el rol Administrador.
-
-#### Objetivos
-
-- Centralizar los registros desactivados.
-- Facilitar la consulta de información histórica.
-- Permitir la recuperación de registros.
-- Evitar la pérdida permanente de información.
-- Facilitar el control administrativo.
-- Mantener la integridad de la base de datos.
-
-#### Acceso al módulo
-
-Se incorporará una nueva opción dentro del panel del Administrador denominada Elementos desactivados.
-
-Desde esta opción, el administrador podrá consultar los registros desactivados de los diferentes módulos del sistema.
-
-Los roles Vendedor y Cliente no tendrán acceso a esta funcionalidad.
-
-#### Categorías de elementos desactivados
-
-La interfaz permitirá consultar:
-
-- Usuarios desactivados.
-- Clientes desactivados.
-- Propietarios desactivados.
-- Inmuebles desactivados.
-- Ofertas desactivadas.
-- Visitas desactivadas.
-- Oficinas desactivadas.
-- Zonas desactivadas.
-- Características desactivadas.
-- Estancias desactivadas.
-- Imágenes desactivadas.
-- Reportes desactivados.
-- Demás entidades que implementen eliminación lógica.
-
-#### Vista general
-
-La pantalla principal podrá mostrar tarjetas con la cantidad de registros desactivados por cada categoría.
-
-Cada categoría permitirá acceder a su listado correspondiente.
-
-Los listados podrán presentar la siguiente información, según la entidad:
-
-| Campo | Descripción |
-|---|---|
-| Identificador | ID original del registro |
-| Nombre o referencia | Identificación del elemento |
-| Tipo de entidad | Módulo al que pertenece |
-| Estado | Desactivado |
-| Fecha de desactivación | Fecha de la operación, si se almacena |
-| Usuario responsable | Usuario que realizó la operación, si se almacena |
-| Acciones | Consultar detalles o reactivar |
-
-#### Búsqueda y filtros
-
-Se incorporarán opciones para filtrar los registros mediante:
-
-- Tipo de entidad.
-- Nombre.
-- Referencia.
-- Identificador.
-- Fecha de desactivación, cuando esté disponible.
-- Rango de fechas.
-- Usuario responsable, cuando esté disponible.
-
-#### Consulta de detalles
-
-El administrador podrá visualizar la información original del registro desactivado.
-
-La consulta deberá conservar las relaciones y los datos históricos correspondientes.
-
-#### Reactivación de registros
-
-Se incorporará una opción denominada Reactivar.
-
-Esta funcionalidad permitirá recuperar un registro previamente desactivado sin necesidad de crearlo nuevamente.
-
-El procedimiento deberá:
-
-1. Ingresar al módulo de elementos desactivados.
-2. Seleccionar una categoría.
-3. Identificar el registro.
-4. Seleccionar la opción Reactivar.
-5. Mostrar una ventana de confirmación.
-6. Validar los permisos del administrador.
-7. Verificar las relaciones y dependencias.
-8. Actualizar el estado del registro a Activo.
-9. Mostrar un mensaje de confirmación.
-10. Incorporar nuevamente el registro a los listados correspondientes.
-
-Ejemplo conceptual mediante SQL:
-
-    UPDATE inmueble
-    SET activo = TRUE
-    WHERE id_inmueble = 1;
-
-Ejemplo conceptual mediante Django ORM:
-
-    inmueble.activo = True
-    inmueble.save(update_fields=["activo"])
+| `PENDIENTE` | Solicitud esperando confirmación |
+| `CONFIRMADA` | Visita aceptada y programada |
+| `REALIZADA` | Visita registrada como efectuada |
+| `CANCELADA` | Visita cancelada comercialmente |
+
+#### Flujo de estados
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDIENTE: Solicitud del cliente
+    [*] --> CONFIRMADA: Registro interno
+    PENDIENTE --> CONFIRMADA: Confirmar
+    PENDIENTE --> CANCELADA: Cancelar
+    CONFIRMADA --> REALIZADA: Registrar realización
+    CONFIRMADA --> CANCELADA: Cancelar
+    REALIZADA --> [*]
+    CANCELADA --> [*]
+```
 
 #### Reglas de negocio
 
-- Solo el administrador podrá acceder al módulo.
-- Solo el administrador podrá reactivar registros.
-- Los registros conservarán sus identificadores originales.
-- La reactivación no deberá generar registros duplicados.
-- Se deberán validar las restricciones de unicidad.
-- Se deberán validar las relaciones con otras entidades.
-- No se reactivarán automáticamente entidades relacionadas sin una regla definida.
-- Los registros reactivados volverán a aparecer en los listados habituales, cuando cumplan las condiciones de disponibilidad.
-- Los registros desactivados no se incluirán en nuevos reportes.
-- No se incorporará una opción de eliminación física definitiva.
+- No se permiten solicitudes con fechas pasadas.
+- Se validan solicitudes duplicadas.
+- El cliente solamente consulta sus propias visitas.
+- Se verifica la disponibilidad del inmueble.
+- Las visitas abiertas pueden editarse según sus restricciones.
+- Las visitas realizadas y canceladas conservan su historial.
+- La confirmación requiere autorización del personal interno.
+- No se permite marcar como realizada una visita futura.
+- Las operaciones de modificación requieren solicitudes POST.
 
-#### Auditoría de desactivaciones
+La cancelación comercial es independiente de la eliminación lógica.
 
-Como mejora complementaria, se evaluará almacenar información relacionada con las operaciones de desactivación.
+### 8.14. Generación automática de fichas PDF de visitas
 
-Campos propuestos:
+**Estado: Implementado.**
 
-- Fecha y hora de desactivación.
-- Usuario responsable de la desactivación.
-- Motivo de desactivación.
-- Fecha de reactivación.
-- Usuario responsable de la reactivación.
+Al confirmar una visita, el sistema genera automáticamente un documento PDF mediante ReportLab.
 
-Esta información permitirá mejorar la trazabilidad de las operaciones administrativas.
+La ficha incluye:
 
-#### Interfaz propuesta
+- Identificador de la visita.
+- Nombre del cliente.
+- Teléfono del cliente.
+- Fecha y hora programadas.
+- Fecha de emisión.
+- Observaciones.
+- Referencia del inmueble.
+- Tipo de inmueble.
+- Dirección.
+- Superficie.
+- Zona.
+- Descripción.
+- Ofertas comerciales activas.
+- Características.
+- Estancias y cantidades.
+- Fotografía principal, cuando se encuentra disponible.
 
-Se desarrollarán las siguientes vistas:
+#### Disponibilidad del documento
 
-**1. Panel de elementos desactivados**
+| Estado | Generación | Descarga |
+|---|---|---|
+| Pendiente | No | No |
+| Confirmada | Automática | Sí |
+| Realizada | Conserva la ficha | Sí, si existe |
+| Cancelada | Conserva la ficha existente | No |
+| Desactivada | Conserva la ficha existente | No |
 
-Mostrará las categorías disponibles y sus respectivas cantidades de registros desactivados.
+Las fichas se almacenan directamente en MariaDB mediante un campo `MEDIUMBLOB`.
 
-**2. Listado de elementos desactivados**
+Cada visita dispone de una única ficha vigente.
 
-Presentará los registros pertenecientes a la categoría seleccionada.
+Cuando una visita confirmada es reprogramada o editada, su ficha se genera nuevamente con la información actualizada.
 
-**3. Detalle del elemento desactivado**
+La generación y el cambio de estado se realizan dentro de operaciones transaccionales.
 
-Permitirá consultar la información original del registro.
+El cliente solamente puede visualizar y descargar sus propias fichas autorizadas.
 
-**4. Confirmación de reactivación**
+Los administradores y vendedores pueden consultar las fichas disponibles de las visitas que gestionan.
 
-Permitirá confirmar la recuperación del elemento seleccionado.
+#### Generación de fichas faltantes
 
-La interfaz deberá mantener el diseño general del sistema, utilizando el archivo CSS principal y los iconos de Google Material Symbols.
+Para generar documentos de visitas confirmadas o realizadas que todavía no dispongan de ficha:
 
-#### Seguridad y validaciones
+```bash
+python manage.py generar_fichas_visitas
+```
 
-- Requerir una sesión activa.
-- Verificar el rol Administrador.
-- Proteger los endpoints correspondientes.
-- Impedir el acceso mediante modificaciones directas de URL.
-- Validar la existencia de los registros.
-- Utilizar protección CSRF.
-- Ejecutar las reactivaciones mediante solicitudes POST.
-- Mostrar mensajes de validación.
-- Mantener la consistencia de los datos.
+El comando no duplica documentos existentes.
 
-#### Pruebas funcionales
+### 8.15. Reportes y estadísticas
 
-- [ ] Consultar usuarios desactivados.
-- [ ] Consultar clientes desactivados.
-- [ ] Consultar propietarios desactivados.
-- [ ] Consultar inmuebles desactivados.
-- [ ] Consultar visitas desactivadas.
-- [ ] Aplicar filtros de búsqueda.
-- [ ] Consultar detalles de registros.
-- [ ] Reactivar un registro.
-- [ ] Verificar su aparición en los listados habituales.
-- [ ] Verificar la conservación de sus relaciones.
-- [ ] Evitar la creación de registros duplicados.
-- [ ] Restringir el acceso de vendedores.
-- [ ] Restringir el acceso de clientes.
-- [ ] Validar las restricciones de integridad.
+**Estado: Implementado.**
 
-#### Resultado esperado
+El módulo permite al administrador construir informes personalizados mediante la selección de indicadores y parámetros.
 
-El administrador dispondrá de una sección centralizada para consultar y recuperar los registros desactivados del sistema, garantizando la conservación de la información y evitando la eliminación permanente de los datos almacenados en MariaDB.
+Dispone de **40 indicadores estadísticos**, organizados en cinco categorías.
 
+#### Indicadores de inmuebles — 10
+
+1. Total de inmuebles activos.
+2. Inmuebles por tipo.
+3. Total de pisos.
+4. Total de casas.
+5. Total de villas.
+6. Total de locales.
+7. Inmuebles en venta.
+8. Inmuebles en alquiler.
+9. Inmuebles por zona.
+10. Inmuebles por oficina de gestión.
+
+#### Indicadores de propietarios y clientes — 6
+
+11. Total de propietarios activos.
+12. Total de clientes activos.
+13. Inmuebles por propietario.
+14. Ranking de propietarios por inmuebles.
+15. Visitas por cliente.
+16. Ranking de clientes por visitas.
+
+#### Indicadores de usuarios — 5
+
+17. Total de usuarios activos.
+18. Usuarios por rol.
+19. Total de administradores.
+20. Total de vendedores.
+21. Total de usuarios Cliente.
+
+#### Indicadores de visitas — 10
+
+22. Total de visitas programadas.
+23. Visitas por periodo.
+24. Visitas por inmueble.
+25. Visitas por zona.
+26. Ranking de inmuebles por visitas.
+27. Total de solicitudes pendientes.
+28. Total de visitas confirmadas.
+29. Total de visitas realizadas.
+30. Total de visitas canceladas.
+31. Distribución de visitas por estado.
+
+#### Indicadores de ofertas y precios — 9
+
+32. Total de ofertas de venta.
+33. Total de ofertas de alquiler.
+34. Precio promedio de venta.
+35. Precio promedio de alquiler.
+36. Precio mínimo y máximo por modalidad.
+37. Precio promedio por tipo y modalidad.
+38. Precio promedio por zona y modalidad.
+39. Inmuebles con mayores precios de oferta.
+40. Inmuebles con menores precios de oferta.
+
+#### Parámetros disponibles
+
+- Nombre del reporte.
+- Indicadores seleccionados.
+- Tipo de inmueble.
+- Modalidad comercial.
+- Zona.
+- Oficina de gestión.
+- Propietario.
+- Cliente.
+- Usuario.
+- Nombre de persona.
+- Referencia del inmueble.
+- Precio mínimo y máximo.
+- Periodo semanal.
+- Periodo quincenal.
+- Periodo mensual.
+- Rango personalizado de fechas.
+- Agrupación diaria, semanal, quincenal o mensual.
+- Ordenamiento ascendente o descendente.
+- Rankings Top 5, Top 10 y Top 20.
+
+#### Funcionalidades
+
+- Generación dinámica de consultas.
+- Presentación de resultados numéricos.
+- Presentación de tablas estadísticas.
+- Visualización de gráficas según el indicador.
+- Historial de reportes.
+- Almacenamiento de parámetros y resultados.
+- Generación y descarga de PDF.
+- Identificación de reportes con PDF generado o pendiente.
+- Desactivación y recuperación de reportes.
+
+Los registros desactivados quedan excluidos de los cálculos correspondientes.
+
+Los indicadores generales de visitas consideran visitas confirmadas y realizadas, mientras que los indicadores específicos por estado contemplan los estados comerciales que correspondan.
+
+Los filtros temporales de visitas utilizan la fecha y hora programadas.
+
+Los reportes guardados conservan los resultados obtenidos al momento de su generación.
+
+### 8.16. Eliminación lógica
+
+**Estado: Implementado.**
+
+El sistema utiliza eliminación lógica en sus principales entidades comerciales.
+
+En lugar de eliminar físicamente un registro mediante `DELETE`, se modifica su estado:
+
+```text
+activo = True   → Registro activo
+activo = False  → Registro desactivado
+```
+
+En las cuentas de usuario se utiliza el campo `is_active` de Django.
+
+#### Ventajas
+
+- Conservación del historial.
+- Reducción de pérdida accidental de información.
+- Recuperación administrativa.
+- Conservación de relaciones existentes.
+- Exclusión de registros desactivados de listados ordinarios.
+- Validación de dependencias.
+
+La lógica reutilizable se encuentra en:
+
+```text
+apps/inmuebles/soft_delete.py
+```
+
+Los modelos correspondientes utilizan consultas como:
+
+```python
+Modelo.objects.activos()
+```
+
+```python
+Modelo.objects.desactivados()
+```
+
+Las operaciones de desactivación y recuperación respetan las reglas de negocio de cada entidad.
+
+### 8.17. Centro de elementos desactivados
+
+**Estado: Implementado.**
+
+El administrador dispone de un módulo centralizado para consultar y recuperar registros desactivados.
+
+Actualmente contiene 14 categorías:
+
+| N.º | Categoría |
+|---:|---|
+| 1 | Inmuebles |
+| 2 | Fotografías de inmuebles |
+| 3 | Ofertas |
+| 4 | Propietarios |
+| 5 | Clientes |
+| 6 | Visitas |
+| 7 | Oficinas |
+| 8 | Zonas |
+| 9 | Características |
+| 10 | Estancias |
+| 11 | Características asignadas |
+| 12 | Estancias asignadas |
+| 13 | Usuarios |
+| 14 | Reportes |
+
+Incluye:
+
+- Contadores por categoría.
+- Búsqueda de registros.
+- Consulta detallada.
+- Validación de dependencias.
+- Reactivación de registros.
+- Mensajes explicativos.
+- Botones bloqueados cuando la recuperación no es posible.
+
+El centro de recuperación está restringido al administrador.
+
+### 8.18. Mi cuenta — Perfil de usuario
+
+**Estado: Implementado.**
+
+Disponible para Administrador, Vendedor y Cliente.
+
+Funcionalidades:
+
+- Consulta del perfil personal.
+- Visualización del rol.
+- Visualización del estado de la cuenta.
+- Consulta de fecha de registro.
+- Consulta del último inicio de sesión.
+- Edición de nombre y apellidos.
+- Edición del correo electrónico.
+- Edición del teléfono.
+- Cambio de contraseña.
+- Validación de la contraseña actual.
+- Conservación de la sesión actual tras cambiar la contraseña.
+- Invalidación de sesiones anteriores mediante el hash de autenticación.
+
+No permite modificar el nombre de usuario, rol, grupos, permisos ni estado de activación desde el formulario personal.
+
+#### Almacenamiento del teléfono
+
+| Tipo de usuario | Campo |
+|---|---|
+| Administrador | `cuentas_usuario.telefono` |
+| Vendedor | `cuentas_usuario.telefono` |
+| Cliente vinculado | `cliente.telefono` |
+| Usuario sin perfil comercial vinculado | `cuentas_usuario.telefono` |
+
+### 8.19. Gestión y almacenamiento de imágenes
+
+**Estado: Implementado.**
+
+El sistema permite que administradores y vendedores gestionen fotografías de las propiedades.
+
+#### Funcionalidades
+
+- Carga individual y múltiple.
+- Selección de imagen principal.
+- Edición de descripción.
+- Sustitución de fotografías.
+- Eliminación lógica.
+- Recuperación administrativa.
+- Visualización en la página de inicio.
+- Visualización en el catálogo.
+- Galería pública con miniaturas.
+- Incorporación de la fotografía principal a las fichas PDF.
+
+#### Especificaciones técnicas
+
+| Propiedad | Restricción |
+|---|---|
+| Formatos de entrada | JPEG, PNG y WebP estáticos |
+| Formato de almacenamiento | JPEG |
+| Tamaño máximo por archivo | 10 MiB |
+| Tamaño máximo por carga | 40 MiB |
+| Dimensiones mínimas | 200 × 200 píxeles |
+| Dimensiones máximas de entrada | 6000 × 6000 píxeles |
+| Cantidad máxima de píxeles | 20 megapíxeles |
+| Dimensiones máximas de salida | 1600 × 1600 píxeles |
+| Calidad JPEG | 82 % |
+| Fotografías activas por inmueble | 10 |
+| Descripción | Máximo 150 caracteres |
+
+El procesamiento se realiza mediante Pillow.
+
+Se comprueba el contenido real del archivo, se corrige su orientación, se conserva su relación de aspecto y se normaliza a JPEG.
+
+Los archivos utilizan nombres generados mediante UUID.
+
+#### Reglas de negocio
+
+- Un inmueble no puede tener dos imágenes principales activas.
+- La primera fotografía se convierte automáticamente en principal.
+- Al desactivar la fotografía principal, se selecciona otra fotografía activa si existe.
+- Al sustituir una fotografía, el registro anterior se desactiva.
+- Las fotografías desactivadas conservan su archivo físico.
+- No se permite recuperar una fotografía si falta su archivo.
+- No se permite superar la capacidad máxima de fotografías activas.
+- Las fotografías de inmuebles desactivados no son públicamente accesibles.
+- Los inmuebles sin fotografías conservan su representación mediante iconos.
+
+Las fotografías se almacenan físicamente en el servidor y MariaDB conserva sus rutas relativas y metadatos.
+
+### 8.20. Estandarización de interfaz
+
+**Estado: Implementado.**
+
+La aplicación utiliza una identidad visual consistente mediante:
+
+- Tarjetas administrativas.
+- Botones primarios y secundarios.
+- Iconos Material Symbols.
+- Formularios organizados.
+- Tablas de gestión.
+- Mensajes de éxito y error.
+- Controles de confirmación.
+- Indicadores de estado.
+- Botones bloqueados con mensajes explicativos.
+- Diseño responsivo.
+- Navegación diferenciada por rol.
+- Componentes HTML reutilizables.
+
+Los estilos se encuentran centralizados en:
+
+```text
+apps/cuentas/static/css/styles.css
+```
+
+---
+
+## 9. Estado funcional del MVP
+
+Los trece apartados establecidos en la hoja de ruta original han sido completados según las validaciones funcionales realizadas durante el desarrollo.
+
+### 9.1. Lista de funcionalidades completadas
+
+- [x] Portal del cliente y solicitud de visitas.
+- [x] Gestión de oficinas y zonas.
+- [x] Búsqueda avanzada de inmuebles.
+- [x] Generación de reportes y estadísticas.
+- [x] Estandarización de botones e interfaz.
+- [x] Corrección del registro de clientes y usuarios.
+- [x] Gestión de inmuebles para vendedores.
+- [x] Gestión de visitas para vendedores.
+- [x] Permisos y navegación del vendedor.
+- [x] Almacenamiento y gestión de imágenes.
+- [x] Mi cuenta — Perfil de usuario.
+- [x] Eliminación lógica.
+- [x] Centro de elementos desactivados.
+
+### 9.2. Funcionalidades adicionales completadas
+
+- [x] Generación automática de fichas PDF de visitas.
+- [x] Almacenamiento binario de fichas en MariaDB.
+- [x] Incorporación de fotografías a fichas PDF.
+- [x] Protección de descargas según roles y propiedad.
+- [x] Sincronización de cuentas y perfiles comerciales.
+- [x] Validación y normalización de teléfonos.
+- [x] Gestión de imágenes mediante eliminación lógica.
+
+### 9.3. Indicadores del alcance funcional
+
+| Componente | Cantidad |
+|---|---:|
+| Roles principales | 3 |
+| Aplicaciones Django | 3 |
+| Tablas del esquema inmobiliario SQL | 18 |
+| Apartados funcionales completados | 13 de 13 |
+| Indicadores estadísticos | 40 |
+| Categorías de recuperación | 14 |
+| Scripts SQL de actualización | 10 |
+| Métodos de prueba automatizada definidos | 44 |
+| Fotografías activas máximas por inmueble | 10 |
+| Estados comerciales de visitas | 4 |
+| Tipos de inmuebles | 4 |
+| Modalidades comerciales | 2 |
+
+> El cumplimiento funcional del MVP no equivale a una certificación de seguridad, auditoría de producción o cobertura total de pruebas.
+
+---
 
 ## 10. Instalación y configuración
 
 ### 10.1. Requisitos previos
 
-Para trabajar con el proyecto se necesita:
-
-- Python compatible con las dependencias del repositorio.
-- MariaDB.
 - Git.
-- Un editor de código.
-- Acceso a una terminal.
-- Los scripts SQL de inicialización.
-- Las dependencias declaradas en `requirements.txt`.
+- Python 3.14 o una versión compatible con las dependencias.
+- MariaDB Server.
+- pip.
+- Entorno virtual de Python.
+- Navegador web moderno.
+- Herramientas de compilación necesarias para `mysqlclient`.
 
-Se recomienda utilizar Ubuntu Linux para reproducir el entorno original de desarrollo.
+El entorno de referencia corresponde a Ubuntu Linux.
 
 ### 10.2. Clonar el repositorio
 
 ```bash
 git clone https://github.com/Juanchi-Reyes/Agencia-inmobiliaria.git
-```
 
-Ingresar al directorio:
-
-```bash
 cd Agencia-inmobiliaria
 ```
 
-### 10.3. Crear el entorno virtual
+### 10.3. Instalar dependencias del sistema
+
+En Ubuntu:
 
 ```bash
-python3 -m venv .venv
+sudo apt update
+
+sudo apt install -y \
+    git \
+    mariadb-server \
+    build-essential \
+    pkg-config \
+    python3-dev \
+    python3-venv \
+    libmariadb-dev \
+    libmariadb-dev-compat
 ```
 
-Activarlo:
+Se debe disponer de una instalación compatible de Python.
+
+Si se utiliza una versión específica de Python, también deben instalarse sus correspondientes archivos de desarrollo y soporte para entornos virtuales.
+
+### 10.4. Crear y activar el entorno virtual
 
 ```bash
+python3 --version
+
+python3 -m venv .venv
+
 source .venv/bin/activate
 ```
 
-El indicador `(.venv)` debería aparecer en la terminal.
+Si Python 3.14 está instalado mediante un ejecutable independiente:
 
-### 10.4. Instalar dependencias
+```bash
+python3.14 -m venv .venv
+```
+
+El entorno virtual debe recrearse en cada computador. No debe copiarse desde otro equipo.
+
+### 10.5. Instalar las dependencias de Python
 
 ```bash
 python -m pip install --upgrade pip
-```
 
-```bash
 python -m pip install -r requirements.txt
-```
-
-### 10.5. Iniciar MariaDB
-
-```bash
-sudo systemctl start mariadb
 ```
 
 Verificar:
 
 ```bash
+python --version
+
+python -m django --version
+
+python -m pip check
+```
+
+### 10.6. Iniciar MariaDB
+
+```bash
+sudo systemctl enable --now mariadb
+
 sudo systemctl status mariadb --no-pager
 ```
 
-El servicio debe aparecer como:
+Comprobar la versión del servidor:
 
-```text
-active (running)
+```bash
+sudo mariadb -e "SELECT VERSION();"
 ```
 
-### 10.6. Crear la base de datos
+No es necesario iniciar Apache ni XAMPP para ejecutar Django localmente.
+
+### 10.7. Crear la base de datos y el usuario
 
 Ingresar a MariaDB:
 
@@ -2032,88 +1527,90 @@ Ingresar a MariaDB:
 sudo mariadb
 ```
 
-Crear la base de datos:
+Ejecutar:
 
 ```sql
 CREATE DATABASE IF NOT EXISTS inmobiliaria
 CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
-```
 
-Crear un usuario de desarrollo si todavía no existe:
+CREATE USER IF NOT EXISTS
+'inmobiliaria_user'@'localhost'
+IDENTIFIED BY 'CAMBIAR_POR_CONTRASENA_LOCAL';
 
-```sql
-CREATE USER 'inmobiliaria_user'@'localhost'
-IDENTIFIED BY 'CONTRASENA_LOCAL_SEGURA';
-```
-
-Asignar privilegios:
-
-```sql
 GRANT ALL PRIVILEGES
 ON inmobiliaria.*
 TO 'inmobiliaria_user'@'localhost';
-```
 
-```sql
 FLUSH PRIVILEGES;
+
+EXIT;
 ```
 
-La contraseña anterior es un marcador de ejemplo. Debe reemplazarse por una contraseña propia.
+Sustituir la contraseña de ejemplo por una contraseña propia.
 
-### 10.7. Importar el esquema SQL
+No utilizar credenciales administrativas de MariaDB como cuenta habitual de Django.
 
-Se deben utilizar los archivos SQL incluidos en el proyecto para crear las tablas inmobiliarias.
+### 10.8. Configurar las variables de entorno
 
-Ejemplo:
+Crear o configurar el archivo `.env` en la raíz del proyecto:
 
-```bash
-mariadb -u inmobiliaria_user -p inmobiliaria < ruta/al/schema.sql
-```
-
-Si existe un archivo de datos de prueba:
-
-```bash
-mariadb -u inmobiliaria_user -p inmobiliaria < ruta/al/datos_prueba.sql
-```
-
-**Importante:** las rutas son ilustrativas. Deben reemplazarse por las ubicaciones reales de los scripts dentro del repositorio.
-
-Antes de importar, verificar si el esquema contiene instrucciones `CREATE DATABASE`, `USE` o restricciones que requieran una versión específica de MariaDB.
-
-### 10.8. Configurar variables de entorno
-
-Crear un archivo `.env` local según la configuración requerida por `config/settings.py`.
-
-Ejemplo orientativo:
-
-```dotenv
+```env
 DB_NAME=inmobiliaria
 DB_USER=inmobiliaria_user
-DB_PASSWORD=CONTRASENA_LOCAL_SEGURA
+DB_PASSWORD=CAMBIAR_POR_CONTRASENA_LOCAL
 DB_HOST=127.0.0.1
 DB_PORT=3306
 ```
 
-Los nombres de variables deben coincidir con los utilizados realmente por `settings.py`.
+Los valores deben coincidir con el usuario y la base de datos creados anteriormente.
 
-No publicar contraseñas reales ni claves privadas en GitHub.
+El archivo `.env` contiene configuración local y no debe publicarse con credenciales reales.
 
-### 10.9. Aplicar migraciones
+### 10.9. Importar el esquema inmobiliario
 
-Ejecutar:
+Para una instalación completamente nueva:
+
+```bash
+sudo mariadb inmobiliaria \
+    < db_esquema/schema.sql
+```
+
+Este archivo contiene las 18 tablas comerciales del MVP y las actualizaciones estructurales acumuladas.
+
+No es necesario ejecutar individualmente los scripts numerados del 001 al 010 después de importar el esquema consolidado.
+
+### 10.10. Ejecutar las migraciones de Django
 
 ```bash
 python manage.py migrate
 ```
 
-Este comando aplica las migraciones administradas por Django.
+Este comando crea las tablas administradas por Django, incluyendo usuarios, autenticación, sesiones, permisos y reportes.
 
-Las tablas inmobiliarias definidas con `managed = False` deben existir previamente en MariaDB.
+### 10.11. Ejecutar el script de posmigración
 
-### 10.10. Configurar roles
+Después de crear las tablas de Django:
 
-Ejecutar:
+```bash
+sudo mariadb inmobiliaria \
+    < db_esquema/post_migracion.sql
+```
+
+Este script agrega la relación entre la tabla `cliente` y la tabla `cuentas_usuario`.
+
+Debe ejecutarse solamente cuando dicha relación todavía no exista.
+
+Se puede comprobar mediante:
+
+```bash
+sudo mariadb inmobiliaria \
+    -e "SHOW COLUMNS FROM cliente LIKE 'usuario_id';"
+```
+
+Si la columna y sus restricciones ya existen correctamente, no debe repetirse el script.
+
+### 10.12. Configurar roles y permisos
 
 ```bash
 python manage.py crear_roles
@@ -2125,23 +1622,7 @@ Resultado esperado:
 Roles y permisos configurados correctamente.
 ```
 
-Este comando crea o actualiza los grupos:
-
-- Administrador.
-- Vendedor.
-- Cliente.
-
-**Nota:** actualmente el comando configura permisos de usuarios e inmuebles. Deberá ampliarse para cubrir correctamente los permisos de clientes, propietarios y visitas.
-
-### 10.11. Configuración posterior a las migraciones
-
-Si el repositorio contiene un script o procedimiento `post_migracion`, se deberá ejecutar siguiendo su documentación específica.
-
-Su objetivo es completar la configuración de relaciones, datos iniciales u otros elementos necesarios después de aplicar las migraciones.
-
-No se debe ejecutar un procedimiento de inicialización sin verificar previamente su contenido.
-
-### 10.12. Crear un superusuario
+### 10.13. Crear un superusuario
 
 ```bash
 python manage.py createsuperuser
@@ -2149,331 +1630,648 @@ python manage.py createsuperuser
 
 Completar los datos solicitados.
 
-Esta cuenta permite acceder a la administración interna de Django.
+El superusuario es reconocido como Administrador por la lógica de roles del proyecto.
 
-No debe confundirse automáticamente con un usuario del grupo comercial Administrador.
+También permite acceder a la administración interna de Django.
+
+### 10.14. Cargar datos de prueba — Opcional
+
+```bash
+sudo mariadb inmobiliaria \
+    < db_esquema/datos_prueba.sql
+```
+
+Este archivo contiene registros ficticios destinados a la demostración académica.
+
+Debe ejecutarse solamente en una base de datos nueva y sin registros de prueba previamente cargados.
+
+No debe utilizarse para actualizar instalaciones existentes con información que necesite conservarse.
+
+### 10.15. Preparar el almacenamiento multimedia
+
+```bash
+mkdir -p \
+    ~/.local/share/agencia_inmobiliaria/media/inmuebles
+
+mkdir -p \
+    ~/.local/share/agencia_inmobiliaria/media_privada
+```
+
+Estas carpetas se utilizan para almacenar fotografías y reportes PDF administrativos.
+
+Deben disponer de permisos de lectura y escritura para el usuario que ejecuta Django.
+
+### 10.16. Generar fichas de visitas existentes
+
+Opcionalmente, después de cargar datos de prueba o restaurar registros antiguos:
+
+```bash
+python manage.py generar_fichas_visitas
+```
+
+### 10.17. Resumen del orden de instalación
+
+```text
+1. Clonar repositorio.
+2. Crear entorno virtual.
+3. Instalar dependencias.
+4. Iniciar MariaDB.
+5. Crear base de datos y usuario.
+6. Configurar .env.
+7. Importar schema.sql.
+8. Ejecutar migrate.
+9. Ejecutar post_migracion.sql.
+10. Ejecutar crear_roles.
+11. Crear superusuario.
+12. Cargar datos de prueba, si se necesitan.
+13. Preparar almacenamiento multimedia.
+14. Generar fichas faltantes, si corresponde.
+15. Verificar e iniciar Django.
+```
+
+> La guía complementaria de instalación se encuentra en `GUIA_INSTALACION_AGENCIA_INMOBILIARIA.md`. Para la versión actual del MVP deben seguirse las cantidades de tablas y actualizaciones indicadas en este README, mientras se actualiza dicha guía.
 
 ---
 
-## 11. Ejecución del sistema
+## 11. Ejecución y actualización del sistema
 
-### 11.1. Activar el entorno
+### 11.1. Iniciar una instalación existente
+
+Desde la raíz del proyecto:
 
 ```bash
 source .venv/bin/activate
-```
 
-### 11.2. Verificar la configuración
+sudo systemctl start mariadb
 
-```bash
 python manage.py check
+
+python manage.py runserver
 ```
 
-Resultado esperado:
+Resultado esperado de la verificación:
 
 ```text
 System check identified no issues (0 silenced).
 ```
 
-### 11.3. Iniciar el servidor
-
-```bash
-python manage.py runserver
-```
-
-### 11.4. Acceder a la aplicación
-
-Abrir:
+Acceder desde el navegador:
 
 ```text
 http://127.0.0.1:8000/
 ```
 
-### Rutas principales
+### 11.2. Actualizar el proyecto desde GitHub
+
+Antes de descargar cambios:
+
+```bash
+git status
+```
+
+Si no existen cambios locales pendientes:
+
+```bash
+git pull --ff-only
+
+source .venv/bin/activate
+
+python -m pip install -r requirements.txt
+```
+
+Si la actualización contiene migraciones de Django:
+
+```bash
+python manage.py migrate
+```
+
+Si existen cambios en los grupos o permisos:
+
+```bash
+python manage.py crear_roles
+```
+
+Verificar:
+
+```bash
+python manage.py check
+```
+
+### 11.3. Actualización de bases de datos anteriores
+
+Las instalaciones existentes deben aplicar únicamente los scripts SQL de actualización que todavía no hayan sido ejecutados.
+
+Por ejemplo, para actualizar una instalación que ya contiene todas las funcionalidades anteriores al módulo de imágenes:
+
+```bash
+sudo mariadb inmobiliaria \
+    < db_esquema/actualizacion_010_imagenes_inmuebles.sql
+```
+
+Si la instalación también carece de las fichas PDF de visitas, deberá aplicar previamente el script 009.
+
+Para versiones más antiguas, se deben identificar los cambios faltantes y aplicar los scripts correspondientes en orden ascendente.
+
+Antes de ejecutar cada actualización se recomienda comprobar la estructura actual y realizar un respaldo.
+
+Los scripts SQL no cuentan con un mecanismo automático de seguimiento equivalente al historial de migraciones de Django.
+
+### Advertencias
+
+En una instalación existente:
+
+- No volver a importar `schema.sql`.
+- No repetir `post_migracion.sql` si su modificación ya existe.
+- No repetir `datos_prueba.sql`.
+- No eliminar la base de datos para actualizar el código.
+- No ejecutar indiscriminadamente todos los scripts numerados.
+- No copiar el entorno virtual de otro computador.
+
+### 11.4. Rutas principales
 
 | Funcionalidad | Ruta |
 |---|---|
 | Inicio | `/` |
-| Catálogo de inmuebles | `/inmuebles/` |
-| Gestión de inmuebles | `/inmuebles/gestion/` |
+| Catálogo inmobiliario | `/inmuebles/` |
+| Detalle de inmueble | `/inmuebles/<id>/` |
 | Registro | `/cuentas/registro/` |
 | Inicio de sesión | `/cuentas/login/` |
+| Recuperación de contraseña | `/cuentas/recuperar/` |
 | Panel principal | `/cuentas/panel/` |
 | Panel administrador | `/cuentas/panel/administrador/` |
 | Panel vendedor | `/cuentas/panel/vendedor/` |
 | Panel cliente | `/cuentas/panel/cliente/` |
 | Gestión de usuarios | `/cuentas/usuarios/` |
-| Recuperación de contraseña | `/cuentas/recuperar/` |
+| Mi cuenta | `/cuentas/mi-cuenta/` |
+| Edición del perfil | `/cuentas/mi-cuenta/editar/` |
+| Cambio de contraseña | `/cuentas/mi-cuenta/password/` |
+| Elementos desactivados | `/cuentas/desactivados/` |
+| Gestión de inmuebles | `/inmuebles/gestion/` |
+| Registro de inmuebles | `/inmuebles/gestion/crear/` |
 | Gestión de propietarios | `/inmuebles/gestion/propietarios/` |
+| Gestión de clientes | `/inmuebles/gestion/clientes/` |
+| Gestión de oficinas | `/inmuebles/gestion/ubicaciones/oficinas/` |
+| Gestión de zonas | `/inmuebles/gestion/ubicaciones/zonas/` |
+| Catálogos de atributos | `/inmuebles/gestion/atributos/catalogos/` |
+| Gestión de ofertas | `/inmuebles/gestion/<id>/ofertas/` |
+| Gestión de imágenes | `/inmuebles/gestion/<id>/imagenes/` |
+| Visualización de fotografía | `/inmuebles/imagenes/<id>/archivo/` |
 | Gestión de visitas | `/inmuebles/gestion/visitas/` |
+| Solicitar visita | `/inmuebles/<id>/solicitar-visita/` |
+| Mis visitas | `/inmuebles/mis-visitas/` |
+| Visualizar ficha PDF | `/inmuebles/visitas/<id>/pdf/` |
+| Descargar ficha PDF | `/inmuebles/visitas/<id>/pdf/descargar/` |
+| Historial de reportes | `/reportes/` |
+| Generar reporte | `/reportes/generar/` |
+| Administración Django | `/admin/` |
 
-Algunas rutas requieren autenticación y permisos específicos.
+Los identificadores `<id>` deben sustituirse por valores correspondientes a registros existentes.
+
+Las rutas administrativas y personales requieren los permisos correspondientes.
+
+### 11.5. Comandos administrativos
+
+| Comando | Funcionalidad |
+|---|---|
+| `python manage.py check` | Verificar configuración |
+| `python manage.py runserver` | Iniciar servidor |
+| `python manage.py migrate` | Aplicar migraciones Django |
+| `python manage.py showmigrations` | Consultar migraciones |
+| `python manage.py crear_roles` | Configurar grupos y permisos |
+| `python manage.py createsuperuser` | Crear superusuario |
+| `python manage.py generar_fichas_visitas` | Generar fichas PDF faltantes |
+| `python manage.py shell` | Abrir consola interactiva Django |
+| `python manage.py test` | Ejecutar pruebas automatizadas |
 
 ---
 
 ## 12. Pruebas y validaciones
 
-Antes de considerar un módulo terminado, deben realizarse pruebas funcionales.
+El proyecto dispone de pruebas automatizadas y procedimientos de validación funcional realizados durante el desarrollo.
 
-### 12.1. Autenticación
+### 12.1. Distribución de pruebas automatizadas
 
-- [ ] Registro de usuario válido.
-- [ ] Inicio de sesión correcto.
-- [ ] Rechazo de credenciales incorrectas.
-- [ ] Cierre de sesión.
-- [ ] Redirección por rol.
-- [ ] Restricción de páginas protegidas.
-- [ ] Recuperación de contraseña.
-- [ ] Rechazo de códigos expirados.
+| Aplicación | Métodos de prueba |
+|---|---:|
+| Cuentas | 15 |
+| Inmuebles | 21 |
+| Reportes | 8 |
+| **Total** | **44** |
 
-### 12.2. Usuarios y clientes
+Las pruebas abarcan validaciones de formularios, teléfonos, perfiles, búsqueda avanzada, generación de documentos y procesamiento de imágenes.
 
-- [ ] Creación de usuario Administrador.
-- [ ] Creación de usuario Vendedor.
-- [ ] Creación de usuario Cliente.
-- [ ] Captura correcta del teléfono.
-- [ ] Asociación Usuario-Cliente.
-- [ ] Edición de usuarios.
-- [ ] Activación y desactivación.
-- [ ] Restricción de operaciones según permisos.
+### 12.2. Ejecutar las pruebas
 
-### 12.3. Inmuebles
+```bash
+python manage.py test \
+    apps.cuentas.tests \
+    apps.inmuebles.tests \
+    apps.reportes.tests
+```
 
-- [ ] Registro de Piso.
-- [ ] Registro de Casa.
-- [ ] Registro de Villa.
-- [ ] Registro de Local.
-- [ ] Edición de inmuebles.
-- [ ] Validación de campos obligatorios.
-- [ ] Asociación de propietarios.
-- [ ] Asociación de oficinas.
-- [ ] Asociación de zonas.
-- [ ] Asociación de características.
-- [ ] Gestión de ofertas.
-- [ ] Restricción de eliminación para vendedores.
+También se pueden ejecutar individualmente:
 
-### 12.4. Visitas
+```bash
+python manage.py test apps.cuentas.tests
+```
 
-- [ ] Registro de visita.
-- [ ] Consulta de visitas.
-- [ ] Edición de visita.
-- [ ] Eliminación autorizada.
-- [ ] Asociación con clientes.
-- [ ] Asociación con inmuebles.
-- [ ] Validación de fechas.
-- [ ] Solicitud desde el portal del cliente.
-- [ ] Restricción de acceso a visitas ajenas.
+```bash
+python manage.py test apps.inmuebles.tests
+```
 
-### 12.5. Interfaz
+```bash
+python manage.py test apps.reportes.tests
+```
 
-- [ ] Diseño responsivo.
-- [ ] Navegación por rol.
-- [ ] Estandarización de botones.
-- [ ] Validación visual de formularios.
-- [ ] Mensajes de éxito y error.
-- [ ] Visualización de imágenes.
-- [ ] Compatibilidad con navegadores modernos.
+### 12.3. Verificaciones técnicas
 
-Las casillas anteriores representan una lista de verificación. No deben marcarse como completadas sin ejecutar las pruebas correspondientes.
+```bash
+python -m compileall -q apps
+
+python manage.py check
+
+python -m pip check
+```
+
+### 12.4. Matriz de pruebas funcionales
+
+| Escenario | Resultado esperado |
+|---|---|
+| Inicio de sesión con credenciales válidas | Acceso autorizado |
+| Inicio de sesión con cuenta desactivada | Acceso rechazado |
+| Cliente intenta acceder a gestión administrativa | HTTP 403 |
+| Vendedor intenta desactivar un inmueble | HTTP 403 |
+| Cliente consulta una visita ajena | HTTP 404 |
+| Cliente descarga una ficha PDF ajena | HTTP 404 |
+| Usuario modifica datos restringidos desde Mi cuenta | Modificación no autorizada |
+| Solicitud POST sin CSRF | HTTP 403 |
+| Solicitud GET para operaciones restringidas a POST | HTTP 405 |
+| Solicitud de visita duplicada | Operación rechazada |
+| Solicitud de visita con fecha pasada | Operación rechazada |
+| Confirmación de una visita válida | Ficha PDF generada |
+| Error durante generación de ficha | Operación revertida |
+| Inmueble desactivado | Excluido del catálogo |
+| Fotografía desactivada | HTTP 404 al consultar su archivo |
+| Imagen con formato no permitido | Carga rechazada |
+| Imagen con contenido inválido | Carga rechazada |
+| Carga superior a diez fotografías activas | Operación rechazada |
+| Recuperación sin dependencias válidas | Operación bloqueada |
+
+### 12.5. Validación de integridad de imágenes
+
+```sql
+SELECT
+    id_inmueble,
+    COUNT(*) AS imagenes_activas,
+    SUM(es_principal) AS principales
+FROM inmueble_imagen
+WHERE activo = TRUE
+GROUP BY id_inmueble
+HAVING SUM(es_principal) <> 1
+    OR COUNT(*) > 10;
+```
+
+La consulta no debería devolver registros en condiciones normales de funcionamiento.
+
+### 12.6. Validación de fichas PDF
+
+```sql
+SELECT
+    v.id_visita,
+    v.estado,
+    f.fecha_emision,
+    OCTET_LENGTH(f.archivo_pdf) AS bytes_pdf
+FROM visita v
+LEFT JOIN visita_ficha f
+    ON f.id_visita = v.id_visita
+ORDER BY v.id_visita;
+```
+
+Permite comprobar la existencia y tamaño de los documentos almacenados.
+
+### 12.7. Validaciones de regresión recomendadas
+
+Antes de entregar una nueva versión:
+
+- Ejecutar las pruebas automatizadas.
+- Comprobar los tres roles.
+- Validar las operaciones administrativas.
+- Verificar las solicitudes de visitas.
+- Comprobar las descargas PDF.
+- Verificar la eliminación lógica.
+- Comprobar la recuperación de registros.
+- Revisar la disponibilidad de archivos multimedia.
+- Validar el funcionamiento de los filtros.
+- Comprobar una instalación desde cero.
+
+Las cantidades de pruebas definidas no representan una medición del porcentaje de cobertura del código.
 
 ---
 
-## 13. Reglas de desarrollo
-
-Para mantener la organización y consistencia del proyecto, se establecen las siguientes convenciones.
+## 13. Reglas de desarrollo y seguridad
 
 ### 13.1. Separación de responsabilidades
 
 - Los modelos representan entidades.
 - Los formularios validan entradas.
 - Las vistas procesan solicitudes.
-- Los servicios implementan operaciones de negocio.
+- Los servicios implementan reglas de negocio.
 - Las plantillas presentan información.
-- Los archivos JavaScript gestionan interactividad.
-- Los archivos CSS gestionan estilos.
+- JavaScript complementa la interacción.
+- CSS administra la presentación visual.
 
-### 13.2. Estilos
+### 13.2. Convenciones de interfaz
 
-El proyecto mantendrá un único archivo CSS externo principal.
+- Mantener un único archivo CSS externo principal.
+- Evitar estilos en línea.
+- Evitar bloques CSS embebidos en templates.
+- Utilizar Material Symbols.
+- Mantener consistencia de botones.
+- Proporcionar mensajes explicativos.
+- Conservar confirmaciones para operaciones sensibles.
 
-No se utilizarán:
+### 13.3. Medidas de seguridad implementadas
 
-```html
-<style>
-```
+- Hash de contraseñas mediante Django.
+- Autenticación de usuarios.
+- Grupos y permisos.
+- Validaciones de roles.
+- Validación de propiedad de registros.
+- Protección CSRF.
+- Restricciones de métodos HTTP.
+- Validación de datos en el backend.
+- Uso del ORM.
+- Restricciones de integridad de MariaDB.
+- Operaciones transaccionales.
+- Validación del contenido real de imágenes.
+- Descarga controlada de documentos PDF.
+- Restricción de acceso a fotografías desactivadas.
 
-ni estilos en línea mediante el atributo `style`.
+### 13.4. Consideraciones para producción
 
-### 13.3. Iconografía
+La aplicación fue desarrollada para un entorno académico local.
 
-Se utilizarán preferentemente los iconos de Google Fonts Material Symbols.
+Antes de realizar un despliegue público se requiere:
 
-### 13.4. Seguridad
+- Configurar `DEBUG=False`.
+- Configurar `ALLOWED_HOSTS`.
+- Administrar `SECRET_KEY` mediante variables de entorno.
+- Retirar credenciales reales del repositorio.
+- Rotar secretos previamente publicados.
+- Utilizar HTTPS.
+- Reemplazar la recuperación académica por un mecanismo real y verificado.
+- Configurar almacenamiento y permisos de archivos.
+- Implementar límites de solicitudes.
+- Revisar la configuración de sesiones y cookies.
+- Implementar registros de auditoría.
+- Realizar pruebas de seguridad.
+- Utilizar un servidor de aplicaciones apropiado.
 
-- Validar datos en el backend.
-- Utilizar protección CSRF.
-- Comprobar autenticación.
-- Verificar permisos por operación.
-- No confiar exclusivamente en restricciones visuales.
-- Almacenar contraseñas mediante hash.
-- Evitar publicar credenciales.
-- No habilitar `DEBUG=True` en producción.
-- Restringir la recuperación académica de contraseñas al entorno local.
+El servidor de desarrollo de Django no debe utilizarse como servidor de producción.
 
-### 13.5. Base de datos
+### 13.5. Reglas de base de datos
 
 - Mantener integridad referencial.
-- Evitar duplicación de información.
-- Utilizar transacciones cuando corresponda.
-- No modificar tablas sin actualizar el esquema SQL.
-- Documentar cambios estructurales.
+- Evitar duplicación de registros.
+- Utilizar eliminación lógica cuando corresponda.
+- Utilizar transacciones en operaciones relacionadas.
+- Documentar modificaciones estructurales.
+- Actualizar `schema.sql` junto con los scripts correspondientes.
+- Conservar las migraciones de Django.
 - Crear respaldos antes de cambios importantes.
 
-### 13.6. Git y GitHub
+### 13.6. Convenciones Git
 
 Se recomienda utilizar commits descriptivos.
 
 Ejemplos:
 
 ```bash
-git commit -m "feat: agregar gestion de visitas"
+git commit -m "feat: implementar gestion de imagenes"
 ```
 
 ```bash
-git commit -m "fix: corregir permisos de vendedor"
+git commit -m "fix: corregir validacion de visitas"
 ```
 
 ```bash
-git commit -m "refactor: estandarizar botones"
+git commit -m "refactor: estandarizar interfaz administrativa"
 ```
 
 ```bash
-git commit -m "docs: actualizar README"
+git commit -m "docs: actualizar documentacion del MVP"
 ```
 
-Antes de subir cambios:
+Antes de realizar un commit:
 
 ```bash
 git status
+
+git diff
 ```
 
-```bash
-git add .
-```
+No deben incluirse:
 
-```bash
-git commit -m "descripcion del cambio"
-```
-
-```bash
-git push
-```
-
-Cada integrante debe revisar los archivos modificados antes de realizar un commit.
+- Entornos virtuales.
+- Archivos temporales.
+- Caché de Python.
+- Credenciales privadas.
+- Fotografías cargadas por usuarios.
+- Documentos PDF privados.
+- Respaldos con información personal.
 
 ---
 
-## 14. Plan de trabajo
+## 14. Almacenamiento y respaldos
 
-Se propone el siguiente orden de implementación para completar el sistema.
+### 14.1. Arquitectura de almacenamiento
 
-### Etapa 1 — Correcciones fundamentales
+El sistema utiliza una combinación de almacenamiento relacional y almacenamiento de archivos.
 
-**Prioridad: Alta**
+| Información | MariaDB | Sistema de archivos |
+|---|---|---|
+| Usuarios | Sí | No |
+| Clientes y propietarios | Sí | No |
+| Inmuebles y ofertas | Sí | No |
+| Visitas | Sí | No |
+| Parámetros y resultados de reportes | Sí | No |
+| PDF de reportes | Ruta y metadatos | Archivo PDF |
+| PDF de visitas | Documento binario | No |
+| Fotografías | Ruta y metadatos | Archivo JPEG |
 
-- [ ] Corregir el registro del teléfono de clientes.
-- [ ] Corregir permisos del vendedor.
-- [ ] Habilitar gestión de inmuebles para vendedores.
-- [ ] Habilitar gestión de propietarios para vendedores.
-- [ ] Habilitar gestión de clientes para vendedores.
+### 14.2. Almacenamiento de fotografías
 
-**Resultado esperado:** funcionamiento correcto de los procesos administrativos y comerciales existentes.
+Las fotografías se almacenan en:
 
-### Etapa 2 — Gestión de visitas
+```text
+~/.local/share/agencia_inmobiliaria/media/
+```
 
-**Prioridad: Alta**
+Estructura de ejemplo:
 
-- [ ] Completar CRUD de visitas.
-- [ ] Configurar permisos del vendedor.
-- [ ] Validar fechas y relaciones.
-- [ ] Integrar solicitudes desde el portal del cliente.
+```text
+media/
+└── inmuebles/
+    ├── 1/
+    │   ├── fotografia_uuid_1.jpg
+    │   └── fotografia_uuid_2.jpg
+    └── 2/
+        └── fotografia_uuid_3.jpg
+```
 
-**Resultado esperado:** administración completa de visitas y solicitudes.
+MariaDB almacena rutas relativas, por ejemplo:
 
-### Etapa 3 — Portal del cliente
+```text
+inmuebles/1/fotografia_uuid_1.jpg
+```
 
-**Prioridad: Alta**
+El directorio no se expone directamente mediante un servidor público de archivos.
 
-- [ ] Ampliar panel.
-- [ ] Crear formulario de solicitud.
-- [ ] Mostrar visitas propias.
-- [ ] Incorporar estados.
-- [ ] Validar acceso a información personal.
+Django entrega las fotografías mediante una vista que comprueba el estado de la imagen y del inmueble.
 
-**Resultado esperado:** portal funcional para los clientes registrados.
+### 14.3. Almacenamiento de reportes administrativos
 
-### Etapa 4 — Catálogo e imágenes
+Los reportes PDF se almacenan en:
 
-**Prioridad: Alta**
+```text
+~/.local/share/agencia_inmobiliaria/media_privada/
+```
 
-- [ ] Implementar carga de imágenes.
-- [ ] Guardar rutas en MariaDB.
-- [ ] Mostrar galerías.
-- [ ] Implementar búsqueda avanzada.
-- [ ] Incorporar filtros combinados.
+La tabla `reporte` conserva:
 
-**Resultado esperado:** catálogo inmobiliario más completo.
+- Nombre del reporte.
+- Responsable.
+- Fecha de generación.
+- Periodo.
+- Indicadores.
+- Parámetros.
+- Resultados.
+- Ruta del archivo PDF.
+- Fecha de generación del PDF.
+- Estado de activación.
 
-### Etapa 5 — Administración complementaria
+### 14.4. Almacenamiento de fichas PDF de visitas
 
-**Prioridad: Media**
+Las fichas se almacenan en:
 
-- [ ] CRUD de oficinas.
-- [ ] CRUD de zonas.
-- [ ] Validaciones de integridad.
-- [ ] Integración con formularios de inmuebles.
+```text
+visita_ficha.archivo_pdf
+```
 
-**Resultado esperado:** administración de catálogos y entidades auxiliares.
+El campo utiliza el tipo SQL `MEDIUMBLOB`.
 
-### Etapa 6 — Reportes e interfaz
+La relación entre visita y ficha es uno a cero o uno.
 
-**Prioridad: Media**
+Los documentos forman parte directamente de los respaldos de MariaDB.
 
-- [ ] Crear fichas estadísticas.
-- [ ] Incorporar reportes.
-- [ ] Estandarizar botones.
-- [ ] Mejorar mensajes.
-- [ ] Revisar diseño responsivo.
+### 14.5. Respaldo de la base de datos
 
-**Resultado esperado:** sistema visualmente consistente y con herramientas de consulta administrativa.
+Para realizar un respaldo:
 
-### Etapa 7 — Pruebas finales
+```bash
+mkdir -p ~/respaldos_inmobiliaria
 
-- [ ] Validar todos los módulos.
-- [ ] Comprobar permisos por rol.
-- [ ] Revisar integridad de datos.
-- [ ] Ejecutar pruebas de formularios.
-- [ ] Probar el sistema en otro computador.
-- [ ] Verificar instalación desde cero.
-- [ ] Actualizar documentación.
-- [ ] Preparar demostración académica.
+FECHA=$(date +%Y%m%d_%H%M%S)
 
-### Etapa 8 — Perfil personal y gestión de cuenta
+sudo mariadb-dump \
+    --single-transaction \
+    --routines \
+    --triggers \
+    --events \
+    --hex-blob \
+    inmobiliaria \
+    > ~/respaldos_inmobiliaria/inmobiliaria_${FECHA}.sql
+```
 
-**Prioridad: Alta**
+La opción `--hex-blob` permite representar adecuadamente los datos binarios de las fichas PDF.
 
-- [ ] Incorporar el icono de cuenta en el header.
-- [ ] Crear el menú desplegable de cuenta.
-- [ ] Implementar la vista "Mi cuenta".
-- [ ] Mostrar la información del usuario autenticado.
-- [ ] Crear el formulario de edición de perfil.
-- [ ] Permitir actualizar nombre, correo y teléfono.
-- [ ] Sincronizar la información entre Usuario y Cliente.
-- [ ] Implementar el cambio de contraseña.
-- [ ] Validar los permisos y la seguridad.
-- [ ] Comprobar el funcionamiento para los tres roles.
+### 14.6. Respaldo de fotografías
 
-**Resultado esperado:** todos los usuarios podrán consultar y actualizar su información personal desde una sección centralizada de cuenta.
+```bash
+tar -czf \
+    ~/respaldos_inmobiliaria/imagenes_${FECHA}.tar.gz \
+    -C ~/.local/share/agencia_inmobiliaria \
+    media
+```
+
+### 14.7. Respaldo de reportes administrativos
+
+```bash
+tar -czf \
+    ~/respaldos_inmobiliaria/reportes_${FECHA}.tar.gz \
+    -C ~/.local/share/agencia_inmobiliaria \
+    media_privada
+```
+
+Para mantener la consistencia entre la base de datos y los archivos, se recomienda detener temporalmente Django y evitar operaciones de escritura durante el respaldo completo.
+
+### 14.8. Respaldo integral
+
+Un respaldo completo debe contener:
+
+```text
+respaldos_inmobiliaria/
+├── inmobiliaria_FECHA.sql
+├── imagenes_FECHA.tar.gz
+└── reportes_FECHA.tar.gz
+```
+
+Estos archivos deben corresponder al mismo momento de respaldo.
+
+Deben protegerse debido a que pueden contener información personal, credenciales almacenadas mediante hash y documentación comercial.
+
+### 14.9. Restauración multimedia
+
+Después de restaurar la base de datos correspondiente:
+
+```bash
+mkdir -p ~/.local/share/agencia_inmobiliaria
+```
+
+Restaurar las fotografías:
+
+```bash
+tar -xzf imagenes_FECHA.tar.gz \
+    -C ~/.local/share/agencia_inmobiliaria
+```
+
+Restaurar los reportes:
+
+```bash
+tar -xzf reportes_FECHA.tar.gz \
+    -C ~/.local/share/agencia_inmobiliaria
+```
+
+Sustituir los nombres de ejemplo por los nombres reales de los respaldos.
+
+La restauración de una base de datos completa debe realizarse sobre un destino preparado y después de comprobar su contenido.
+
+No se deben combinar automáticamente un respaldo completo y `schema.sql`, porque ambos pueden contener definiciones de las mismas tablas.
+
+### 14.10. Consideraciones al trabajar desde otro computador
+
+Clonar o actualizar el repositorio permite recuperar:
+
+- Código fuente.
+- Templates.
+- CSS.
+- JavaScript.
+- Migraciones.
+- Scripts SQL.
+- Documentación.
+
+Sin embargo, GitHub no contiene automáticamente los registros comerciales ni los archivos generados durante la ejecución.
+
+Para reproducir exactamente la información existente en otro computador, se requieren:
+
+1. El repositorio actualizado.
+2. Una copia de la base de datos.
+3. Un respaldo de las fotografías.
+4. Un respaldo de los reportes PDF administrativos.
+5. Una configuración local compatible de `.env`.
+
+Las fichas PDF de visitas se recuperan junto con la base de datos.
+
 ---
 
 ## 15. Equipo de desarrollo
@@ -2488,75 +2286,168 @@ Proyecto desarrollado por estudiantes de la **Universidad Distrital Francisco Jo
 | Carlos Mauricio Pinilla | 20212578154 |
 | Evelyn Tatiana Valencia | 20241578219 |
 
-**Asignatura:** Aplicaciones en Internet  
-**Institución:** Universidad Distrital Francisco José de Caldas  
-**Facultad:** Facultad Tecnológica  
-**Programa:** Tecnología en Sistematización de Datos  
-**Año:** 2026
+**Asignatura:** Aplicaciones en Internet.
+
+**Institución:** Universidad Distrital Francisco José de Caldas.
+
+**Facultad:** Facultad Tecnológica.
+
+**Programa:** Tecnología en Sistematización de Datos.
+
+**Año:** 2026.
 
 ---
 
-## 16. Estado general y alcance
+## 16. Estado general y proyección
 
-**Estado actual: En desarrollo**
+### 16.1. Estado actual
 
-El proyecto dispone de una base funcional que integra:
+**MVP 1.0 — Desarrollo funcional completado.**
 
-- Autenticación y roles.
-- Gestión de usuarios.
-- Paneles diferenciados.
-- Catálogo de inmuebles.
-- Gestión administrativa de propiedades.
-- Gestión de propietarios.
-- Ofertas comerciales.
-- Características y estancias.
-- Estructura para gestión de visitas.
-- Recuperación académica de contraseña.
+El Sistema de Gestión Inmobiliaria integra los componentes establecidos en el alcance académico.
 
-Todavía deben completarse y corregirse los módulos indicados en la hoja de ruta, especialmente los permisos del vendedor, el registro de clientes, las visitas, el portal del cliente, las imágenes y los reportes.
+La aplicación permite desarrollar un flujo comercial completo, desde la administración de propiedades hasta la solicitud, confirmación y documentación de visitas.
 
-### Criterios para considerar el proyecto terminado
+### 16.2. Flujo comercial principal
 
-El sistema se considerará funcionalmente completo cuando:
+```mermaid
+flowchart TD
+    A[Administrador o vendedor registra inmueble]
+    A --> B[Registro de ofertas comerciales]
+    B --> C[Asignación de características y estancias]
+    C --> D[Carga de fotografías]
+    D --> E[Publicación en catálogo]
+    E --> F[Cliente realiza búsqueda avanzada]
+    F --> G[Cliente consulta inmueble]
+    G --> H[Cliente solicita visita]
+    H --> I{Personal interno confirma}
+    I -->|Sí| J[Visita confirmada]
+    I -->|Cancela| K[Visita cancelada]
+    J --> L[Generación automática de ficha PDF]
+    L --> M[Cliente descarga ficha]
+    M --> N[Seguimiento de visita]
+    N --> O[Visita realizada]
+    N --> K
+    O --> P[Reportes y estadísticas]
+    K --> P
+```
 
-1. Los tres roles puedan acceder únicamente a las operaciones autorizadas.
-2. Todos los módulos CRUD definidos funcionen correctamente.
-3. Los clientes puedan consultar propiedades y solicitar visitas.
-4. Los vendedores puedan gestionar inmuebles, propietarios, clientes y visitas dentro de sus permisos.
-5. El administrador pueda gestionar los módulos correspondientes.
-6. Los inmuebles puedan tener imágenes asociadas.
-7. La búsqueda avanzada funcione con filtros combinados.
-8. Los reportes presenten información correcta.
-9. La interfaz mantenga consistencia visual.
-10. La instalación y ejecución puedan reproducirse en otro computador siguiendo la documentación.
-11. Mi cuenta — Perfil de usuario.
+### 16.3. Resultado del proyecto
 
-### Proyección
+El MVP integra:
 
-El sistema podrá ampliarse posteriormente con funcionalidades como:
+- Autenticación y autorización.
+- Administración de usuarios.
+- Gestión de propiedades.
+- Gestión de propietarios y clientes.
+- Administración de oficinas y zonas.
+- Gestión de ofertas comerciales.
+- Gestión de características y estancias.
+- Catálogo público.
+- Búsqueda avanzada.
+- Portal del cliente.
+- Gestión de visitas.
+- Generación automática de fichas PDF.
+- Reportes y estadísticas parametrizables.
+- Gestión de fotografías.
+- Galerías públicas.
+- Eliminación lógica.
+- Recuperación administrativa.
+- Gestión del perfil personal.
+- Interfaces diferenciadas por roles.
 
-- Notificaciones automáticas.
-- Historial de actividad.
-- Gestión documental.
-- Exportación de reportes.
-- Paneles analíticos avanzados.
-- Despliegue en servidores de producción.
-- Recuperación de contraseñas mediante correo verificado.
+### 16.4. Mejoras futuras
 
-Estas características no forman parte del alcance obligatorio actual.
+Las siguientes funcionalidades representan posibles ampliaciones y no constituyen requisitos pendientes del alcance actual del MVP.
+
+#### Seguridad y autenticación
+
+- Recuperación real de contraseñas mediante correo electrónico.
+- Verificación de correo electrónico.
+- Autenticación de dos factores.
+- Auditoría de operaciones.
+- Registro de actividad de usuarios.
+- Protección adicional contra abuso de solicitudes.
+
+#### Gestión comercial
+
+- Asignación de vendedores a propiedades y visitas.
+- Agenda y calendario comercial.
+- Detección global de conflictos de horarios.
+- Notificaciones automáticas de visitas.
+- Favoritos de inmuebles.
+- Historial de interacciones con clientes.
+- Gestión de oportunidades comerciales.
+- Seguimiento de procesos de venta y alquiler.
+
+#### Gestión documental
+
+- Contratos de arrendamiento.
+- Contratos de compraventa.
+- Gestión de documentos de propietarios.
+- Historial de versiones de documentos.
+- Firma electrónica.
+
+#### Reportes y análisis
+
+- Exportación a Excel y CSV.
+- Paneles analíticos interactivos.
+- Comparación histórica de periodos.
+- Indicadores de conversión comercial.
+- Reportes programados.
+
+#### Infraestructura
+
+- Despliegue en un servidor de producción.
+- Almacenamiento multimedia en la nube.
+- Automatización de respaldos.
+- Limpieza controlada de archivos huérfanos.
+- Integración y despliegue continuos.
+- Ampliación de pruebas automatizadas.
+- Optimización de consultas.
+- API REST para integraciones externas.
+- Contenedores Docker.
+
+### 16.5. Limitaciones del MVP
+
+- La recuperación de contraseña es una simulación académica.
+- La aplicación está configurada principalmente para ejecución local.
+- No implementa pagos ni transacciones bancarias.
+- No formaliza contratos comerciales.
+- No dispone de una agenda global de vendedores.
+- Conserva una única ficha PDF vigente por visita.
+- Los documentos históricos no se actualizan automáticamente al modificar un inmueble.
+- Los archivos multimedia se almacenan localmente.
+- No existe una transacción distribuida entre MariaDB y el sistema de archivos.
+- No constituye un sistema certificado para producción.
+
+### 16.6. Conclusión
+
+El Sistema de Gestión Inmobiliaria constituye una solución web funcional que integra procesos administrativos y comerciales mediante una arquitectura organizada y una base de datos relacional.
+
+El desarrollo del MVP permitió aplicar conocimientos relacionados con programación, bases de datos, arquitectura MVT, autenticación, autorización, diseño de interfaces, gestión documental, almacenamiento multimedia y pruebas de software.
+
+La estructura modular del proyecto permite mantener, modificar y ampliar sus funcionalidades en futuras versiones.
 
 ---
 
 ## 📌 Información del repositorio
 
-**Nombre:** Agencia-inmobiliaria  
-**Tipo:** Proyecto académico  
-**Arquitectura:** Django MVT  
-**Backend:** Python y Django  
-**Frontend:** HTML, CSS y JavaScript  
-**Base de datos:** MariaDB  
-**Control de versiones:** Git y GitHub  
-**Estado:** En desarrollo
+| Propiedad | Información |
+|---|---|
+| Nombre | Agencia-inmobiliaria |
+| Tipo | Proyecto académico |
+| Versión documentada | MVP 1.0 |
+| Estado | Desarrollo funcional completado |
+| Arquitectura | Django MVT + Servicios |
+| Backend | Python y Django |
+| Frontend | HTML, CSS y JavaScript |
+| Base de datos | MariaDB |
+| Documentos PDF | ReportLab |
+| Procesamiento multimedia | Pillow |
+| Control de versiones | Git y GitHub |
+| Entorno de referencia | Ubuntu Linux |
+| Año | 2026 |
 
 **Repositorio oficial:**
 
@@ -2564,6 +2455,16 @@ https://github.com/Juanchi-Reyes/Agencia-inmobiliaria
 
 ---
 
-**Universidad Distrital Francisco José de Caldas**  
-**Facultad Tecnológica — Tecnología en Sistematización de Datos**  
-**Proyecto académico de Aplicaciones en Internet — 2026**
+<p align="center">
+    <strong>Universidad Distrital Francisco José de Caldas</strong>
+    <br>
+    Facultad Tecnológica
+    <br>
+    Tecnología en Sistematización de Datos
+    <br>
+    Aplicaciones en Internet — 2026
+</p>
+
+<p align="center">
+    <strong>🏠 Sistema de Gestión Inmobiliaria — MVP 1.0</strong>
+</p>
