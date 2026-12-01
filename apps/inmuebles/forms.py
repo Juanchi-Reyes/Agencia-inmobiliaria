@@ -1405,3 +1405,121 @@ class BusquedaInmuebleForm(forms.Form):
         return datos
     
 
+# ============================================================
+# GESTIÓN DE IMÁGENES DE INMUEBLES
+# ============================================================
+
+class EntradaImagenMultiple(forms.ClearableFileInput):
+
+    allow_multiple_selected = True
+
+
+class CampoImagenMultiple(forms.FileField):
+
+    widget = EntradaImagenMultiple
+
+    def clean(self, data, initial=None):
+
+        limpiar = super().clean
+
+        if isinstance(data, (list, tuple)):
+
+            if not data:
+
+                limpiar(None, initial)
+
+                return []
+
+            return [
+                limpiar(archivo, initial)
+                for archivo in data
+            ]
+
+        return [
+            limpiar(data, initial)
+        ]
+
+
+class CargarImagenesForm(forms.Form):
+
+    imagenes = CampoImagenMultiple(
+
+        label="Seleccionar fotografías",
+
+        required=True,
+
+        widget=EntradaImagenMultiple(
+            attrs={
+                "accept": (
+                    "image/jpeg,"
+                    "image/png,"
+                    "image/webp"
+                ),
+                "multiple": True,
+            }
+        ),
+
+        help_text=(
+            "Puedes seleccionar varias fotografías. "
+            "Formatos JPG, PNG y WebP. "
+            "Máximo 10 MiB por archivo."
+        )
+    )
+
+    def clean_imagenes(self):
+
+        archivos = self.cleaned_data["imagenes"]
+
+        if len(archivos) > 10:
+
+            raise forms.ValidationError(
+                "Selecciona máximo 10 fotografías."
+            )
+
+        return archivos
+
+
+class EditarImagenForm(forms.Form):
+
+    descripcion = forms.CharField(
+
+        label="Descripción de la fotografía",
+
+        max_length=150,
+
+        required=False,
+
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": (
+                    "Ej. Fachada principal, "
+                    "sala de estar, habitación..."
+                )
+            }
+        )
+
+    )
+
+    imagen = forms.FileField(
+
+        label="Sustituir fotografía",
+
+        required=False,
+
+        widget=forms.ClearableFileInput(
+            attrs={
+                "accept": (
+                    "image/jpeg,"
+                    "image/png,"
+                    "image/webp"
+                )
+            }
+        ),
+
+        help_text=(
+            "Deja este campo vacío si solo "
+            "deseas actualizar la descripción."
+        )
+    )
+    
+

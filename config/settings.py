@@ -156,3 +156,17 @@ REPORTES_ROOT = (
     / "media_privada"
 )
 
+# ============================================================
+# ALMACENAMIENTO DE IMÁGENES DE INMUEBLES
+# ============================================================
+
+MEDIA_ROOT = (
+    Path.home()
+    / ".local"
+    / "share"
+    / "agencia_inmobiliaria"
+    / "media"
+)
+
+MEDIA_URL = "/media/"
+

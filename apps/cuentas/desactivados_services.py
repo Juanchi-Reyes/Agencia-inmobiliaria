@@ -19,7 +19,14 @@ from apps.inmuebles.models import (
     ViviendaEstancia,
 )
 
+from apps.inmuebles.models import InmuebleImagen
+
 from apps.inmuebles.services import reactivar_inmueble
+
+from apps.inmuebles.imagenes_services import (
+    reactivar_imagen,
+    motivo_reactivacion_imagen,
+)
 
 from apps.inmuebles.ofertas_services import (
     reactivar_oferta,
@@ -99,6 +106,31 @@ CATEGORIAS = {
             ("Oficina de gestión", "id_oficina_gestion.nombre"),
             ("Oficina de llaves", "id_oficina_llaves.nombre"),
             ("Zona", "id_zona.nombre"),
+        ),
+    },
+
+    "imagenes": {
+        "modelo": InmuebleImagen,
+        "titulo": "Fotografías de inmuebles",
+        "icono": "photo_library",
+        "reactivar": reactivar_imagen,
+        "buscar": (
+            "descripcion",
+            "id_inmueble__referencia",
+            "id_inmueble__direccion",
+        ),
+        "relaciones": (
+            "id_inmueble",
+        ),
+        "nombre": "id_inmueble.referencia",
+        "resumen": "descripcion",
+        "campos": (
+            ("Inmueble", "id_inmueble.referencia"),
+            ("Descripción", "descripcion"),
+            ("Ruta del archivo", "ruta_imagen"),
+            ("Ancho en píxeles", "ancho"),
+            ("Alto en píxeles", "alto"),
+            ("Fecha de carga", "fecha_carga"),
         ),
     },
 
@@ -693,6 +725,12 @@ def motivo_bloqueo_elemento(tipo, registro):
                 "El inmueble no corresponde "
                 "a una vivienda válida."
             )
+
+    elif tipo == "imagenes":
+
+        return motivo_reactivacion_imagen(
+            registro
+        )
 
     return ""
 

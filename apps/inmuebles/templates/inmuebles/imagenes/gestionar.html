@@ -1,0 +1,349 @@
+{% extends "cuentas/base.html" %}
+
+{% block titulo %}
+Imágenes del inmueble {{ inmueble.referencia }}
+{% endblock %}
+
+{% block contenido %}
+
+<section class="detalle-inmueble-page">
+
+    <div class="form-page-header">
+
+        <div>
+
+            <span class="eyebrow">
+                GESTIÓN DE INMUEBLES
+            </span>
+
+            <h1>Fotografías del inmueble</h1>
+
+            <p>
+                {{ inmueble.referencia }} ·
+                {{ inmueble.get_tipo_display }} ·
+                {{ inmueble.direccion }}
+            </p>
+
+        </div>
+
+        <a href="{% url 'inmuebles:detalle' inmueble.pk %}"
+           class="boton boton-secundario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">arrow_back</span>
+
+            Volver al inmueble
+
+        </a>
+
+    </div>
+
+    <section class="detalle-bloque">
+
+        <div class="detalle-bloque-titulo">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">upload</span>
+
+            <h2>Subir fotografías</h2>
+
+        </div>
+
+        <div class="imagenes-capacidad">
+
+            <strong>
+                {{ total_imagenes }} de
+                {{ maximo_imagenes }} fotografías
+            </strong>
+
+            <progress value="{{ total_imagenes }}"
+                      max="{{ maximo_imagenes }}"
+                      aria-label="Capacidad de fotografías"></progress>
+
+            <small>
+                Espacios disponibles:
+                {{ cupos_disponibles }}
+            </small>
+
+        </div>
+
+        {% if puede_cargar %}
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              class="inmueble-form imagenes-form">
+
+            {% csrf_token %}
+
+            {{ formulario.non_field_errors }}
+
+            <div class="imagenes-zona-carga">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">cloud_upload</span>
+
+                <h3>Seleccionar fotografías</h3>
+
+                <p>
+                    JPG, PNG o WebP.
+                    Máximo 10 MiB por archivo.
+                </p>
+
+                {{ formulario.imagenes }}
+
+                {{ formulario.imagenes.errors }}
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit"
+                        class="boton boton-primario">
+
+                    <span class="material-symbols-outlined"
+                          aria-hidden="true">upload</span>
+
+                    Subir fotografías
+
+                </button>
+
+            </div>
+
+        </form>
+
+        {% else %}
+
+        <div class="portal-visita-aviso">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">info</span>
+
+            <p>
+                Has alcanzado el máximo de fotografías.
+                Desactiva alguna antes de cargar otra.
+            </p>
+
+        </div>
+
+        <span class="accion-bloqueada"
+              tabindex="0"
+              title="El inmueble alcanzó el límite de fotografías.">
+
+            <button type="button"
+                    class="boton visita-boton-bloqueado"
+                    disabled>
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">lock</span>
+
+                Subir fotografías
+
+            </button>
+
+        </span>
+
+        {% endif %}
+
+    </section>
+
+
+    <section class="detalle-bloque">
+
+        <div class="detalle-bloque-titulo">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">photo_library</span>
+
+            <h2>Fotografías registradas</h2>
+
+        </div>
+
+        <div class="imagenes-gestion-grid">
+
+            {% for imagen in imagenes %}
+
+            <article class="imagen-gestion-card">
+
+                <div class="imagen-gestion-visual">
+
+                    {% if imagen.archivo_disponible %}
+
+                        <a href="{% url 'inmuebles:ver_imagen' imagen.pk %}"
+                           target="_blank"
+                           rel="noopener">
+
+                            <img
+                                src="{% url 'inmuebles:ver_imagen' imagen.pk %}"
+                                alt="{{ imagen.descripcion|default:'Fotografía del inmueble' }}"
+                                loading="lazy">
+
+                        </a>
+
+                    {% else %}
+
+                        <span class="material-symbols-outlined"
+                              aria-hidden="true">broken_image</span>
+
+                    {% endif %}
+
+                    {% if imagen.es_principal %}
+
+                        <span class="imagen-principal-etiqueta">
+
+                            <span class="material-symbols-outlined"
+                                  aria-hidden="true">star</span>
+
+                            Principal
+
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="imagen-gestion-contenido">
+
+                    <h3>
+                        {{ imagen.descripcion|default:"Sin descripción" }}
+                    </h3>
+
+                    <p>
+                        Imagen #{{ imagen.pk }}
+                        · {{ imagen.ancho }} × {{ imagen.alto }} px
+                    </p>
+
+                    <small>
+                        {{ imagen.fecha_carga|date:"d/m/Y H:i" }}
+                    </small>
+
+                    {% if not imagen.archivo_disponible %}
+
+                        <p class="imagen-archivo-faltante">
+                            Archivo físico no disponible.
+                        </p>
+
+                    {% endif %}
+
+                    <div class="imagen-gestion-acciones">
+
+                        <!-- IMAGEN PRINCIPAL -->
+
+                        {% if imagen.es_principal %}
+
+                        <span class="accion-bloqueada"
+                              tabindex="0"
+                              title="Esta ya es la imagen principal.">
+
+                            <button type="button"
+                                    class="boton visita-boton-bloqueado"
+                                    disabled>
+
+                                <span class="material-symbols-outlined"
+                                      aria-hidden="true">star</span>
+
+                                Imagen principal
+
+                            </button>
+
+                        </span>
+
+                        {% elif imagen.archivo_disponible %}
+
+                        <form method="POST"
+                              action="{% url 'inmuebles:imagen_principal' inmueble.pk imagen.pk %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="boton boton-primario">
+
+                                <span class="material-symbols-outlined"
+                                      aria-hidden="true">star</span>
+
+                                Hacer principal
+
+                            </button>
+
+                        </form>
+
+                        {% endif %}
+
+
+                        <!-- EDITAR -->
+
+                        <a href="{% url 'inmuebles:editar_imagen' inmueble.pk imagen.pk %}"
+                           class="boton boton-secundario">
+
+                            <span class="material-symbols-outlined"
+                                  aria-hidden="true">edit</span>
+
+                            Editar fotografía
+
+                        </a>
+
+
+                        <!-- DESACTIVAR -->
+
+                        <details class="portal-confirmar-estado">
+
+                            <summary>
+
+                                <span class="material-symbols-outlined"
+                                      aria-hidden="true">block</span>
+
+                                Desactivar fotografía
+
+                            </summary>
+
+                            <p>
+                                La fotografía dejará de mostrarse,
+                                pero se conservará almacenada.
+                            </p>
+
+                            <form method="POST"
+                                  action="{% url 'inmuebles:desactivar_imagen' inmueble.pk imagen.pk %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="boton boton-peligro">
+
+                                    Confirmar desactivación
+
+                                </button>
+
+                            </form>
+
+                        </details>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+            {% empty %}
+
+            <div class="imagenes-vacio">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">hide_image</span>
+
+                <h3>Sin fotografías registradas</h3>
+
+                <p>
+                    Carga la primera imagen del inmueble
+                    para comenzar su galería.
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</section>
+
+{% endblock %}

@@ -121,18 +121,7 @@ Catálogo de inmuebles | Agencia Inmobiliaria
                     {{ inmueble.get_tipo_display }}
                 </span>
 
-                <span class="property-visual-icon material-symbols-outlined"
-                      aria-hidden="true">
-                    {% if inmueble.tipo == "PISO" %}
-                        apartment
-                    {% elif inmueble.tipo == "CASA" %}
-                        home
-                    {% elif inmueble.tipo == "VILLA" %}
-                        villa
-                    {% else %}
-                        storefront
-                    {% endif %}
-                </span>
+                {% include "inmuebles/imagenes/_portada.html" %}
 
             </div>
 

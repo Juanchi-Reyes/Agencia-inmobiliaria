@@ -15,3 +15,5 @@ __pycache__/
 # Documentos privados generados por el sistema
 /media_privada/
 
+# Archivos multimedia generados por la aplicación
+/media/

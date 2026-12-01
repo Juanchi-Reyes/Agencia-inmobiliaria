@@ -46,6 +46,7 @@
 
     </header>
 
+    {% include "inmuebles/imagenes/_galeria.html" %}
     <!-- OFERTAS COMERCIALES -->
 
     <section class="detalle-bloque">
@@ -590,11 +591,18 @@
 
 {% block scripts %}
 
+<script
+    src="{% static 'cuentas/js/galeria_inmueble.js' %}"
+    defer>
+</script>
+
 {% if puede_eliminar %}
+
 <script
     src="{% static 'cuentas/js/eliminar_inmueble.js' %}"
     defer>
 </script>
+
 {% endif %}
 
 {% endblock %}

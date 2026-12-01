@@ -127,6 +127,25 @@ from .fichas_visitas_services import (
     ESTADOS_CON_FICHA,
     anotar_ficha_visita,
 )
+from .models import InmuebleImagen
+
+from .forms import (
+    CargarImagenesForm,
+    EditarImagenForm,
+)
+
+from .imagenes_services import (
+    MAX_IMAGENES,
+    almacenamiento_imagenes,
+    registrar_imagenes,
+    establecer_imagen_principal,
+    actualizar_imagen,
+    desactivar_imagen,
+    imagenes_activas,
+    existe_archivo,
+    preparar_portadas,
+    obtener_galeria_publica,
+)
 
 
 # ============================================================
@@ -196,6 +215,9 @@ def lista_inmuebles(request):
     )
 
     preparar_ofertas_inmuebles(
+        registros
+    )
+    preparar_portadas(
         registros
     )
 
@@ -352,25 +374,22 @@ def redireccion_inmuebles(request):
 # ============================================================
 
 def inicio(request):
-    """
-    Muestra la página principal de la inmobiliaria.
 
-    Presenta los últimos tres inmuebles registrados.
-    """
+    inmuebles_destacados = preparar_portadas(
 
-    inmuebles_destacados = (
-        Inmueble.objects.activos()
+        catalogo_activo()
         .order_by("-id_inmueble")[:3]
-    )
 
-    contexto = {
-        "inmuebles_destacados": inmuebles_destacados,
-    }
+    )
 
     return render(
         request,
         "inmuebles/index.html",
-        contexto
+        {
+            "inmuebles_destacados": (
+                inmuebles_destacados
+            ),
+        }
     )
 
 
@@ -1349,6 +1368,9 @@ def detalle_inmueble(request, inmueble_id):
         "inmuebles/detalle.html",
         {
             "inmueble": inmueble,
+            "galeria": obtener_galeria_publica(
+                inmueble.pk
+            ),
             "datos_especificos": datos_especificos,
             "caracteristicas": caracteristicas,
             "estancias": estancias,
@@ -4022,6 +4044,417 @@ def consultar_ficha_visita(
         as_attachment=descargar,
 
         filename=f"ficha_visita_{visita_id}.pdf"
+
+    )
+
+    respuesta["X-Content-Type-Options"] = "nosniff"
+
+    return respuesta
+
+# ============================================================
+# GESTIÓN DE IMÁGENES DE INMUEBLES
+# ============================================================
+
+@login_required
+@permission_required(
+    "inmuebles.change_inmueble",
+    raise_exception=True
+)
+@require_http_methods(["GET", "POST"])
+@never_cache
+def gestionar_imagenes(request, inmueble_id):
+
+    verificar_personal_interno(
+        request.user
+    )
+
+    inmueble = get_object_or_404(
+        Inmueble.objects.activos(),
+        pk=inmueble_id
+    )
+
+    formulario = CargarImagenesForm(
+        request.POST
+        if request.method == "POST"
+        else None,
+
+        request.FILES
+        if request.method == "POST"
+        else None
+    )
+
+    if request.method == "POST" and formulario.is_valid():
+
+        try:
+
+            registros = registrar_imagenes(
+
+                inmueble.pk,
+
+                formulario.cleaned_data[
+                    "imagenes"
+                ]
+
+            )
+
+        except Inmueble.DoesNotExist as error:
+
+            raise Http404(
+                "El inmueble ya no está disponible."
+            ) from error
+
+        except ValidationError as error:
+
+            formulario.add_error(
+                "imagenes",
+                " ".join(error.messages)
+            )
+
+        except (DatabaseError, OSError):
+
+            formulario.add_error(
+                None,
+                "No fue posible almacenar "
+                "las fotografías."
+            )
+
+        else:
+
+            messages.success(
+
+                request,
+
+                f"Se registraron correctamente "
+                f"{len(registros)} fotografías."
+
+            )
+
+            return redirect(
+                "inmuebles:gestionar_imagenes",
+                inmueble_id=inmueble.pk
+            )
+
+    imagenes = list(
+        imagenes_activas(inmueble.pk)
+    )
+
+    for imagen in imagenes:
+
+        imagen.archivo_disponible = (
+            existe_archivo(imagen)
+        )
+
+    total = len(imagenes)
+
+    return render(
+
+        request,
+
+        "inmuebles/imagenes/gestionar.html",
+
+        {
+            "inmueble": inmueble,
+
+            "formulario": formulario,
+
+            "imagenes": imagenes,
+
+            "total_imagenes": total,
+
+            "maximo_imagenes": MAX_IMAGENES,
+
+            "cupos_disponibles": max(
+                0,
+                MAX_IMAGENES - total
+            ),
+
+            "puede_cargar": total < MAX_IMAGENES,
+        }
+    )
+    
+
+@login_required
+@permission_required(
+    "inmuebles.change_inmueble",
+    raise_exception=True
+)
+@require_http_methods(["GET", "POST"])
+@never_cache
+def editar_imagen_view(
+    request,
+    inmueble_id,
+    imagen_id
+):
+
+    verificar_personal_interno(
+        request.user
+    )
+
+    inmueble = get_object_or_404(
+        Inmueble.objects.activos(),
+        pk=inmueble_id
+    )
+
+    imagen = get_object_or_404(
+
+        InmuebleImagen.objects.activos(),
+
+        pk=imagen_id,
+
+        id_inmueble_id=inmueble.pk
+
+    )
+
+    formulario = EditarImagenForm(
+
+        request.POST
+        if request.method == "POST"
+        else None,
+
+        request.FILES
+        if request.method == "POST"
+        else None,
+
+        initial={
+            "descripcion": imagen.descripcion,
+        }
+
+    )
+
+    if request.method == "POST" and formulario.is_valid():
+
+        try:
+
+            actualizar_imagen(
+
+                inmueble.pk,
+
+                imagen.pk,
+
+                formulario.cleaned_data[
+                    "descripcion"
+                ],
+
+                formulario.cleaned_data[
+                    "imagen"
+                ]
+
+            )
+
+        except (
+            Inmueble.DoesNotExist,
+            InmuebleImagen.DoesNotExist
+        ) as error:
+
+            raise Http404(
+                "La fotografía ya no está disponible."
+            ) from error
+
+        except ValidationError as error:
+
+            formulario.add_error(
+                None,
+                " ".join(error.messages)
+            )
+
+        except (DatabaseError, OSError):
+
+            formulario.add_error(
+                None,
+                "No fue posible actualizar "
+                "la fotografía."
+            )
+
+        else:
+
+            messages.success(
+                request,
+                "La fotografía fue actualizada."
+            )
+
+            return redirect(
+                "inmuebles:gestionar_imagenes",
+                inmueble_id=inmueble.pk
+            )
+
+    return render(
+
+        request,
+
+        "inmuebles/imagenes/editar.html",
+
+        {
+            "inmueble": inmueble,
+
+            "imagen": imagen,
+
+            "archivo_disponible": (
+                existe_archivo(imagen)
+            ),
+
+            "formulario": formulario,
+        }
+    )
+    
+
+@login_required
+@permission_required(
+    "inmuebles.change_inmueble",
+    raise_exception=True
+)
+@require_POST
+def imagen_principal_view(
+    request,
+    inmueble_id,
+    imagen_id
+):
+
+    verificar_personal_interno(
+        request.user
+    )
+
+    try:
+
+        establecer_imagen_principal(
+            inmueble_id,
+            imagen_id
+        )
+
+    except (
+        Inmueble.DoesNotExist,
+        InmuebleImagen.DoesNotExist
+    ) as error:
+
+        raise Http404 from error
+
+    except ValidationError as error:
+
+        messages.error(
+            request,
+            " ".join(error.messages)
+        )
+
+    except DatabaseError:
+
+        messages.error(
+            request,
+            "No fue posible cambiar la portada."
+        )
+
+    else:
+
+        messages.success(
+            request,
+            "Imagen principal actualizada."
+        )
+
+    return redirect(
+        "inmuebles:gestionar_imagenes",
+        inmueble_id=inmueble_id
+    )
+    
+
+@login_required
+@permission_required(
+    "inmuebles.change_inmueble",
+    raise_exception=True
+)
+@require_POST
+def desactivar_imagen_view(
+    request,
+    inmueble_id,
+    imagen_id
+):
+
+    verificar_personal_interno(
+        request.user
+    )
+
+    try:
+
+        desactivar_imagen(
+            inmueble_id,
+            imagen_id
+        )
+
+    except (
+        Inmueble.DoesNotExist,
+        InmuebleImagen.DoesNotExist
+    ) as error:
+
+        raise Http404 from error
+
+    except ValidationError as error:
+
+        messages.error(
+            request,
+            " ".join(error.messages)
+        )
+
+    except DatabaseError:
+
+        messages.error(
+            request,
+            "No fue posible desactivar "
+            "la fotografía."
+        )
+
+    else:
+
+        messages.success(
+            request,
+            "La fotografía fue desactivada. "
+            "Puede recuperarse desde el "
+            "centro de elementos desactivados."
+        )
+
+    return redirect(
+        "inmuebles:gestionar_imagenes",
+        inmueble_id=inmueble_id
+    )
+    
+
+# ============================================================
+# VISUALIZACIÓN PÚBLICA DE IMÁGENES
+# ============================================================
+
+@require_GET
+@never_cache
+def ver_imagen(request, imagen_id):
+
+    imagen = get_object_or_404(
+
+        InmuebleImagen.objects.activos()
+        .filter(
+            id_inmueble__activo=True
+        ),
+
+        pk=imagen_id
+
+    )
+
+    try:
+
+        archivo = almacenamiento_imagenes().open(
+            imagen.ruta_imagen,
+            "rb"
+        )
+
+    except (OSError, ValueError) as error:
+
+        raise Http404(
+            "La fotografía no está disponible."
+        ) from error
+
+    respuesta = FileResponse(
+
+        archivo,
+
+        content_type="image/jpeg",
+
+        as_attachment=False,
+
+        filename=f"inmueble_{imagen.pk}.jpg"
 
     )
 

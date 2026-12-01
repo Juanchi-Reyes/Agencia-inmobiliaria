@@ -59,6 +59,12 @@ Inicio | Agencia Inmobiliaria
 
         <article class="tarjeta">
 
+            <div class="property-visual inicio-property-visual">
+
+                {% include "inmuebles/imagenes/_portada.html" %}
+
+            </div>
+
             <h3>
                 {{ inmueble.referencia }}
             </h3>
@@ -77,6 +83,16 @@ Inicio | Agencia Inmobiliaria
                 <strong>Superficie:</strong>
                 {{ inmueble.superficie_m2 }} m²
             </p>
+
+            <a href="{% url 'inmuebles:detalle' inmueble.pk %}"
+               class="boton boton-primario">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">visibility</span>
+
+                Ver inmueble
+
+            </a>
 
         </article>
 

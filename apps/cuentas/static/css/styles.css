@@ -5183,3 +5183,461 @@ button.accion-eliminar-deshabilitada {
         width: 100%;
     }
 }
+
+/* ============================================================
+   FOTOGRAFÍAS DEL CATÁLOGO
+   ============================================================ */
+
+.property-visual {
+    overflow: hidden;
+}
+
+.property-visual .property-foto {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.property-visual .property-type {
+    z-index: 1;
+}
+
+.inicio-property-visual {
+    border-radius: 10px;
+    margin-bottom: 16px;
+
+    background: #eaf1fa;
+    color: #17365d;
+}
+
+
+/* ============================================================
+   GESTIÓN DE IMÁGENES
+   ============================================================ */
+
+.imagenes-capacidad {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    margin-bottom: 22px;
+
+    color: #334155;
+}
+
+.imagenes-capacidad progress {
+    width: 100%;
+    height: 12px;
+
+    accent-color: #17365d;
+}
+
+.imagenes-capacidad small {
+    color: #64748b;
+}
+
+.imagenes-zona-carga {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 14px;
+
+    padding: 28px;
+
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+
+    background: #f8fafc;
+
+    text-align: center;
+}
+
+.imagenes-zona-carga > .material-symbols-outlined {
+    font-size: 46px;
+    color: #17365d;
+}
+
+.imagenes-zona-carga h3,
+.imagenes-zona-carga p {
+    margin: 0;
+}
+
+.imagenes-zona-carga p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.imagenes-zona-carga input[type="file"] {
+    box-sizing: border-box;
+
+    max-width: 100%;
+    width: 100%;
+
+    padding: 12px;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+
+    background: #ffffff;
+}
+
+.imagenes-zona-carga input::file-selector-button {
+    border: none;
+    border-radius: 7px;
+
+    padding: 10px 14px;
+    margin-right: 10px;
+
+    background: #17365d;
+    color: #ffffff;
+
+    cursor: pointer;
+}
+
+.imagenes-gestion-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+
+    gap: 20px;
+}
+
+.imagen-gestion-card {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    overflow: hidden;
+
+    background: #ffffff;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.imagen-gestion-visual {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    aspect-ratio: 4 / 3;
+
+    overflow: hidden;
+
+    background: #e2e8f0;
+}
+
+.imagen-gestion-visual a {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+}
+
+.imagen-gestion-visual img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.imagen-gestion-visual > .material-symbols-outlined {
+    font-size: 46px;
+    color: #64748b;
+}
+
+.imagen-principal-etiqueta {
+    position: absolute;
+
+    top: 12px;
+    left: 12px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+
+    padding: 7px 10px;
+
+    background: #fef3c7;
+    color: #92400e;
+
+    border-radius: 7px;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    pointer-events: none;
+}
+
+.imagen-principal-etiqueta
+.material-symbols-outlined {
+    font-size: 18px;
+}
+
+.imagen-gestion-contenido {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    gap: 10px;
+
+    padding: 18px;
+}
+
+.imagen-gestion-contenido h3 {
+    margin: 0;
+
+    overflow-wrap: anywhere;
+
+    color: #0f172a;
+    font-size: 16px;
+}
+
+.imagen-gestion-contenido p {
+    margin: 0;
+
+    color: #64748b;
+    font-size: 13px;
+}
+
+.imagen-gestion-contenido small {
+    color: #64748b;
+}
+
+.imagen-gestion-acciones {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    margin-top: auto;
+    padding-top: 12px;
+}
+
+.imagen-gestion-acciones form {
+    margin: 0;
+}
+
+.imagen-gestion-acciones .boton {
+    box-sizing: border-box;
+
+    width: 100%;
+    min-height: 42px;
+
+    font-size: 13px;
+}
+
+.imagen-archivo-faltante {
+    color: #b91c1c !important;
+}
+
+.imagen-edicion-preview {
+    display: block;
+
+    max-width: 100%;
+    max-height: 450px;
+
+    margin: 20px auto;
+
+    object-fit: contain;
+
+    border-radius: 10px;
+}
+
+
+/* ============================================================
+   GALERÍA PÚBLICA
+   ============================================================ */
+
+.galeria-foto-enlace {
+    display: block;
+
+    background: #f1f5f9;
+
+    border-radius: 12px;
+
+    overflow: hidden;
+}
+
+.galeria-foto-principal {
+    display: block;
+
+    width: 100%;
+
+    height: clamp(250px, 45vw, 520px);
+
+    object-fit: contain;
+
+    cursor: zoom-in;
+}
+
+.galeria-informacion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    padding: 14px 0;
+}
+
+.galeria-descripcion {
+    margin: 0;
+
+    color: #334155;
+    font-weight: 600;
+}
+
+.galeria-contador {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.galeria-miniaturas {
+    display: flex;
+
+    gap: 10px;
+
+    overflow-x: auto;
+
+    padding: 4px 2px 12px;
+}
+
+.galeria-miniatura {
+    box-sizing: border-box;
+
+    display: block;
+    flex-shrink: 0;
+
+    width: 112px;
+    height: 84px;
+
+    overflow: hidden;
+
+    border: 3px solid transparent;
+    border-radius: 9px;
+
+    opacity: 0.75;
+
+    transition:
+        opacity 0.2s,
+        border-color 0.2s;
+}
+
+.galeria-miniatura img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.galeria-miniatura:hover,
+.galeria-miniatura[aria-current="true"] {
+    border-color: #17365d;
+    opacity: 1;
+}
+
+.galeria-miniatura:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+.imagenes-vacio {
+    grid-column: 1 / -1;
+
+    padding: 32px;
+
+    border-radius: 12px;
+
+    background: #f8fafc;
+
+    text-align: center;
+    color: #64748b;
+}
+
+.imagenes-vacio > .material-symbols-outlined {
+    font-size: 48px;
+}
+
+.imagenes-vacio h3 {
+    color: #334155;
+}
+
+
+/* ============================================================
+   ACCIÓN ADMINISTRATIVA
+   ============================================================ */
+
+.acciones-tabla .accion-imagenes {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 38px;
+    height: 38px;
+
+    flex-shrink: 0;
+
+    border-radius: 9px;
+
+    background: #ede9fe;
+    color: #6d28d9;
+
+    text-decoration: none;
+
+    transition: background-color 0.2s;
+}
+
+.acciones-tabla .accion-imagenes:hover {
+    background: #ddd6fe;
+}
+
+.acciones-tabla .accion-imagenes
+.material-symbols-outlined {
+    font-size: 21px;
+}
+
+
+/* ============================================================
+   DISEÑO RESPONSIVO
+   ============================================================ */
+
+@media (max-width: 600px) {
+
+    .imagenes-zona-carga {
+        padding: 16px;
+    }
+
+    .imagenes-gestion-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .galeria-foto-principal {
+        height: 260px;
+    }
+
+    .galeria-miniatura {
+        width: 85px;
+        height: 64px;
+    }
+
+    .galeria-informacion {
+        font-size: 13px;
+    }
+}
+

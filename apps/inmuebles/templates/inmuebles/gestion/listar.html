@@ -298,6 +298,20 @@ Gestión de inmuebles
 
                                 {% endif %}
 
+                                {% if perms.inmuebles.change_inmueble %}
+
+                                <a href="{% url 'inmuebles:gestionar_imagenes' inmueble.pk %}"
+                                   class="accion-imagenes"
+                                   title="Gestionar fotografías"
+                                   aria-label="Gestionar fotografías de {{ inmueble.referencia }}">
+
+                                    <span class="material-symbols-outlined"
+                                          aria-hidden="true">photo_library</span>
+
+                                </a>
+
+                                {% endif %}
+
                                 <!-- ELIMINAR INMUEBLE -->
 
                                 {% if puede_desactivar_inmuebles %}

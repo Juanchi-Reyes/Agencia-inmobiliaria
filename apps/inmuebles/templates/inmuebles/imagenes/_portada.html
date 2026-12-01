@@ -1,0 +1,33 @@
+{% if inmueble.imagen_principal %}
+
+    <img class="property-foto"
+         src="{% url 'inmuebles:ver_imagen' inmueble.imagen_principal.pk %}"
+         alt="{{ inmueble.imagen_principal.descripcion|default:inmueble.referencia }}"
+         loading="lazy">
+
+{% else %}
+
+    <span class="property-visual-icon material-symbols-outlined"
+          aria-hidden="true">
+
+        {% if inmueble.tipo == "PISO" %}
+
+            apartment
+
+        {% elif inmueble.tipo == "CASA" %}
+
+            home
+
+        {% elif inmueble.tipo == "VILLA" %}
+
+            villa
+
+        {% else %}
+
+            storefront
+
+        {% endif %}
+
+    </span>
+
+{% endif %}

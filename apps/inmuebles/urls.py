@@ -339,4 +339,38 @@ urlpatterns = [
         name="descargar_ficha_visita"
     ),
 
+    # ============================================================
+    # GESTIÓN DE IMÁGENES
+    # ============================================================
+
+    path(
+        "gestion/<int:inmueble_id>/imagenes/",
+        views.gestionar_imagenes,
+        name="gestionar_imagenes"
+    ),
+
+    path(
+        "gestion/<int:inmueble_id>/imagenes/<int:imagen_id>/editar/",
+        views.editar_imagen_view,
+        name="editar_imagen"
+    ),
+
+    path(
+        "gestion/<int:inmueble_id>/imagenes/<int:imagen_id>/principal/",
+        views.imagen_principal_view,
+        name="imagen_principal"
+    ),
+
+    path(
+        "gestion/<int:inmueble_id>/imagenes/<int:imagen_id>/desactivar/",
+        views.desactivar_imagen_view,
+        name="desactivar_imagen"
+    ),
+
+    path(
+        "imagenes/<int:imagen_id>/archivo/",
+        views.ver_imagen,
+        name="ver_imagen"
+    ),
+
 ]

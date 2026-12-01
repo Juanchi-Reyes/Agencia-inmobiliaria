@@ -12,6 +12,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import cm
 
+from reportlab.platypus import Image as ImagenPDF
 from reportlab.platypus import (
     SimpleDocTemplate,
     Paragraph,
@@ -26,6 +27,8 @@ from .models import (
     InmuebleCaracteristica,
     ViviendaEstancia,
 )
+
+from .imagenes_services import obtener_fotografia_pdf
 
 
 logger = logging.getLogger(__name__)
@@ -156,6 +159,10 @@ def obtener_datos_ficha(visita, fecha_emision):
         ),
 
         "referencia": inmueble.referencia,
+
+        "fotografia": obtener_fotografia_pdf(
+            inmueble.pk
+        ),
 
         "tipo": inmueble.get_tipo_display(),
 
@@ -401,6 +408,49 @@ def construir_pdf_ficha(datos):
         Spacer(1, 12),
 
     ]
+
+    fotografia = datos.get(
+        "fotografia"
+    )
+
+    if fotografia:
+
+        imagen_pdf = ImagenPDF(
+            BytesIO(fotografia)
+        )
+
+        proporcion = min(
+
+            ancho / imagen_pdf.imageWidth,
+
+            (6 * cm) / imagen_pdf.imageHeight,
+
+            1
+
+        )
+
+        imagen_pdf.drawWidth = (
+            imagen_pdf.imageWidth * proporcion
+        )
+
+        imagen_pdf.drawHeight = (
+            imagen_pdf.imageHeight * proporcion
+        )
+
+        imagen_pdf.hAlign = "CENTER"
+
+        contenido.extend([
+
+            parrafo(
+                "Fotografía principal del inmueble",
+                estilos["Heading2"]
+            ),
+
+            imagen_pdf,
+
+            Spacer(1, 12),
+
+        ])
 
     secciones = [
 

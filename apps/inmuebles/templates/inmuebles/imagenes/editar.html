@@ -1,0 +1,119 @@
+{% extends "cuentas/base.html" %}
+
+{% block titulo %}
+Editar fotografía
+{% endblock %}
+
+{% block contenido %}
+
+<section class="inmueble-form-page">
+
+    <div class="form-page-header">
+
+        <div>
+
+            <span class="eyebrow">
+                GESTIÓN DE IMÁGENES
+            </span>
+
+            <h1>Editar fotografía</h1>
+
+            <p>
+                {{ inmueble.referencia }} ·
+                Imagen #{{ imagen.pk }}
+            </p>
+
+        </div>
+
+        <a href="{% url 'inmuebles:gestionar_imagenes' inmueble.pk %}"
+           class="boton boton-secundario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">arrow_back</span>
+
+            Volver a fotografías
+
+        </a>
+
+    </div>
+
+    <section class="detalle-bloque">
+
+        <h2>Fotografía actual</h2>
+
+        {% if archivo_disponible %}
+
+        <img class="imagen-edicion-preview"
+             src="{% url 'inmuebles:ver_imagen' imagen.pk %}"
+             alt="{{ imagen.descripcion|default:'Fotografía del inmueble' }}">
+
+        {% else %}
+
+        <p class="imagen-archivo-faltante">
+            El archivo físico no está disponible.
+            Puedes sustituirlo por otra fotografía.
+        </p>
+
+        {% endif %}
+
+        <p>
+            Dimensiones:
+            {{ imagen.ancho }} × {{ imagen.alto }} px
+        </p>
+
+    </section>
+
+    <form method="POST"
+          enctype="multipart/form-data"
+          class="inmueble-form">
+
+        {% csrf_token %}
+
+        <section class="form-section">
+
+            <h2>Información de la fotografía</h2>
+
+            {% include "cuentas/perfil/_campos.html" %}
+
+            <div class="portal-visita-aviso">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">info</span>
+
+                <p>
+                    Si sustituyes la fotografía,
+                    la anterior será desactivada
+                    y podrá recuperarse desde el
+                    centro de elementos desactivados.
+                </p>
+
+            </div>
+
+        </section>
+
+        <div class="form-actions">
+
+            <a href="{% url 'inmuebles:gestionar_imagenes' inmueble.pk %}"
+               class="boton boton-secundario">
+
+                Cancelar
+
+            </a>
+
+            <button type="submit"
+                    class="boton boton-primario">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">save</span>
+
+                Guardar cambios
+
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

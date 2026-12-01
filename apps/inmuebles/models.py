@@ -339,3 +339,63 @@ class FichaVisita(models.Model):
         return f"Ficha PDF de visita #{self.pk}"
     
 
+class InmuebleImagen(EliminacionLogicaModel):
+
+    id_imagen = models.AutoField(
+        primary_key=True
+    )
+
+    id_inmueble = models.ForeignKey(
+        Inmueble,
+        models.DO_NOTHING,
+        db_column="id_inmueble",
+        related_name="imagenes"
+    )
+
+    ruta_imagen = models.CharField(
+        max_length=255,
+        unique=True,
+        editable=False
+    )
+
+    descripcion = models.CharField(
+        max_length=150,
+        blank=True,
+        default=""
+    )
+
+    es_principal = models.BooleanField(
+        default=False
+    )
+
+    ancho = models.PositiveIntegerField(
+        editable=False
+    )
+
+    alto = models.PositiveIntegerField(
+        editable=False
+    )
+
+    fecha_carga = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+
+        managed = False
+
+        db_table = "inmueble_imagen"
+
+        ordering = [
+            "-es_principal",
+            "id_imagen",
+        ]
+
+    def __str__(self):
+
+        return (
+            f"Imagen #{self.pk} - "
+            f"{self.id_inmueble.referencia}"
+        )
+        
+

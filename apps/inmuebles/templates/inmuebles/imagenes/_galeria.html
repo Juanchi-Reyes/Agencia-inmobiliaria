@@ -1,0 +1,114 @@
+<section class="detalle-bloque">
+
+    <div class="detalle-bloque-titulo">
+
+        <span class="material-symbols-outlined"
+              aria-hidden="true">photo_library</span>
+
+        <h2>Galería de fotografías</h2>
+
+    </div>
+
+    {% if galeria %}
+
+    {% with principal=galeria.0 %}
+
+    <div class="inmueble-galeria" data-galeria>
+
+        <a href="{% url 'inmuebles:ver_imagen' principal.pk %}"
+           class="galeria-foto-enlace"
+           target="_blank"
+           rel="noopener">
+
+            <img
+                class="galeria-foto-principal"
+                src="{% url 'inmuebles:ver_imagen' principal.pk %}"
+                alt="{{ principal.descripcion|default:'Fotografía del inmueble' }}">
+
+        </a>
+
+        <div class="galeria-informacion">
+
+            <p class="galeria-descripcion">
+
+                {{ principal.descripcion|default:"Fotografía del inmueble" }}
+
+            </p>
+
+            <span class="galeria-contador">
+
+                {{ galeria|length }}
+                fotografía{{ galeria|length|pluralize }}
+
+            </span>
+
+        </div>
+
+        {% if galeria|length > 1 %}
+
+        <div class="galeria-miniaturas">
+
+            {% for imagen in galeria %}
+
+            <a href="{% url 'inmuebles:ver_imagen' imagen.pk %}"
+               class="galeria-miniatura"
+               data-descripcion="{{ imagen.descripcion|default:'Fotografía del inmueble' }}"
+               target="_blank"
+               rel="noopener"
+               aria-label="Ver fotografía {{ forloop.counter }}"
+               aria-current="{% if forloop.first %}true{% else %}false{% endif %}">
+
+                <img
+                    src="{% url 'inmuebles:ver_imagen' imagen.pk %}"
+                    alt="{{ imagen.descripcion|default:'Fotografía del inmueble' }}"
+                    loading="lazy">
+
+            </a>
+
+            {% endfor %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% endwith %}
+
+    {% else %}
+
+    <div class="imagenes-vacio">
+
+        <span class="material-symbols-outlined"
+              aria-hidden="true">hide_image</span>
+
+        <h3>No hay fotografías disponibles</h3>
+
+        <p>
+            Todavía no se han incorporado
+            fotografías a este inmueble.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+    {% if puede_editar %}
+
+    <div class="perfil-acciones">
+
+        <a href="{% url 'inmuebles:gestionar_imagenes' inmueble.pk %}"
+           class="boton boton-primario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">add_photo_alternate</span>
+
+            Gestionar fotografías
+
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</section>

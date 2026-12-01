@@ -1,11 +1,19 @@
+from io import BytesIO
+
+from PIL import Image
+
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase
+from django.utils.datastructures import MultiValueDict
 
 from apps.inmuebles.fichas_visitas_services import (
     construir_pdf_ficha,
     texto_seguro,
 )
 
-from .forms import BusquedaInmuebleForm
+from .forms import BusquedaInmuebleForm, CargarImagenesForm
+from .imagenes_services import normalizar_imagen
 
 
 class BusquedaInmuebleFormTests(SimpleTestCase):
@@ -224,4 +232,197 @@ class FichaVisitaTests(SimpleTestCase):
 
         self.assertTrue(
             contenido.startswith(b"%PDF-")
+        )
+
+    def test_pdf_con_fotografia(self):
+
+        datos = self.datos_prueba()
+
+        buffer = BytesIO()
+
+        imagen = Image.new(
+            "RGB",
+            (800, 600),
+            color="blue"
+        )
+
+        imagen.save(
+            buffer,
+            format="JPEG"
+        )
+
+        datos["fotografia"] = (
+            buffer.getvalue()
+        )
+
+        contenido = construir_pdf_ficha(
+            datos
+        )
+
+        self.assertTrue(
+            contenido.startswith(b"%PDF-")
+        )
+
+        self.assertIn(
+            b"/Subtype /Image",
+            contenido
+        )
+
+
+class ImagenInmuebleTests(SimpleTestCase):
+
+    def crear_imagen(
+        self,
+        formato="JPEG",
+        dimensiones=(800, 600)
+    ):
+
+        buffer = BytesIO()
+
+        imagen = Image.new(
+            "RGB",
+            dimensiones,
+            color="blue"
+        )
+
+        imagen.save(
+            buffer,
+            format=formato
+        )
+
+        return SimpleUploadedFile(
+
+            f"prueba.{formato.lower()}",
+
+            buffer.getvalue(),
+
+            content_type=f"image/{formato.lower()}"
+
+        )
+
+    def test_imagen_jpeg_valida(self):
+
+        archivo = self.crear_imagen()
+
+        contenido, ancho, alto = (
+            normalizar_imagen(archivo)
+        )
+
+        self.assertTrue(
+            contenido.startswith(b"\xff\xd8")
+        )
+
+        self.assertEqual(
+            (ancho, alto),
+            (800, 600)
+        )
+
+    def test_conversion_png_a_jpeg(self):
+
+        archivo = self.crear_imagen(
+            formato="PNG"
+        )
+
+        contenido, _, _ = normalizar_imagen(
+            archivo
+        )
+
+        with Image.open(
+            BytesIO(contenido)
+        ) as imagen:
+
+            self.assertEqual(
+                imagen.format,
+                "JPEG"
+            )
+
+    def test_redimensionamiento(self):
+
+        archivo = self.crear_imagen(
+            dimensiones=(3200, 2400)
+        )
+
+        contenido, ancho, alto = (
+            normalizar_imagen(archivo)
+        )
+
+        self.assertEqual(
+            (ancho, alto),
+            (1600, 1200)
+        )
+
+    def test_archivo_falso(self):
+
+        archivo = SimpleUploadedFile(
+
+            "imagen.jpg",
+
+            b"Este archivo no es una imagen.",
+
+            content_type="image/jpeg"
+
+        )
+
+        with self.assertRaises(ValidationError):
+
+            normalizar_imagen(archivo)
+
+    def test_imagen_demasiado_pequena(self):
+
+        archivo = self.crear_imagen(
+            dimensiones=(100, 100)
+        )
+
+        with self.assertRaises(ValidationError):
+
+            normalizar_imagen(archivo)
+
+    def test_formato_no_permitido(self):
+
+        archivo = self.crear_imagen(
+            formato="GIF"
+        )
+
+        with self.assertRaises(ValidationError):
+
+            normalizar_imagen(archivo)
+
+    def test_formulario_multiple(self):
+
+        archivos = MultiValueDict({
+
+            "imagenes": [
+
+                self.crear_imagen(),
+
+                self.crear_imagen(
+                    formato="PNG"
+                ),
+
+            ]
+
+        })
+
+        formulario = CargarImagenesForm(
+
+            data={},
+
+            files=archivos
+
+        )
+
+        self.assertTrue(
+            formulario.is_valid()
+        )
+
+        self.assertEqual(
+
+            len(
+                formulario.cleaned_data[
+                    "imagenes"
+                ]
+            ),
+
+            2
+
         )
