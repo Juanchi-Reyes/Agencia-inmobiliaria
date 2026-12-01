@@ -521,6 +521,27 @@ CREATE TABLE visita (
 
 
 -- ============================================================
+-- FICHAS PDF DE VISITAS
+-- ============================================================
+
+CREATE TABLE visita_ficha (
+
+    id_visita INT NOT NULL PRIMARY KEY,
+
+    archivo_pdf MEDIUMBLOB NOT NULL,
+
+    fecha_emision DATETIME(6) NOT NULL,
+
+    CONSTRAINT fk_visita_ficha_visita
+        FOREIGN KEY (id_visita)
+        REFERENCES visita(id_visita)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+
+) ENGINE=InnoDB;
+
+
+-- ============================================================
 -- FIN DEL ESQUEMA
 -- ============================================================
 

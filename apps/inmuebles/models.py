@@ -312,3 +312,30 @@ class Visita(EliminacionLogicaModel):
         managed = False
         db_table = "visita"
 
+class FichaVisita(models.Model):
+
+    visita = models.OneToOneField(
+        Visita,
+        models.DO_NOTHING,
+        primary_key=True,
+        db_column="id_visita",
+        related_name="ficha_pdf"
+    )
+
+    archivo_pdf = models.BinaryField(
+        editable=False
+    )
+
+    fecha_emision = models.DateTimeField()
+
+    class Meta:
+
+        managed = False
+
+        db_table = "visita_ficha"
+
+    def __str__(self):
+
+        return f"Ficha PDF de visita #{self.pk}"
+    
+

@@ -1,0 +1,31 @@
+{% if visita.ficha_disponible %}
+
+<a href="{% url 'inmuebles:descargar_ficha_visita' visita.pk %}"
+   class="accion-pdf-visita"
+   title="Descargar ficha PDF"
+   aria-label="Descargar PDF de la visita {{ visita.pk }}">
+
+    <span class="material-symbols-outlined"
+          aria-hidden="true">picture_as_pdf</span>
+
+</a>
+
+{% else %}
+
+<span class="accion-bloqueada"
+      tabindex="0"
+      title="La visita no dispone de una ficha PDF descargable.">
+
+    <button type="button"
+            class="accion-pdf-visita accion-eliminar-deshabilitada"
+            aria-label="Ficha PDF no disponible"
+            disabled>
+
+        <span class="material-symbols-outlined"
+              aria-hidden="true">picture_as_pdf</span>
+
+    </button>
+
+</span>
+
+{% endif %}

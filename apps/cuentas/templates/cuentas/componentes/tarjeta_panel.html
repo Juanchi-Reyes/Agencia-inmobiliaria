@@ -1,0 +1,54 @@
+<article class="tarjeta panel-modulo">
+
+    <span class="material-symbols-outlined panel-modulo-icono"
+          aria-hidden="true">
+
+        {{ icono }}
+
+    </span>
+
+    <h3>{{ titulo }}</h3>
+
+    {% if mostrar_total %}
+
+        <p class="numero panel-contador">
+            {{ total }}
+        </p>
+
+    {% endif %}
+
+    <p class="panel-modulo-descripcion">
+        {{ descripcion }}
+    </p>
+
+    {% if mostrar_pendientes %}
+
+        <p class="panel-modulo-pendientes">
+
+            Solicitudes pendientes:
+
+            <strong>{{ pendientes }}</strong>
+
+        </p>
+
+    {% endif %}
+
+    <div class="panel-modulo-acciones">
+
+        <a href="{{ enlace }}"
+           class="boton boton-primario">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">
+
+                {{ icono_boton }}
+
+            </span>
+
+            {{ texto_boton }}
+
+        </a>
+
+    </div>
+
+</article>

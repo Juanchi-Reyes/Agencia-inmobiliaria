@@ -1,6 +1,9 @@
 
+from io import BytesIO
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.http import FileResponse
 from django.http import Http404
 
 from django.contrib.auth.decorators import (
@@ -118,6 +121,11 @@ from .visitas_services import (
     motivo_cambio_estado,
     motivo_cancelacion_cliente,
     motivo_visita_duplicada,
+)
+from .models import FichaVisita
+from .fichas_visitas_services import (
+    ESTADOS_CON_FICHA,
+    anotar_ficha_visita,
 )
 
 
@@ -2382,6 +2390,8 @@ def listar_visitas(request):
 
         filtro = "todas"
 
+    visitas = anotar_ficha_visita(visitas)
+
     visitas = visitas.order_by(
         "-fecha_hora",
         "-id_visita"
@@ -2465,7 +2475,8 @@ def registrar_visita(request):
         else:
             messages.success(
                 request,
-                "La visita se programó correctamente."
+                "La visita se programó correctamente "
+                "y su ficha PDF está disponible."
             )
 
             return redirect(
@@ -2493,9 +2504,12 @@ def detalle_visita(request, visita_id):
     verificar_personal_interno(request.user)
 
     visita = get_object_or_404(
-        Visita.objects.activos().select_related(
-            "id_cliente",
-            "id_inmueble"
+        anotar_ficha_visita(
+            Visita.objects.activos()
+            .select_related(
+                "id_cliente",
+                "id_inmueble"
+            )
         ),
         pk=visita_id
     )
@@ -3594,9 +3608,11 @@ def solicitar_visita_cliente(request, inmueble_id):
 
 def consultar_visitas_cliente(usuario):
 
-    cliente = obtener_cliente_autenticado(usuario)
+    cliente = obtener_cliente_autenticado(
+        usuario
+    )
 
-    return (
+    visitas = (
         Visita.objects.activos()
         .filter(
             id_cliente_id=cliente.pk,
@@ -3608,6 +3624,8 @@ def consultar_visitas_cliente(usuario):
             "id_inmueble"
         )
     )
+
+    return anotar_ficha_visita(visitas)
     
 
 @rol_requerido("Cliente")
@@ -3810,15 +3828,204 @@ def cambiar_estado_visita_view(request, visita_id):
 
     else:
 
-        messages.success(
-            request,
-            f"La visita ahora está "
-            f"{visita.get_estado_display().lower()}."
-        )
+        if destino == "CONFIRMADA":
+
+            messages.success(
+
+                request,
+
+                "La visita fue confirmada correctamente. "
+                "Su ficha PDF ya está disponible "
+                "para visualizar y descargar."
+
+            )
+
+        else:
+
+            messages.success(
+
+                request,
+
+                f"La visita ahora está "
+                f"{visita.get_estado_display().lower()}."
+
+            )
 
     return redirect(
         "inmuebles:detalle_visita",
         visita_id=visita_id
     )
     
+
+# ============================================================
+# FICHAS PDF DE VISITAS
+# ============================================================
+
+@login_required
+@permission_required(
+    "inmuebles.view_inmueble",
+    raise_exception=True
+)
+@require_GET
+@never_cache
+def consultar_ficha_visita(
+    request,
+    visita_id,
+    descargar=True
+):
+
+    rol = obtener_rol(request.user)
+
+    if rol == "Cliente":
+
+        # Solo visitas propias del usuario autenticado.
+
+        visitas = consultar_visitas_cliente(
+            request.user
+        )
+
+    elif rol in (
+        "Administrador",
+        "Vendedor"
+    ):
+
+        verificar_personal_interno(
+            request.user
+        )
+
+        visitas = Visita.objects.activos()
+
+    else:
+
+        raise PermissionDenied(
+            "No tienes permiso para consultar fichas."
+        )
+
+    visitas = visitas.filter(
+
+        pk=visita_id,
+
+        estado__in=ESTADOS_CON_FICHA
+
+    )
+
+    ficha = get_object_or_404(
+
+        FichaVisita.objects.filter(
+
+            visita_id__in=(
+                visitas.order_by().values("pk")
+            )
+
+        ),
+
+        pk=visita_id
+
+    )
+
+    contenido = BytesIO(
+        bytes(ficha.archivo_pdf)
+    )
+
+    respuesta = FileResponse(
+
+        contenido,
+
+        content_type="application/pdf",
+
+        as_attachment=descargar,
+
+        filename=f"ficha_visita_{visita_id}.pdf"
+
+    )
+
+    respuesta["X-Content-Type-Options"] = "nosniff"
+
+    return respuesta
+
+# ============================================================
+# FICHAS PDF DE VISITAS
+# ============================================================
+
+@login_required
+@permission_required(
+    "inmuebles.view_inmueble",
+    raise_exception=True
+)
+@require_GET
+@never_cache
+def consultar_ficha_visita(
+    request,
+    visita_id,
+    descargar=True
+):
+
+    rol = obtener_rol(request.user)
+
+    if rol == "Cliente":
+
+        # Solo visitas propias del usuario autenticado.
+
+        visitas = consultar_visitas_cliente(
+            request.user
+        )
+
+    elif rol in (
+        "Administrador",
+        "Vendedor"
+    ):
+
+        verificar_personal_interno(
+            request.user
+        )
+
+        visitas = Visita.objects.activos()
+
+    else:
+
+        raise PermissionDenied(
+            "No tienes permiso para consultar fichas."
+        )
+
+    visitas = visitas.filter(
+
+        pk=visita_id,
+
+        estado__in=ESTADOS_CON_FICHA
+
+    )
+
+    ficha = get_object_or_404(
+
+        FichaVisita.objects.filter(
+
+            visita_id__in=(
+                visitas.order_by().values("pk")
+            )
+
+        ),
+
+        pk=visita_id
+
+    )
+
+    contenido = BytesIO(
+        bytes(ficha.archivo_pdf)
+    )
+
+    respuesta = FileResponse(
+
+        contenido,
+
+        content_type="application/pdf",
+
+        as_attachment=descargar,
+
+        filename=f"ficha_visita_{visita_id}.pdf"
+
+    )
+
+    respuesta["X-Content-Type-Options"] = "nosniff"
+
+    return respuesta
 

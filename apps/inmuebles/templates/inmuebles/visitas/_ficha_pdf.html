@@ -1,0 +1,128 @@
+<section class="detalle-bloque visita-ficha-bloque">
+
+    <div class="detalle-bloque-titulo">
+
+        <span class="material-symbols-outlined"
+              aria-hidden="true">picture_as_pdf</span>
+
+        <h2>Ficha PDF de la visita</h2>
+
+    </div>
+
+    {% if visita.ficha_disponible %}
+
+        <div class="visita-ficha-documento">
+
+            <div class="visita-ficha-icono">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">picture_as_pdf</span>
+
+            </div>
+
+            <div class="visita-ficha-informacion">
+
+                <strong>
+                    ficha_visita_{{ visita.pk }}.pdf
+                </strong>
+
+                <p>
+                    Documento de confirmación con los
+                    datos de la visita y del inmueble.
+                </p>
+
+                <span class="desactivados-disponible">
+
+                    Documento disponible
+
+                </span>
+
+            </div>
+
+        </div>
+
+        {% if visita.estado == "CONFIRMADA" and not visita.id_inmueble.activo %}
+
+        <p class="visita-nota-estado">
+            El inmueble ya no está disponible.
+            Contacta con la inmobiliaria antes de asistir.
+        </p>
+
+        {% endif %}
+
+        <div class="perfil-acciones">
+
+            <a href="{% url 'inmuebles:ver_ficha_visita' visita.pk %}"
+               target="_blank"
+               rel="noopener"
+               class="boton boton-secundario">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">visibility</span>
+
+                Visualizar ficha
+
+            </a>
+
+            <a href="{% url 'inmuebles:descargar_ficha_visita' visita.pk %}"
+               class="boton boton-primario">
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">download</span>
+
+                Descargar PDF
+
+            </a>
+
+        </div>
+
+    {% else %}
+
+        <div class="portal-visita-aviso">
+
+            <span class="material-symbols-outlined"
+                  aria-hidden="true">info</span>
+
+            <p>
+
+                {% if visita.estado == "PENDIENTE" %}
+
+                    La ficha PDF se generará automáticamente
+                    cuando la inmobiliaria confirme la visita.
+
+                {% elif visita.estado == "CANCELADA" %}
+
+                    La ficha no está disponible porque
+                    la visita fue cancelada.
+
+                {% else %}
+
+                    Esta visita todavía no tiene una
+                    ficha PDF disponible.
+
+                {% endif %}
+
+            </p>
+
+        </div>
+
+        <span class="accion-bloqueada"
+              tabindex="0"
+              title="No hay una ficha PDF disponible para esta visita.">
+
+            <button type="button"
+                    class="boton visita-boton-bloqueado"
+                    disabled>
+
+                <span class="material-symbols-outlined"
+                      aria-hidden="true">picture_as_pdf</span>
+
+                Descargar PDF
+
+            </button>
+
+        </span>
+
+    {% endif %}
+
+</section>

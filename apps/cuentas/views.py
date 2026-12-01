@@ -190,25 +190,57 @@ def panel(request):
 
 
 @rol_requerido("Administrador")
+@require_GET
+@never_cache
 def panel_administrador(request):
 
-    total_propietarios = (
-        Propietario.objects.activos().count()
-    )
-    total_clientes = Cliente.objects.activos().count()
     contexto = {
+
         "total_usuarios": (
             Usuario.objects.filter(
                 is_active=True
             ).count()
         ),
-        "total_clientes": total_clientes,
-        "total_inmuebles": Inmueble.objects.activos().count(),
-        "total_propietarios": total_propietarios,
-        "total_oficinas": Oficina.objects.activos().count(),
-        "total_zonas": Zona.objects.activos().count(),
+
+        "total_inmuebles": (
+            Inmueble.objects.activos().count()
+        ),
+
+        "total_propietarios": (
+            Propietario.objects.activos().count()
+        ),
+
+        "total_clientes": (
+            Cliente.objects.activos().count()
+        ),
+
+        "total_oficinas": (
+            Oficina.objects.activos().count()
+        ),
+
+        "total_zonas": (
+            Zona.objects.activos().count()
+        ),
+
+        "total_visitas": (
+            Visita.objects.activos().count()
+        ),
+
+        "visitas_pendientes": (
+            Visita.objects.activos()
+            .filter(
+                estado="PENDIENTE",
+                fecha_hora__gt=timezone.now(),
+                id_cliente__activo=True,
+                id_inmueble__activo=True,
+            )
+            .count()
+        ),
+
         "es_administrador": True,
+
     }
+
     return render(
         request,
         "cuentas/panel_administrador.html",

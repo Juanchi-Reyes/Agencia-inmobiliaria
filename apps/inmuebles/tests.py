@@ -1,5 +1,10 @@
 from django.test import SimpleTestCase
 
+from apps.inmuebles.fichas_visitas_services import (
+    construir_pdf_ficha,
+    texto_seguro,
+)
+
 from .forms import BusquedaInmuebleForm
 
 
@@ -119,4 +124,104 @@ class BusquedaInmuebleFormTests(SimpleTestCase):
         self.assertIn(
             "estancia_cantidad",
             formulario.errors
+        )
+        
+
+class FichaVisitaTests(SimpleTestCase):
+
+    def datos_prueba(self):
+
+        return {
+
+            "id_visita": 1,
+
+            "fecha_emision": "30/11/2026 10:00",
+
+            "fecha_visita": "05/12/2026 15:00",
+
+            "cliente": "Cliente de prueba",
+
+            "telefono": "3001234567",
+
+            "comentario": "Visita de prueba",
+
+            "referencia": "INM-001",
+
+            "tipo": "Casa",
+
+            "direccion": "Dirección de prueba",
+
+            "superficie": "120 m²",
+
+            "zona": "Zona de prueba",
+
+            "descripcion": "Vivienda de prueba",
+
+            "ofertas": [
+                ["Venta", "$ 280.000.000 COP"]
+            ],
+
+            "caracteristicas": [
+                ["Garaje", "Incluido"]
+            ],
+
+            "estancias": [
+                ["Habitaciones", "3"],
+                ["Baños", "2"]
+            ],
+
+        }
+
+    def test_generar_pdf(self):
+
+        contenido = construir_pdf_ficha(
+            self.datos_prueba()
+        )
+
+        self.assertTrue(
+            contenido.startswith(b"%PDF-")
+        )
+
+        self.assertGreater(
+            len(contenido),
+            100
+        )
+
+    def test_pdf_sin_atributos(self):
+
+        datos = self.datos_prueba()
+
+        datos["ofertas"] = []
+        datos["caracteristicas"] = []
+        datos["estancias"] = []
+
+        contenido = construir_pdf_ficha(datos)
+
+        self.assertTrue(
+            contenido.startswith(b"%PDF-")
+        )
+
+    def test_escape_texto(self):
+
+        self.assertEqual(
+
+            texto_seguro("Casa < jardín & garaje"),
+
+            "Casa &lt; jardín &amp; garaje"
+
+        )
+
+    def test_pdf_con_descripcion_extensa(self):
+
+        datos = self.datos_prueba()
+
+        datos["descripcion"] = (
+            "Descripción extensa del inmueble. "
+            * 150
+        )
+
+        contenido = construir_pdf_ficha(datos)
+
+        self.assertTrue(
+            contenido.startswith(b"%PDF-")
         )

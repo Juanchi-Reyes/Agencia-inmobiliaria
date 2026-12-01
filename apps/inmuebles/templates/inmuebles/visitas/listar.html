@@ -179,6 +179,8 @@
                                       aria-hidden="true">visibility</span>
                             </a>
 
+                            {% include "inmuebles/visitas/_accion_pdf.html" %}
+
                             {% if perms.inmuebles.change_inmueble %}
 
                                 {% if visita.estado == "REALIZADA" or visita.estado == "CANCELADA" %}

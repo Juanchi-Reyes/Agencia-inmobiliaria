@@ -8,6 +8,8 @@ from django.utils import timezone
 
 from apps.cuentas.roles import obtener_rol
 
+from .fichas_visitas_services import guardar_ficha_visita
+
 from .models import (
     Visita,
     Inmueble,
@@ -259,6 +261,10 @@ def cambiar_estado_visita(visita_id, destino):
 
     visita.save(update_fields=["estado"])
 
+    if destino == "CONFIRMADA":
+
+        guardar_ficha_visita(visita)
+
     return visita
 
 
@@ -462,6 +468,8 @@ def crear_visita(formulario):
 
     visita.save()
 
+    guardar_ficha_visita(visita)
+
     return visita
 
 
@@ -551,6 +559,10 @@ def actualizar_visita(visita_id, formulario):
         "fecha_hora",
         "comentario",
     ])
+
+    if visita.estado == "CONFIRMADA":
+
+        guardar_ficha_visita(visita)
 
     return visita
 

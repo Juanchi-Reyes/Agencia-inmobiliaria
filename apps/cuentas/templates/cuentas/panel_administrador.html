@@ -1,275 +1,146 @@
-
 {% extends "cuentas/base.html" %}
 
 {% block titulo %}
-Panel Administrador
+Panel de Administración
 {% endblock %}
 
 {% block contenido %}
 
-<h2>Panel de Administración</h2>
+<section class="visitas-page panel-administracion">
 
-<p>
-    Bienvenido,
-    {{ request.user.get_full_name|default:request.user.username }}
-</p>
+    <div class="form-page-header">
 
-<div class="tarjetas">
+        <div>
 
-    <div class="tarjeta">
-        <h3>Usuarios activos</h3>
-
-        <p class="numero">
-            {{ total_usuarios }}
-        </p>
-
-        <p>
-            Cuentas habilitadas para acceder al sistema.
-        </p>
-
-        <a class="boton boton-primario"
-           href="{% url 'cuentas:listar_usuarios' %}">
-
-            <span class="material-symbols-outlined"
-                  aria-hidden="true">
-                manage_accounts
+            <span class="eyebrow">
+                ADMINISTRACIÓN DEL SISTEMA
             </span>
 
-            Gestionar usuarios
-
-        </a>
-    </div>
-
-    {% if perms.cuentas.view_usuario and perms.inmuebles.view_inmueble %}
-    <div class="tarjeta">
-
-        <span class="material-symbols-outlined"
-              aria-hidden="true">
-            inventory_2
-        </span>
-
-        <h3>Elementos desactivados</h3>
-
-        <p>
-            Consulta y recupera los registros
-            desactivados del sistema.
-        </p>
-
-        <a href="{% url 'cuentas:panel_desactivados' %}"
-           class="boton boton-primario">
-
-            <span class="material-symbols-outlined"
-                  aria-hidden="true">
-                restore
-            </span>
-
-            Gestionar desactivados
-
-        </a>
-
-    </div>
-    {% endif %}
-
-    {% if perms.reportes.view_reporte %}
-    <div class="tarjeta">
-
-        <span class="material-symbols-outlined"
-              aria-hidden="true">
-            analytics
-        </span>
-
-        <h3>Reportes y estadísticas</h3>
-
-        <p>
-            Genera informes personalizados,
-            consulta estadísticas y exporta documentos PDF.
-        </p>
-
-        <a href="{% url 'reportes:listado' %}"
-           class="boton boton-primario">
-
-            <span class="material-symbols-outlined"
-                  aria-hidden="true">bar_chart</span>
-
-            Gestionar reportes
-
-        </a>
-
-    </div>
-    {% endif %}
-
-    <div class="tarjeta">
-        <h3>Clientes</h3>
-
-        <p class="numero">
-            {{ total_clientes }}
-        </p>
-
-        <p>
-            Perfiles comerciales registrados.
-        </p>
-
-        <a href="{% url 'inmuebles:clientes' %}"
-           class="dashboard-propietarios-boton">
-
-            <span class="material-symbols-outlined"
-                  aria-hidden="true">
-                manage_accounts
-            </span>
-
-            Gestionar clientes
-
-        </a>
-    </div>
-
-    <div class="tarjeta">
-        <h3>Inmuebles</h3>
-
-        <p class="numero">
-            {{ total_inmuebles }}
-        </p>
-
-        <a class="boton"
-           href="{% url 'inmuebles:gestionar' %}">
-            Ver inmuebles
-        </a>
-    </div>
-
-    {% if perms.inmuebles.view_inmueble %}
-    <div class="tarjeta">
-        <h3>Oficinas activas</h3>
-
-        <p class="numero">
-            {{ total_oficinas }}
-        </p>
-
-        <p>
-            Oficinas de gestión y custodia de llaves.
-        </p>
-
-        <a href="{% url 'inmuebles:ubicaciones' 'oficinas' %}"
-           class="dashboard-propietarios-boton">
-
-            <span class="material-symbols-outlined"
-                  aria-hidden="true">business</span>
-
-            Gestionar oficinas
-
-        </a>
-    </div>
-
-    <div class="tarjeta">
-        <h3>Zonas activas</h3>
-
-        <p class="numero">
-            {{ total_zonas }}
-        </p>
-
-        <p>
-            Zonas geográficas de la inmobiliaria.
-        </p>
-
-        <a href="{% url 'inmuebles:ubicaciones' 'zonas' %}"
-           class="dashboard-propietarios-boton">
-
-            <span class="material-symbols-outlined"
-                  aria-hidden="true">location_on</span>
-
-            Gestionar zonas
-
-        </a>
-    </div>
-    {% endif %}
-
-    {% if perms.inmuebles.view_inmueble %}
-    <a href="{% url 'inmuebles:visitas' %}"
-       class="boton boton-secundario">
-
-        <span class="material-symbols-outlined"
-              aria-hidden="true">
-            calendar_month
-        </span>
-
-        Gestionar visitas
-
-    </a>
-    {% endif %}
-
-    {% if request.user.is_superuser or es_administrador or es_vendedor %}
-    <div class="dashboard-propietarios-card">
-
-        <div class="dashboard-propietarios-icono">
-            <span class="material-symbols-outlined"
-                  aria-hidden="true">
-                groups
-            </span>
-        </div>
-
-        <div class="dashboard-propietarios-informacion">
-
-            <span class="dashboard-propietarios-etiqueta">
-                Propietarios registrados
-            </span>
-
-            <strong class="dashboard-propietarios-total">
-                {{ total_propietarios }}
-            </strong>
+            <h1>Panel de Administración</h1>
 
             <p>
-                Propietarios registrados en la inmobiliaria.
+                Bienvenido,
+                {{ request.user.get_full_name|default:request.user.username }}.
+                Gestiona los recursos y operaciones
+                de la inmobiliaria.
             </p>
-
-            <a href="{% url 'inmuebles:propietarios' %}"
-               class="dashboard-propietarios-boton">
-
-                <span class="material-symbols-outlined"
-                      aria-hidden="true">
-                    manage_accounts
-                </span>
-
-                Gestionar propietarios
-
-            </a>
 
         </div>
 
     </div>
-    {% endif %}
 
-    <div class="tarjeta panel-modulo">
+    <h2 class="panel-seccion-titulo">
+        Gestión administrativa y comercial
+    </h2>
 
-        <span class="material-symbols-outlined
-                     panel-modulo-icono"
-              aria-hidden="true">account_circle</span>
+    <div class="tarjetas panel-admin-grid">
 
-        <h3>Mi cuenta</h3>
+        <!-- USUARIOS -->
 
-        <p>
-            Consulta tu información personal
-            y administra la seguridad de tu cuenta.
-        </p>
+        {% if perms.cuentas.view_usuario %}
 
-        <a href="{% url 'cuentas:mi_cuenta' %}"
-           class="boton boton-primario">
+            {% url 'cuentas:listar_usuarios' as enlace %}
 
-            <span class="material-symbols-outlined"
-                  aria-hidden="true">person</span>
+            {% include "cuentas/componentes/tarjeta_panel.html" with titulo="Usuarios activos" icono="manage_accounts" mostrar_total=True total=total_usuarios descripcion="Cuentas habilitadas para acceder al sistema." enlace=enlace icono_boton="manage_accounts" texto_boton="Gestionar usuarios" %}
 
-            Consultar mi cuenta
+        {% endif %}
 
-        </a>
+
+        {% if perms.inmuebles.view_inmueble %}
+
+        <!-- INMUEBLES -->
+
+            {% url 'inmuebles:gestionar' as enlace %}
+
+            {% include "cuentas/componentes/tarjeta_panel.html" with titulo="Inmuebles activos" icono="apartment" mostrar_total=True total=total_inmuebles descripcion="Administra propiedades, ofertas y atributos." enlace=enlace icono_boton="real_estate_agent" texto_boton="Gestionar inmuebles" %}
+
+
+        <!-- PROPIETARIOS -->
+
+            {% url 'inmuebles:propietarios' as enlace %}
+
+            {% include "cuentas/componentes/tarjeta_panel.html" with titulo="Propietarios activos" icono="groups" mostrar_total=True total=total_propietarios descripcion="Información de los propietarios registrados." enlace=enlace icono_boton="manage_accounts" texto_boton="Gestionar propietarios" %}
+
+
+        <!-- CLIENTES -->
+
+            {% url 'inmuebles:clientes' as enlace %}
+
+            {% include "cuentas/componentes/tarjeta_panel.html" with titulo="Clientes activos" icono="contact_page" mostrar_total=True total=total_clientes descripcion="Administra los perfiles comerciales de clientes." enlace=enlace icono_boton="groups" texto_boton="Gestionar clientes" %}
+
+
+        <!-- VISITAS -->
+
+            {% url 'inmuebles:visitas' as enlace %}
+
+            {% include "cuentas/componentes/tarjeta_panel.html" with titulo="Visitas registradas" icono="calendar_month" mostrar_total=True total=total_visitas descripcion="Gestiona solicitudes, confirmaciones y visitas." mostrar_pendientes=True pendientes=visitas_pendientes enlace=enlace icono_boton="event_available" texto_boton="Gestionar visitas" %}
+
+
+        <!-- OFICINAS -->
+
+            {% url 'inmuebles:ubicaciones' 'oficinas' as enlace %}
+
+            {% include "cuentas/componentes/tarjeta_panel.html" with titulo="Oficinas activas" icono="business" mostrar_total=True total=total_oficinas descripcion="Oficinas de gestión y custodia de llaves." enlace=enlace icono_boton="business" texto_boton="Gestionar oficinas" %}
+
+
+        <!-- ZONAS -->
+
+            {% url 'inmuebles:ubicaciones' 'zonas' as enlace %}
+
+            {% include "cuentas/componentes/tarjeta_panel.html" with titulo="Zonas activas" icono="location_on" mostrar_total=True total=total_zonas descripcion="Zonas geográficas de la inmobiliaria." enlace=enlace icono_boton="location_on" texto_boton="Gestionar zonas" %}
+
+        {% endif %}
 
     </div>
 
-    {% if perms.inmuebles.view_inmueble %}
-</div>
 
-<h3>Próximas funcionalidades</h3>
+    <h2 class="panel-seccion-titulo">
+        Herramientas del sistema
+    </h2>
 
-<p>
-    Desde aquí administraremos usuarios,
-    inmuebles y operaciones comerciales.
-</p>
-{% endif %}
+    <div class="tarjetas panel-admin-grid">
+
+        <!-- CATÁLOGOS GENERALES -->
+
+        {% if perms.inmuebles.change_inmueble %}
+
+            {% url 'inmuebles:catalogos_atributos' as enlace %}
+
+            {% include "cuentas/componentes/tarjeta_panel.html" with titulo="Características y estancias" icono="checklist" descripcion="Administra los catálogos generales de atributos." enlace=enlace icono_boton="settings" texto_boton="Gestionar catálogos" %}
+
+        {% endif %}
+
+
+        <!-- REPORTES -->
+
+        {% if perms.reportes.view_reporte %}
+
+            {% url 'reportes:listado' as enlace %}
+
+            {% include "cuentas/componentes/tarjeta_panel.html" with titulo="Reportes y estadísticas" icono="analytics" descripcion="Genera informes personalizados y documentos PDF." enlace=enlace icono_boton="bar_chart" texto_boton="Gestionar reportes" %}
+
+        {% endif %}
+
+
+        <!-- ELEMENTOS DESACTIVADOS -->
+
+        {% if perms.cuentas.view_usuario and perms.inmuebles.view_inmueble %}
+
+            {% url 'cuentas:panel_desactivados' as enlace %}
+
+            {% include "cuentas/componentes/tarjeta_panel.html" with titulo="Elementos desactivados" icono="inventory_2" descripcion="Consulta y recupera los registros desactivados." enlace=enlace icono_boton="restore" texto_boton="Gestionar desactivados" %}
+
+        {% endif %}
+
+
+        <!-- MI CUENTA -->
+
+        {% url 'cuentas:mi_cuenta' as enlace %}
+
+        {% include "cuentas/componentes/tarjeta_panel.html" with titulo="Mi cuenta" icono="account_circle" descripcion="Consulta tus datos personales y administra tu contraseña." enlace=enlace icono_boton="person" texto_boton="Consultar mi cuenta" %}
+
+    </div>
+
+</section>
 
 {% endblock %}

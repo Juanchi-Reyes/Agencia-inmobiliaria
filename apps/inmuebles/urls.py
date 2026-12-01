@@ -323,4 +323,20 @@ urlpatterns = [
         name="cambiar_estado_visita"
     ),
 
+    # ============================================================
+    # FICHAS PDF DE VISITAS
+    # ============================================================
+    path(
+        "visitas/<int:visita_id>/pdf/",
+        views.consultar_ficha_visita,
+        {"descargar": False},
+        name="ver_ficha_visita"
+    ),
+
+    path(
+        "visitas/<int:visita_id>/pdf/descargar/",
+        views.consultar_ficha_visita,
+        name="descargar_ficha_visita"
+    ),
+
 ]
